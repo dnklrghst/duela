@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:43:21+00:00",
- "numero": 11,
+ "generado": "2026-12-24T08:43:58+00:00",
+ "numero": 12,
  "avisos": [],
  "jornada": "2026-12-23",
  "partidos": [
@@ -956,15 +956,15 @@
    "visita": "GS",
    "local": "LAC",
    "inicio": "2026-12-24T03:30Z",
-   "estado": "in",
+   "estado": "final",
    "linea": {
     "detalle": "GS -4.5",
     "total": 228.5,
     "guardada": true
    },
    "marcador": [
-    null,
-    null
+    109,
+    114
    ],
    "descanso": {
     "GS": {
@@ -1026,7 +1026,7 @@
    }
   }
  ],
- "datos_de": "2026-12-24T05:43:21+00:00",
+ "datos_de": "2026-12-24T08:43:58+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -1046,17 +1046,17 @@
   {
    "nombre": "Reporte oficial NBA (PDF)",
    "estado": "sin equipos de esta jornada",
-   "detalle": "2026-12-24_12_30AM"
+   "detalle": "2026-12-24_03_30AM"
   }
  ],
  "cobertura": [
   {
    "temporada": 2027,
-   "partidos": 452,
-   "con_cuartos": 452,
-   "con_jugadores": 452,
+   "partidos": 453,
+   "con_cuartos": 453,
+   "con_jugadores": 453,
    "con_aviso": 0,
-   "con_periodos": 80
+   "con_periodos": 453
   },
   {
    "temporada": 2026,
@@ -1064,7 +1064,7 @@
    "con_cuartos": 1326,
    "con_jugadores": 1326,
    "con_aviso": 4,
-   "con_periodos": 0
+   "con_periodos": 1326
   },
   {
    "temporada": 2025,
@@ -1072,7 +1072,7 @@
    "con_cuartos": 1321,
    "con_jugadores": 1324,
    "con_aviso": 3,
-   "con_periodos": 0
+   "con_periodos": 1324
   },
   {
    "temporada": 2024,
@@ -1080,7 +1080,7 @@
    "con_cuartos": 1320,
    "con_jugadores": 1320,
    "con_aviso": 0,
-   "con_periodos": 0
+   "con_periodos": 1320
   }
  ],
  "dias_pendientes": 0
