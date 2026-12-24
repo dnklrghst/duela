@@ -69,6 +69,18 @@ class Picks(unittest.TestCase):
         self.assertEqual((p["id"], p["local"], p["visita"], p["visita_nombre"]),
                          ("cdn-1", "NY", "SA", "San Antonio Spurs"))
 
+    def test_historial_que_contradice_al_modelo(self):
+        self.assertEqual(picks.con_historial([10] * 20, 15.5, "más", 0.8, CFG), (0, 20, True))
+        self.assertFalse(picks.con_historial([20] * 16 + [10] * 4, 15.5, "más", 0.8, CFG)[2])
+
+    def test_calibracion_con_bajas_y_rival(self):
+        from herramientas.calibrar_picks import medir
+        _, hist = liga()
+        for j in ("BOS0",):
+            hist[j] = hist[j][:20]  # deja de jugar: genera fechas con baja
+        t = medir(hist, dict(CFG, simulaciones=300), cada=1)
+        self.assertGreater(sum(c["casos"] for c in t["pts"].values()), 50)
+
     def test_calibrado_exige_casos_y_diferencia(self):
         cal = {"pts": {"80": {"casos": 199, "predicho": .85, "real": .85}}}
         self.assertFalse(picks.calibrada(cal, "pts", .85, CFG))

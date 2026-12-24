@@ -31,6 +31,8 @@
 - Fases 5 a 7: interfaz, ventaja, cierre.
 
 ## Errores conocidos
+- Fase 4: calibración con bajas y rival, contraste con historial y "a su ritmo" agregados; falta correr
+  Calibrar_picks.cmd con datos reales. Los pesos ya están en config.json, pero siguen sin justificarse con pruebas.
 - Corregidos: calendario de respaldo, descartes duros en picks, pruebas antes de actualizar.
 - 2 pruebas de estrellas omitidas (ajuste no aplicado).
 - Resto de huecos de las fases 0 a 4: ver AUDITORIA.md.

@@ -1,6 +1,8 @@
 """Compara la probabilidad de los candidatos con lo que pasó, avanzando por fecha (solo con lo anterior)."""
 import json
 import sys
+from bisect import bisect_left
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -12,47 +14,77 @@ from sports.nba import datos, picks  # noqa: E402
 
 
 def medir(hist, cfg, desde=0.6, cada=3):
-    """{mercado: {banda: {casos, predicho, real}}}. Sin bajas ni rival: mide la base de la simulación."""
+    """{mercado: {banda: {casos, predicho, real}}}, con las bajas y el rival de cada fecha.
+
+    Supone que antes del partido se sabía quién no iba a jugar. No incluye el riesgo de paliza."""
     dias = sorted({f["dia"] for filas in hist.values() for f in filas})
     if not dias:
         return {}
-    corte, rng, suma = dias[int(len(dias) * desde)], np.random.default_rng(1), {}
-    for filas in hist.values():
-        for i in range(cfg["min_partidos"], len(filas), cada):
-            real = filas[i]
-            previas = filas[:i]
-            if real["dia"] < corte or np.mean([f["min"] for f in previas[-10:]]) < cfg["minutos_min"]:
+    fechas = {j: [f["dia"] for f in filas] for j, filas in hist.items()}
+    jugaron, juegos = {}, {}
+    for j, filas in hist.items():
+        for f in filas:
+            jugaron.setdefault((f["pid"], f["eq"]), []).append(j)
+            juegos.setdefault(f["eq"], set()).add((f["dia"], f["pid"]))
+    juegos = {e: sorted(v) for e, v in juegos.items()}
+    corte, rng, suma = int(len(dias) * desde), np.random.default_rng(1), {}
+    n, rivales = cfg["simulaciones"], {}
+    for num, dia in enumerate(dias[corte:]):
+        antes_de = {j: filas[:bisect_left(fechas[j], dia)] for j, filas in hist.items()}
+        antes_de = {j: f for j, f in antes_de.items() if f}
+        if num % 7 == 0:
+            rivales = picks.factores_rival(antes_de, cfg["previo_rival"])
+        for eq, lista in juegos.items():
+            hoy = [pid for d, pid in lista if d == dia]
+            if not hoy:
                 continue
-            sim = picks.mercados(picks.simular(previas, cfg, rng))
-            for k, partes in picks.MERCADOS.items():
-                antes = [sum(f[c] for c in partes) for f in previas]
-                if np.median(antes[-10:]) < 1:
+            ids = {pid for d, pid in lista[:bisect_left(lista, (dia, ""))][-10:]}
+            presentes = set(jugaron[(hoy[0], eq)])
+            plantilla = {j for pid in ids for j in jugaron[(pid, eq)]
+                         if j in antes_de and antes_de[j][-1]["eq"] == eq}
+            prob = {j: float(j in presentes) for j in plantilla | (presentes & set(antes_de))}
+            libres_min, libres_tiros, _, _, parte = picks.reparto_bajas(antes_de, eq, prob, ids, rng, n)
+            uso = 1 + cfg["uso_por_baja"] * np.clip(libres_tiros / 88, 0, 0.4)
+            for j in presentes & set(antes_de):
+                previas = antes_de[j]
+                real = hist[j][len(previas)]
+                if (len(previas) < cfg["min_partidos"] or len(previas) % cada
+                        or np.mean([f["min"] for f in previas[-10:]]) < cfg["minutos_min"]):
                     continue
-                vino = sum(real[c] for c in partes)
-                for cd in picks.candidatos(sim[k], antes, cfg):
-                    s = suma.setdefault(k, {}).setdefault(picks.banda(cd["p"]), [0, 0.0, 0])
-                    s[0] += 1
-                    s[1] += cd["p"]
-                    s[2] += int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"])
-    return {k: {b: {"casos": n, "predicho": round(p / n, 3), "real": round(r / n, 3)}
-                for b, (n, p, r) in sorted(v.items())} for k, v in suma.items()}
+                regreso = (date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days >= cfg["dias_regreso"]
+                sim = picks.mercados(picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso,
+                                                   rivales.get(real["rival"]), regreso))
+                for k, partes in picks.MERCADOS.items():
+                    antes = [sum(f[c] for c in partes) for f in previas]
+                    if np.median(antes[-10:]) < 1:
+                        continue
+                    vino = sum(real[c] for c in partes)
+                    for cd in picks.candidatos(sim[k], antes, cfg):
+                        s = suma.setdefault(k, {}).setdefault(picks.banda(cd["p"]), [0, 0.0, 0])
+                        s[0] += 1
+                        s[1] += cd["p"]
+                        s[2] += int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"])
+    return {k: {b: {"casos": c, "predicho": round(p / c, 3), "real": round(r / c, 3)}
+                for b, (c, p, r) in sorted(v.items())} for k, v in suma.items()}
 
 
 def main():
     cfg = dict(picks.CFG, **(util.cargar_config(RAIZ).get("picks") or {}))
     cfg["simulaciones"] = 2000  # menos que al proyectar, para que termine pronto
     hist = picks.historial(datos.abrir(RAIZ), datos.hoy_nba(util.ahora_utc()))
+    print("Calculando... la pantalla puede quedarse quieta varios minutos. No la cierres.", flush=True)
     tabla = medir(hist, cfg)
     if not tabla:
         print("No hay tiros por jugador. Ejecuta primero Cargar_historial.cmd.")
         return 1
+    print("Con bajas y rival de cada fecha.")
     print("Mercado Banda Casos Predicho Real  Estado")
     for k, v in tabla.items():
         for b, c in v.items():
             ok = c["casos"] >= cfg["cal_casos"] and abs(c["predicho"] - c["real"]) < cfg["cal_dif"]
             print("%-7s %3s%% %6d %7.1f%% %5.1f%%  %s" % (k, b, c["casos"], 100 * c["predicho"], 100 * c["real"],
                                                       "cumple" if ok else "práctica"))
-    picks.CALIBRACION.write_text(json.dumps(tabla, indent=1), encoding="utf-8")
+    picks.CALIBRACION.write_text(json.dumps(dict(tabla, _version=picks.VERSION_CAL), indent=1), encoding="utf-8")
     print("Guardado. Ahora ejecuta Actualizar.cmd.")
     return 0
 
