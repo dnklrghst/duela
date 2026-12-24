@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T23:26:28+00:00",
- "numero": 22,
+ "generado": "2026-12-24T23:30:53+00:00",
+ "numero": 23,
  "avisos": [
   "Aún sin entregar reporte oficial (se usa ESPN): Philadelphia 76ers, Los Angeles Lakers, Denver Nuggets, Golden State Warriors"
  ],
@@ -28514,7 +28514,7 @@
    "mercado_margen": -2.5
   }
  ],
- "datos_de": "2026-12-24T23:26:28+00:00",
+ "datos_de": "2026-12-24T23:30:53+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -28534,7 +28534,7 @@
   {
    "nombre": "Reporte oficial NBA (PDF)",
    "estado": "ok",
-   "detalle": "2026-12-24_06_15PM"
+   "detalle": "2026-12-24_06_30PM"
   }
  ],
  "cobertura": [

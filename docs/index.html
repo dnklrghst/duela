@@ -56,6 +56,13 @@ h3{font-size:.95rem;margin:0 0 10px}
 .nota{border-left:4px solid var(--aviso);background:var(--panel);border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:.85rem}
 footer{color:var(--suave);font-size:.8rem;margin-top:20px}
 input,select,button#cg,button#exp{font:inherit;padding:8px;border-radius:10px;max-width:100%}input[type=number]{width:9rem}
+.pks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:14px}
+.pk{border:1px solid #8884;border-radius:14px;padding:12px}.pk p{margin:8px 0 0}
+.pk header{display:flex;justify-content:space-between;gap:8px}.pk small{display:block;opacity:.7;font-weight:400}
+.pk-l{font-size:1.35rem;font-weight:700;margin:8px 0}.pk-l small{font-size:.85rem}
+.pk-n{display:flex;justify-content:space-between;text-align:center}
+.pk-b{height:6px;border-radius:3px;background:#8883;margin-top:8px}.pk-b i{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.pk em{font-style:normal;font-size:.75rem;border:1px solid #8886;border-radius:20px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -139,8 +146,8 @@ const guardar=r=>{try{localStorage.setItem("duela_registro",JSON.stringify(r))}c
 function prob(c,L,lado){const S=k=>k<0?1000:k<c.k?1000:(c.s[k-c.k]??0),n=Math.floor(L),mas=S(n)/1000,emp=Number.isInteger(L)?(S(n-1)-S(n))/1000:0;return{p:lado==="más"?mas:Math.max(0,1-mas-emp),emp}}
 function bloquePicks(p){
  const x=p.picks;if(!x)return `<div class="panel"><h3>Picks</h3><p class="nota">${p.estado==="pre"?"Sin picks: faltan datos de jugadores.":"El partido ya empezó; las líneas vencidas no se muestran."}</p></div>`;
- const fila=c=>`<p><b>${esc(c.jugador)}</b> · ${esc(c.lado)} de ${c.linea} ${MER[c.mercado]}${c.alterna?" (alterna)":""}<br><small>${Math.round(c.p*100)}% · momio mínimo ${c.momio_min.toFixed(2)} · calidad ${c.calidad}: ${esc(c.razon)}${c.causa?" · "+esc(c.causa):""} · línea estimación · ${c.calibrado?"calibrado":"práctica"}${c.preliminar?" · preliminar":""}</small></p>`;
- const sec=(t,k)=>`<h3>${t}</h3>${x.lista.filter(c=>c.seccion===k).map(fila).join("")||'<p class="nota">Ninguno pasa el filtro.</p>'}`;
+ const fila=c=>`<article class="pk"><header><b>${esc(c.jugador)}</b><span>${esc(c.equipo)}</span></header><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea}<small>${MER[c.mercado]}${c.alterna?" · línea alterna":""}</small></div><div class="pk-n"><div><b>${Math.round(c.p*100)}%</b><small>probabilidad</small></div><div><b>${c.momio_min.toFixed(2)}</b><small>momio mínimo</small></div><div><b>${c.calidad}</b><small>calidad</small></div></div><div class="pk-b"><i style="width:${Math.round(c.p*100)}%"></i></div><p><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?" <em>preliminar</em>":""}</p><p><small>${esc(c.razon)}${c.causa?" · "+esc(c.causa):""} · línea estimada</small></p></article>`;
+ const sec=(t,k)=>`<h3>${t}</h3><div class="pks">${x.lista.filter(c=>c.seccion===k).map(fila).join("")||'<p class="nota">Ninguno pasa el filtro.</p>'}</div>`;
  const e=x.embudo;
  return `<div class="panel">${sec("Alta probabilidad (candidatos)","alta")}${sec("Oportunidades (candidatos)","oportunidad")}<p class="nota">Los picks del mismo partido están relacionados; combinarlos baja mucho la probabilidad. No hay picks seguros.</p><details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details></div>
 <div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cB" type="number" step="0.01" min="1" placeholder="Momio Betway"> <input id="cS" type="number" step="0.01" min="1" placeholder="Momio Stake"></p><p id="cr" class="nota">Escribe la línea y al menos un momio exacto.</p><p><button id="cg">Anotar como tomado</button></p><div id="ref"></div></div>`;
