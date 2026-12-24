@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T09:08:44+00:00",
- "numero": 15,
+ "generado": "2026-12-24T18:56:25+00:00",
+ "numero": 16,
  "avisos": [
   "Aún sin entregar reporte oficial (se usa ESPN): Miami Heat, Boston Celtics, Philadelphia 76ers, Los Angeles Lakers, Oklahoma City Thunder, Minnesota Timberwolves, Denver Nuggets, Golden State Warriors, San Antonio Spurs, New York Knicks"
  ],
@@ -145,6 +145,22 @@
        "prob": 0.0
       }
      ]
+    },
+    "quinteto": {
+     "NY": [
+      "Jalen Brunson",
+      "Mikal Bridges",
+      "Karl-Anthony Towns",
+      "Josh Hart",
+      "OG Anunoby"
+     ],
+     "SA": [
+      "Victor Wembanyama",
+      "Stephon Castle",
+      "Devin Vassell",
+      "Julian Champagnie",
+      "Dylan Harper"
+     ]
     }
    },
    "mercado_margen": -4.5
@@ -157,7 +173,7 @@
    "linea": {
     "detalle": "BOS -6.5",
     "spread": -6.5,
-    "total": 227.5,
+    "total": 226.5,
     "casa": "DraftKings"
    },
    "marcador": [
@@ -197,6 +213,22 @@
     "ausentes": {
      "BOS": [],
      "MIA": []
+    },
+    "quinteto": {
+     "BOS": [
+      "Jayson Tatum",
+      "Derrick White",
+      "Paul George",
+      "Payton Pritchard",
+      "Baylor Scheierman"
+     ],
+     "MIA": [
+      "Davion Mitchell",
+      "Bam Adebayo",
+      "Giannis Antetokounmpo",
+      "Pelle Larsson",
+      "Klay Thompson"
+     ]
     }
    },
    "mercado_margen": 6.5
@@ -209,7 +241,7 @@
    "linea": {
     "detalle": "LAL -3.5",
     "spread": -3.5,
-    "total": 223.5,
+    "total": 222.5,
     "casa": "DraftKings"
    },
    "marcador": [
@@ -232,7 +264,7 @@
     "PHI": [
      {
       "jugador": "LeBron James",
-      "estado": "Out",
+      "estado": "Day-To-Day",
       "fuente": "ESPN"
      },
      {
@@ -255,11 +287,11 @@
     ]
    },
    "duela": {
-    "local": 118.8,
-    "visita": 109.3,
-    "margen": 9.5,
-    "total": 228.0,
-    "prob_local": 75,
+    "local": 118.0,
+    "visita": 109.5,
+    "margen": 8.5,
+    "total": 227.5,
+    "prob_local": 73,
     "margen_sin_bajas": 7.1,
     "total_sin_bajas": 227.7,
     "ausentes": {
@@ -278,9 +310,25 @@
       },
       {
        "jugador": "LeBron James",
-       "puntos": -1.0,
-       "prob": 0.0
+       "puntos": -0.4,
+       "prob": 0.6
       }
+     ]
+    },
+    "quinteto": {
+     "LAL": [
+      "Austin Reaves",
+      "Walker Kessler",
+      "Quentin Grimes",
+      "Jake LaRavia",
+      "Ziaire Williams"
+     ],
+     "PHI": [
+      "VJ Edgecombe",
+      "Tyrese Maxey",
+      "Jaylen Brown",
+      "Dean Wade",
+      "Kentavious Caldwell-Pope"
      ]
     }
    },
@@ -354,16 +402,11 @@
     "MIN": [
      {
       "jugador": "Terrence Shannon Jr.",
-      "estado": "Out",
+      "estado": "Day-To-Day",
       "fuente": "ESPN"
      },
      {
       "jugador": "Anthony Edwards",
-      "estado": "Out",
-      "fuente": "ESPN"
-     },
-     {
-      "jugador": "Donte DiVincenzo",
       "estado": "Out",
       "fuente": "ESPN"
      },
@@ -375,11 +418,11 @@
     ]
    },
    "duela": {
-    "local": 115.6,
-    "visita": 109.6,
-    "margen": 6.0,
-    "total": 225.2,
-    "prob_local": 67,
+    "local": 115.8,
+    "visita": 109.9,
+    "margen": 5.9,
+    "total": 225.7,
+    "prob_local": 66,
     "margen_sin_bajas": 0.5,
     "total_sin_bajas": 225.4,
     "ausentes": {
@@ -397,12 +440,7 @@
       {
        "jugador": "Terrence Shannon Jr.",
        "puntos": -0.0,
-       "prob": 0.0
-      },
-      {
-       "jugador": "Donte DiVincenzo",
-       "puntos": 0.1,
-       "prob": 0.0
+       "prob": 0.6
       }
      ],
      "OKC": [
@@ -431,6 +469,22 @@
        "puntos": 0.2,
        "prob": 0.0
       }
+     ]
+    },
+    "quinteto": {
+     "MIN": [
+      "Jaden McDaniels",
+      "Ayo Dosunmu",
+      "Jonathan Kuminga",
+      "Rudy Gobert",
+      "LaMelo Ball"
+     ],
+     "OKC": [
+      "Shai Gilgeous-Alexander",
+      "Isaiah Hartenstein",
+      "Jared McCain",
+      "Aday Mara",
+      "Kenrich Williams"
      ]
     }
    },
@@ -532,12 +586,28 @@
        "prob": 0.0
       }
      ]
+    },
+    "quinteto": {
+     "GS": [
+      "Brandin Podziemski",
+      "Yaxel Lendeborg",
+      "Stephen Curry",
+      "Draymond Green",
+      "Gui Santos"
+     ],
+     "DEN": [
+      "Nikola Jokic",
+      "Jamal Murray",
+      "Rui Hachimura",
+      "Christian Braun",
+      "Derrick Jones Jr."
+     ]
     }
    },
    "mercado_margen": -2.5
   }
  ],
- "datos_de": "2026-12-24T09:08:44+00:00",
+ "datos_de": "2026-12-24T18:56:25+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -557,7 +627,7 @@
   {
    "nombre": "Reporte oficial NBA (PDF)",
    "estado": "ok",
-   "detalle": "2026-12-24_04_00AM"
+   "detalle": "2026-12-24_01_45PM"
   }
  ],
  "cobertura": [

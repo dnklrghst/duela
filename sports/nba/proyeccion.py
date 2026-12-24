@@ -75,4 +75,6 @@ class Proyector:
         return {"local": round((total + margen) / 2, 1), "visita": round((total - margen) / 2, 1),
                 "margen": round(margen, 1), "total": round(total, 1), "prob_local": round(100 * m.prob(margen, sigma)),
                 "margen_sin_bajas": round(margen_sano, 1), "total_sin_bajas": round(total_sano, 1),
-                "ausentes": ausentes}
+                "ausentes": ausentes,
+                "quinteto": {t: [self.plantillas[t][j] for j in sorted(hoy[t], key=lambda k: -hoy[t][k])[:5]]
+                             for t in (local, visita)}}
