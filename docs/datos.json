@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T19:26:02+00:00",
- "numero": 19,
+ "generado": "2026-12-24T19:41:51+00:00",
+ "numero": 20,
  "avisos": [
   "Aún sin entregar reporte oficial (se usa ESPN): Miami Heat, Boston Celtics, Philadelphia 76ers, Los Angeles Lakers, Oklahoma City Thunder, Minnesota Timberwolves, Denver Nuggets, Golden State Warriors, San Antonio Spurs, New York Knicks"
  ],
@@ -291,6 +291,150 @@
      ]
     }
    },
+   "picks": {
+    "lista": [],
+    "jugadores": [],
+    "embudo": {
+     "evaluados": 33,
+     "descartados": [
+      [
+       "Jaden Akins",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jose Alvarado",
+       "menos de 8 partidos"
+      ],
+      [
+       "OG Anunoby",
+       "menos de 8 partidos"
+      ],
+      [
+       "Mikal Bridges",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jalen Brunson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jordan Clarkson",
+       "no juega (out)"
+      ],
+      [
+       "Pacome Dadiet",
+       "menos de 8 partidos"
+      ],
+      [
+       "Mohamed Diawara",
+       "no juega (out)"
+      ],
+      [
+       "Andre Drummond",
+       "menos de 8 partidos"
+      ],
+      [
+       "Josh Hart",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dalton Knecht",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tyler Kolek",
+       "menos de 8 partidos"
+      ],
+      [
+       "Miles McBride",
+       "no juega (out)"
+      ],
+      [
+       "Tyler Nickel",
+       "menos de 8 partidos"
+      ],
+      [
+       "Landry Shamet",
+       "no juega (out)"
+      ],
+      [
+       "Karl-Anthony Towns",
+       "menos de 8 partidos"
+      ],
+      [
+       "James Wiseman",
+       "menos de 8 partidos"
+      ],
+      [
+       "Harrison Barnes",
+       "menos de 8 partidos"
+      ],
+      [
+       "Maliq Brown",
+       "menos de 8 partidos"
+      ],
+      [
+       "Carter Bryant",
+       "menos de 8 partidos"
+      ],
+      [
+       "Stephon Castle",
+       "menos de 8 partidos"
+      ],
+      [
+       "Julian Champagnie",
+       "menos de 8 partidos"
+      ],
+      [
+       "De'Aaron Fox",
+       "no juega (out)"
+      ],
+      [
+       "Ja'Kobi Gillespie",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dylan Harper",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tobias Harris",
+       "menos de 8 partidos"
+      ],
+      [
+       "Keldon Johnson",
+       "no juega (out)"
+      ],
+      [
+       "David Jones Garcia",
+       "menos de 8 partidos"
+      ],
+      [
+       "Luke Kornet",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jordan McLaughlin",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tarris Reed Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Devin Vassell",
+       "menos de 8 partidos"
+      ],
+      [
+       "Victor Wembanyama",
+       "menos de 8 partidos"
+      ]
+     ],
+     "candidatos": 0
+    },
+    "error_posible": 0.2,
+    "margen_momio": 0.05
+   },
    "mercado_margen": -4.5
   },
   {
@@ -486,6 +630,154 @@
       "Klay Thompson"
      ]
     }
+   },
+   "picks": {
+    "lista": [],
+    "jugadores": [],
+    "embudo": {
+     "evaluados": 34,
+     "descartados": [
+      [
+       "Devin Carter",
+       "menos de 8 partidos"
+      ],
+      [
+       "Chris Cenac Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Mike Conley",
+       "menos de 8 partidos"
+      ],
+      [
+       "Luka Garza",
+       "menos de 8 partidos"
+      ],
+      [
+       "Paul George",
+       "menos de 8 partidos"
+      ],
+      [
+       "Hugo Gonzalez",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ron Harper Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Sam Hauser",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dillon Mitchell",
+       "menos de 8 partidos"
+      ],
+      [
+       "Payton Pritchard",
+       "menos de 8 partidos"
+      ],
+      [
+       "Neemias Queta",
+       "menos de 8 partidos"
+      ],
+      [
+       "Mitchell Robinson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Baylor Scheierman",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jayson Tatum",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jordan Walsh",
+       "menos de 8 partidos"
+      ],
+      [
+       "Derrick White",
+       "menos de 8 partidos"
+      ],
+      [
+       "Amari Williams",
+       "no juega (out)"
+      ],
+      [
+       "Bam Adebayo",
+       "menos de 8 partidos"
+      ],
+      [
+       "Giannis Antetokounmpo",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ryan Conwell",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tre Donaldson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Simone Fontecchio",
+       "menos de 8 partidos"
+      ],
+      [
+       "Myron Gardner",
+       "menos de 8 partidos"
+      ],
+      [
+       "Vladislav Goldin",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tim Hardaway Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Keshad Johnson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Nikola Jovic",
+       "menos de 8 partidos"
+      ],
+      [
+       "Pelle Larsson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Davion Mitchell",
+       "menos de 8 partidos"
+      ],
+      [
+       "Bobby Portis",
+       "menos de 8 partidos"
+      ],
+      [
+       "Nick Richards",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dru Smith",
+       "menos de 8 partidos"
+      ],
+      [
+       "Klay Thompson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Andrew Wiggins",
+       "menos de 8 partidos"
+      ]
+     ],
+     "candidatos": 0
+    },
+    "error_posible": 0.2,
+    "margen_momio": 0.05
    },
    "mercado_margen": 6.5
   },
@@ -716,6 +1008,154 @@
      ]
     }
    },
+   "picks": {
+    "lista": [],
+    "jugadores": [],
+    "embudo": {
+     "evaluados": 34,
+     "descartados": [
+      [
+       "Cameron Carr",
+       "menos de 8 partidos"
+      ],
+      [
+       "Carson Cooper",
+       "menos de 8 partidos"
+      ],
+      [
+       "Luka Doncic",
+       "menos de 8 partidos"
+      ],
+      [
+       "Quentin Grimes",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jaden Hardy",
+       "menos de 8 partidos"
+      ],
+      [
+       "Bronny James",
+       "menos de 8 partidos"
+      ],
+      [
+       "Walker Kessler",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jake LaRavia",
+       "menos de 8 partidos"
+      ],
+      [
+       "Kevon Looney",
+       "menos de 8 partidos"
+      ],
+      [
+       "Sandro Mamukelashvili",
+       "menos de 8 partidos"
+      ],
+      [
+       "Chris Manon",
+       "menos de 8 partidos"
+      ],
+      [
+       "Austin Reaves",
+       "menos de 8 partidos"
+      ],
+      [
+       "Collin Sexton",
+       "menos de 8 partidos"
+      ],
+      [
+       "Adou Thiero",
+       "menos de 8 partidos"
+      ],
+      [
+       "Matisse Thybulle",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jarred Vanderbilt",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ziaire Williams",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dominick Barlow",
+       "menos de 8 partidos"
+      ],
+      [
+       "Adem Bona",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jaylen Brown",
+       "menos de 8 partidos"
+      ],
+      [
+       "Kentavious Caldwell-Pope",
+       "menos de 8 partidos"
+      ],
+      [
+       "VJ Edgecombe",
+       "menos de 8 partidos"
+      ],
+      [
+       "Justin Edwards",
+       "menos de 8 partidos"
+      ],
+      [
+       "Joel Embiid",
+       "no juega (out)"
+      ],
+      [
+       "Tacko Fall",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ariel Hukporti",
+       "no juega (out)"
+      ],
+      [
+       "LeBron James",
+       "menos de 8 partidos"
+      ],
+      [
+       "Caleb Love",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tyrese Maxey",
+       "menos de 8 partidos"
+      ],
+      [
+       "Labaron Philon Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Rayan Rupert",
+       "menos de 8 partidos"
+      ],
+      [
+       "Anfernee Simons",
+       "menos de 8 partidos"
+      ],
+      [
+       "Dean Wade",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jabari Walker",
+       "menos de 8 partidos"
+      ]
+     ],
+     "candidatos": 0
+    },
+    "error_posible": 0.2,
+    "margen_momio": 0.05
+   },
    "mercado_margen": 3.5
   },
   {
@@ -785,13 +1225,13 @@
     ],
     "MIN": [
      {
-      "jugador": "Terrence Shannon Jr.",
-      "estado": "Day-To-Day",
+      "jugador": "Anthony Edwards",
+      "estado": "Out",
       "fuente": "ESPN"
      },
      {
-      "jugador": "Anthony Edwards",
-      "estado": "Out",
+      "jugador": "Terrence Shannon Jr.",
+      "estado": "Day-To-Day",
       "fuente": "ESPN"
      },
      {
@@ -999,6 +1439,154 @@
       "Kenrich Williams"
      ]
     }
+   },
+   "picks": {
+    "lista": [],
+    "jugadores": [],
+    "embudo": {
+     "evaluados": 34,
+     "descartados": [
+      [
+       "LaMelo Ball",
+       "menos de 8 partidos"
+      ],
+      [
+       "Joan Beringer",
+       "no juega (out)"
+      ],
+      [
+       "Johni Broome",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jaylen Clark",
+       "menos de 8 partidos"
+      ],
+      [
+       "Donte DiVincenzo",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ayo Dosunmu",
+       "menos de 8 partidos"
+      ],
+      [
+       "Anthony Edwards",
+       "no juega (out)"
+      ],
+      [
+       "Isaiah Evans",
+       "menos de 8 partidos"
+      ],
+      [
+       "Rudy Gobert",
+       "menos de 8 partidos"
+      ],
+      [
+       "Bones Hyland",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jonathan Kuminga",
+       "menos de 8 partidos"
+      ],
+      [
+       "Trey Lyles",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jaden McDaniels",
+       "menos de 8 partidos"
+      ],
+      [
+       "Zyon Pullin",
+       "menos de 8 partidos"
+      ],
+      [
+       "Terrence Shannon Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Cody Williams",
+       "menos de 8 partidos"
+      ],
+      [
+       "Rocco Zikarsky",
+       "menos de 8 partidos"
+      ],
+      [
+       "Brooks Barnhizer",
+       "menos de 8 partidos"
+      ],
+      [
+       "Alex Caruso",
+       "no juega (out)"
+      ],
+      [
+       "Nique Clifford",
+       "menos de 8 partidos"
+      ],
+      [
+       "Josh Dix",
+       "menos de 8 partidos"
+      ],
+      [
+       "Shai Gilgeous-Alexander",
+       "menos de 8 partidos"
+      ],
+      [
+       "Isaiah Hartenstein",
+       "menos de 8 partidos"
+      ],
+      [
+       "Chet Holmgren",
+       "no juega (out)"
+      ],
+      [
+       "Aday Mara",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jared McCain",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ajay Mitchell",
+       "no juega (out)"
+      ],
+      [
+       "Micah Peavy",
+       "menos de 8 partidos"
+      ],
+      [
+       "Bennett Stirtz",
+       "menos de 8 partidos"
+      ],
+      [
+       "Nikola Topic",
+       "menos de 8 partidos"
+      ],
+      [
+       "Cason Wallace",
+       "no juega (out)"
+      ],
+      [
+       "Jalen Williams",
+       "no juega (out)"
+      ],
+      [
+       "Jaylin Williams",
+       "no juega (out)"
+      ],
+      [
+       "Kenrich Williams",
+       "menos de 8 partidos"
+      ]
+     ],
+     "candidatos": 0
+    },
+    "error_posible": 0.2,
+    "margen_momio": 0.05
    },
    "mercado_margen": 5.5
   },
@@ -1244,10 +1832,166 @@
      ]
     }
    },
+   "picks": {
+    "lista": [],
+    "jugadores": [],
+    "embudo": {
+     "evaluados": 36,
+     "descartados": [
+      [
+       "Charles Bassey",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jimmy Butler III",
+       "no juega (out)"
+      ],
+      [
+       "LJ Cryer",
+       "menos de 8 partidos"
+      ],
+      [
+       "Stephen Curry",
+       "menos de 8 partidos"
+      ],
+      [
+       "Draymond Green",
+       "menos de 8 partidos"
+      ],
+      [
+       "Al Horford",
+       "menos de 8 partidos"
+      ],
+      [
+       "Graham Ike",
+       "menos de 8 partidos"
+      ],
+      [
+       "Yaxel Lendeborg",
+       "menos de 8 partidos"
+      ],
+      [
+       "Malevy Leons",
+       "menos de 8 partidos"
+      ],
+      [
+       "De'Anthony Melton",
+       "no juega (out)"
+      ],
+      [
+       "Moses Moody",
+       "no juega (out)"
+      ],
+      [
+       "Georges Niang",
+       "menos de 8 partidos"
+      ],
+      [
+       "Gary Payton II",
+       "menos de 8 partidos"
+      ],
+      [
+       "Brandin Podziemski",
+       "menos de 8 partidos"
+      ],
+      [
+       "Kristaps Porzingis",
+       "no juega (out)"
+      ],
+      [
+       "Will Richard",
+       "menos de 8 partidos"
+      ],
+      [
+       "Gui Santos",
+       "menos de 8 partidos"
+      ],
+      [
+       "Brandon Williams",
+       "menos de 8 partidos"
+      ],
+      [
+       "Marvin Bagley III",
+       "menos de 8 partidos"
+      ],
+      [
+       "Christian Braun",
+       "menos de 8 partidos"
+      ],
+      [
+       "Trevon Brazile",
+       "no juega (out)"
+      ],
+      [
+       "DeMar DeRozan",
+       "menos de 8 partidos"
+      ],
+      [
+       "Alpha Diallo",
+       "menos de 8 partidos"
+      ],
+      [
+       "Kris Dunn",
+       "menos de 8 partidos"
+      ],
+      [
+       "Rui Hachimura",
+       "menos de 8 partidos"
+      ],
+      [
+       "DaRon Holmes II",
+       "menos de 8 partidos"
+      ],
+      [
+       "Bryce Hopkins",
+       "menos de 8 partidos"
+      ],
+      [
+       "Cameron Johnson",
+       "menos de 8 partidos"
+      ],
+      [
+       "Nikola Jokic",
+       "menos de 8 partidos"
+      ],
+      [
+       "Spencer Jones",
+       "menos de 8 partidos"
+      ],
+      [
+       "Tyus Jones",
+       "menos de 8 partidos"
+      ],
+      [
+       "Derrick Jones Jr.",
+       "menos de 8 partidos"
+      ],
+      [
+       "Jamal Murray",
+       "menos de 8 partidos"
+      ],
+      [
+       "Ryan Nembhard",
+       "menos de 8 partidos"
+      ],
+      [
+       "Julian Strawther",
+       "menos de 8 partidos"
+      ],
+      [
+       "Cam Whitmore",
+       "menos de 8 partidos"
+      ]
+     ],
+     "candidatos": 0
+    },
+    "error_posible": 0.2,
+    "margen_momio": 0.05
+   },
    "mercado_margen": -2.5
   }
  ],
- "datos_de": "2026-12-24T19:26:02+00:00",
+ "datos_de": "2026-12-24T19:41:51+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -1267,7 +2011,7 @@
   {
    "nombre": "Reporte oficial NBA (PDF)",
    "estado": "ok",
-   "detalle": "2026-12-24_02_15PM"
+   "detalle": "2026-12-24_02_30PM"
   }
  ],
  "cobertura": [

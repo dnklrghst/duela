@@ -11,19 +11,24 @@
 - Estrellas: revisado por el usuario; no requiere cambios (no aplicar el parche anterior).
 - Fase 3 (programada, 24 dic 2026): sports/nba/cuartos.py con tablas `periodos` y `minutos`, panel de cuartos y
   mitades en la página y `Calibrar_cuartos.cmd`. Probada solo con ligas inventadas (6 pruebas).
+- Prueba real de fase 3 (774 partidos finales): efecto de equipo ACTIVADO; rotación DESACTIVADA. Error por
+  equipo y cuarto 4.744 (parejo 4.792, liga 4.868). Spread por cuarto casi igual que parejo (6.680 vs 6.686):
+  las diferencias entre cuartos son pequeñas y no se exageran.
+- Fase 4 (24 dic 2026): sports/nba/picks.py (simulación, candidatos, embudo), tabla `tiros`, tabla `candidatos`,
+  revisión de línea y "Mi registro" en la página, `Calibrar_picks.cmd`. Probada solo con datos inventados.
 
 ## Pendiente
-- Primera prueba real (4415 partidos, 774 de prueba final): efecto de equipo +0.013 puntos por cuarto
-  (90%: +0.008 a +0.017), pero quedó apagado por la regla de elección. Regla corregida (cada método se juzga por
-  separado; cambio hecho tras ver la prueba final) y cifras por cuarto añadidas a la página.
-  **Volver a correr `Calibrar_cuartos.cmd`.**
+- Revisar en la página que los cuartos muestren el efecto de equipo ya activado.
 - Comparar el diseño de cuartos con la imagen de referencia (no llegó adjunta).
 - Cuartos: probabilidades con aproximación normal (no hay simulación todavía); la prueba supone que se sabía
   quién iba a jugar.
 - Confirmar en la compu real el PDF oficial con partidos del día.
 - Fase 2: falta comparar contra líneas históricas; la probabilidad de dudosos es un supuesto; quinteto probable u
   oficial no implementado.
-- Fases 4 a 7: picks, interfaz, ventaja, cierre.
+- Picks: ejecutar Cargar_historial.cmd (vuelve a bajar las cajas) y luego Calibrar_picks.cmd.
+- Picks: el aumento de tiros por bajas y las probabilidades de paliza, faltas y límite son supuestos (config.json);
+  la calibración no incluye bajas ni rival; datos.json crece unos 45 KB por partido.
+- Fases 5 a 7: interfaz, ventaja, cierre.
 
 ## Errores conocidos
 - 2 pruebas de tests/test_estrellas.py fallan: esperan el ajuste de estrellas que no se aplicó.

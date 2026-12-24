@@ -1,0 +1,73 @@
+import json
+import random
+import unittest
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+import numpy as np
+
+from sports.nba import datos, picks
+
+CFG = dict(picks.CFG, simulaciones=4000)
+
+
+def liga():
+    r, hist = random.Random(1), {}
+    for eq, rival in (("BOS", "NY"), ("NY", "BOS")):
+        for n in range(8):
+            jid = eq + str(n)
+            for g in range(30):
+                mins = 34 - 3 * n + r.randint(-3, 3)
+                fga, tpa = round(mins * 0.45), round(mins * 0.18)
+                fgm, tri = round(fga * 0.47), round(tpa * 0.35)
+                hist.setdefault(jid, []).append(dict(
+                    dia=(date(2026, 11, 1) + timedelta(days=2 * g)).isoformat(), pid=str(g), eq=eq, rival=rival,
+                    min=mins, pts=2 * fgm + tri + 3, reb=r.randint(2, 8), ast=r.randint(1, 7), tri=tri,
+                    fgm=fgm, fga=fga, tpa=tpa, ftm=3, fta=4))
+    proy = SimpleNamespace(dia=date(2027, 1, 1),
+                           plantillas={e: {e + str(n): "%s %d" % (e, n) for n in range(8)} for e in ("BOS", "NY")})
+    proy.activos = lambda e: {j: 20.0 for j in proy.plantillas[e]}
+    return proy, hist
+
+
+class Picks(unittest.TestCase):
+    def test_combinados_cuadran_y_curva_vale_para_lineas(self):
+        _, hist = liga()
+        sim = picks.mercados(picks.simular(hist["BOS0"], CFG, np.random.default_rng(1)))
+        self.assertTrue((sim["pra"] == sim["pts"] + sim["reb"] + sim["ast"]).all())
+        c = picks.curva(sim["pts"])
+        self.assertAlmostEqual(c["s"][3] / 1000, (sim["pts"] > c["k"] + 3).mean(), places=2)
+
+    def test_baja_sube_minutos_y_queda_explicada(self):
+        proy, hist = liga()
+        for j in hist:  # el ausente jugó siempre: sus estadísticas recientes no reflejan la baja
+            self.assertTrue(hist[j])
+        args = (proy, hist, {}, "BOS", "NY")
+        sano = picks.partido(*args, {}, 3, CFG, {})
+        baja = picks.partido(*args, {"BOS": [{"jugador": "BOS 0", "estado": "Out"}]}, 3, CFG, {})
+        minutos = lambda x: {j["jugador"]: j["min"] for j in x["jugadores"]}
+        self.assertGreater(minutos(baja)["BOS 1"], minutos(sano)["BOS 1"] + 2)
+        self.assertNotIn("BOS 0", minutos(baja))
+        self.assertIn(["BOS 0", "no juega (out)"], baja["embudo"]["descartados"])
+        self.assertTrue(any(c["causa"] and "baja de BOS 0" in c["causa"] for c in baja["lista"]))
+        self.assertTrue(all(c["momio_min"] > 1 and not c["calibrado"] for c in baja["lista"]))
+        json.dumps(baja)
+
+    def test_calibrado_exige_casos_y_diferencia(self):
+        cal = {"pts": {"80": {"casos": 199, "predicho": .85, "real": .85}}}
+        self.assertFalse(picks.calibrada(cal, "pts", .85, CFG))
+        cal["pts"]["80"]["casos"] = 200
+        self.assertTrue(picks.calibrada(cal, "pts", .85, CFG))
+        cal["pts"]["80"]["real"] = .80
+        self.assertFalse(picks.calibrada(cal, "pts", .85, CFG))
+
+    def test_tiros_de_la_caja(self):
+        claves = ["fieldGoalsMade-fieldGoalsAttempted", "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+                  "freeThrowsMade-freeThrowsAttempted"]
+        caja = {"boxscore": {"players": [{"statistics": [{"keys": claves, "athletes": [
+            {"athlete": {"id": 7}, "stats": ["8-17", "2-6", "3-4"]}]}]}]}}
+        self.assertEqual(datos.leer_tiros(caja), [("7", 8, 17, 6, 3, 4)])
+
+
+if __name__ == "__main__":
+    unittest.main()

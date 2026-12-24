@@ -3,5 +3,19 @@
  "repositorio": "duela",
  "rama": "main",
  "limite_verificacion_s": 420,
- "intervalo_verificacion_s": 15
+ "intervalo_verificacion_s": 15,
+ "picks": {
+  "simulaciones": 10000,
+  "min_partidos": 8,
+  "minutos_min": 14,
+  "peso_reciente": 0.93,
+  "uso_por_baja": 0.5,
+  "prob_faltas": 0.04,
+  "margen_paliza": 18,
+  "margen_momio": 0.05,
+  "causa_min": 3.0,
+  "error_posible": 0.2,
+  "cal_casos": 200,
+  "cal_dif": 0.03
+ }
 }

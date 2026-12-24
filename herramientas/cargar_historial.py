@@ -20,7 +20,7 @@ def main():
     while True:
         n = datos.cargar_cajas(db, consulta, 50)
         total += n
-        faltan = db.execute("SELECT COUNT(*) FROM partidos WHERE estado='final' AND (caja=0 OR detalle=0) AND tipo IN (2,3,5)").fetchone()[0]
+        faltan = db.execute("SELECT COUNT(*) FROM partidos WHERE estado='final' AND (caja=0 OR detalle=0 OR id NOT IN (SELECT partido FROM tiros)) AND tipo IN (2,3,5)").fetchone()[0]
         print("   cargados %d, faltan %d" % (total, faltan))
         if not n:
             break

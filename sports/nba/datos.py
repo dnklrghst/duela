@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto, oficial, periodos
+from sports.nba import contexto, oficial, periodos, picks
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -25,6 +25,9 @@ CREATE TABLE IF NOT EXISTS periodos(partido TEXT, equipo TEXT, periodo INTEGER, 
 CREATE TABLE IF NOT EXISTS minutos(partido TEXT, id TEXT, periodo INTEGER, segundos REAL,
  PRIMARY KEY(partido, id, periodo));
 CREATE TABLE IF NOT EXISTS proyecciones(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
+CREATE TABLE IF NOT EXISTS tiros(partido TEXT, id TEXT, fgm INTEGER, fga INTEGER, tpa INTEGER, ftm INTEGER,
+ fta INTEGER, PRIMARY KEY(partido, id));
+CREATE TABLE IF NOT EXISTS candidatos(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
 CREATE TABLE IF NOT EXISTS plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT, PRIMARY KEY(equipo, id));
 """
 
@@ -140,9 +143,32 @@ def leer_caja(resumen):
     return filas
 
 
+def leer_tiros(resumen):
+    """(id, fgm, fga, triples intentados, libres anotados, libres intentados)."""
+    filas = []
+    for eq in resumen.get("boxscore", {}).get("players", []):
+        bloque = eq["statistics"][0]
+        nombres = bloque.get("keys") or bloque.get("names")
+        for a in bloque.get("athletes", []):
+            st = dict(zip(nombres, a.get("stats") or []))
+
+            def par(*claves):
+                for c in claves:
+                    x = str(st.get(c, "")).split("-")
+                    if len(x) == 2 and x[0].isdigit() and x[1].isdigit():
+                        return int(x[0]), int(x[1])
+                return 0, 0
+
+            fg = par("fieldGoalsMade-fieldGoalsAttempted", "FG")
+            tp = par("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "3PT")
+            ft = par("freeThrowsMade-freeThrowsAttempted", "FT")
+            filas.append((str(a["athlete"]["id"]), fg[0], fg[1], tp[1], ft[0], ft[1]))
+    return filas
+
+
 def cargar_cajas(db, consulta, limite):
     pendientes = db.execute("SELECT id,local,visita,pts_local,pts_visita FROM partidos WHERE estado='final' "
-                            "AND (caja=0 OR detalle=0) AND tipo IN (2,3,5) ORDER BY dia DESC LIMIT ?", (limite,)).fetchall()
+                            "AND (caja=0 OR detalle=0 OR id NOT IN (SELECT partido FROM tiros)) AND tipo IN (2,3,5) ORDER BY dia DESC LIMIT ?", (limite,)).fetchall()
     hechas = 0
     for pid, loc, vis, pl, pv in pendientes:
         try:
@@ -159,6 +185,7 @@ def cargar_cajas(db, consulta, limite):
         if not filas:
             continue
         guardar_periodos(db, pid, resumen)
+        db.executemany("INSERT OR REPLACE INTO tiros VALUES(?,?,?,?,?,?,?)", [(pid,) + f for f in leer_tiros(resumen)])
         db.execute("DELETE FROM jugadores WHERE partido=?", (pid,))
         db.executemany("INSERT OR REPLACE INTO jugadores VALUES(?,?,?,?,?,?,?,?,?,?)",
                        [(pid,) + f for f in filas])
@@ -236,7 +263,7 @@ def margen_mercado(linea, local, visita):
     return puntos if partes[0] == local else -puntos if partes[0] == visita else None
 
 
-def proyectar(db, partidos, pagina, jornada, ahora, avisos):
+def proyectar(db, partidos, pagina, jornada, ahora, avisos, cfg_picks=None):
     """Proyecta lo que no ha empezado y guarda cada versión. Lo empezado muestra la última guardada."""
     proyector = None
     if any(p["estado"] == "pre" for p in partidos):
@@ -245,6 +272,15 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos):
             proyector = Proyector(db, jornada)
         except Exception as e:  # nunca debe impedir que se publiquen los datos
             avisos.append("Sin proyecciones: " + str(e)[:120])
+    hist = rivales = None
+    if proyector:
+        try:  # los picks nunca deben impedir la proyección del partido
+            hist = picks.historial(db, jornada)
+            rivales = picks.factores_rival(hist)
+            if not hist:
+                avisos.append("Sin picks: faltan los tiros por jugador; ejecuta Cargar_historial.cmd.")
+        except Exception as e:
+            avisos.append("Sin picks: " + str(e)[:100])
     for p, fila in zip(partidos, pagina):
         r = None
         if proyector and p["estado"] == "pre":
@@ -261,6 +297,15 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos):
                            (p["id"],)).fetchone()
             r = json.loads(g[0])["proyeccion"] if g else None
         fila["duela"] = r
+        fila["picks"] = None  # solo partidos sin empezar: no se muestran líneas vencidas
+        if r and hist and p["estado"] == "pre":
+            try:
+                x = picks.partido(proyector, hist, rivales, p["local"], p["visita"], fila["bajas"], r["margen"], cfg_picks)
+                fila["picks"] = x
+                db.execute("INSERT OR IGNORE INTO candidatos VALUES(?,?,?)",
+                           (p["id"], ahora.isoformat(timespec="seconds"), json.dumps(x["lista"])))
+            except Exception as e:
+                avisos.append("Sin picks para %s @ %s: %s" % (p["visita"], p["local"], str(e)[:80]))
         fila["mercado_margen"] = margen_mercado(fila["linea"], p["local"], p["visita"])
     db.commit()
 
@@ -417,7 +462,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
             "descanso": {p[l]: contexto.descanso(db, p[l], p["local"], jornada) for l in ("visita", "local")},
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
-        proyectar(db, partidos, partidos_pag, jornada, ahora, avisos)
+        proyectar(db, partidos, partidos_pag, jornada, ahora, avisos, cfg.get("picks"))
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
