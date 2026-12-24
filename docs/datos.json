@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:30:30+00:00",
- "numero": 9,
+ "generado": "2026-12-24T05:38:05+00:00",
+ "numero": 10,
  "avisos": [],
  "jornada": "2026-12-23",
  "partidos": [
@@ -1020,7 +1020,7 @@
    }
   }
  ],
- "datos_de": "2026-12-24T05:30:30+00:00",
+ "datos_de": "2026-12-24T05:38:05+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -1031,6 +1031,16 @@
    "nombre": "ESPN lesiones",
    "estado": "ok",
    "detalle": ""
+  },
+  {
+   "nombre": "ESPN plantillas",
+   "estado": "ok",
+   "detalle": "30 de 30 equipos"
+  },
+  {
+   "nombre": "Reporte oficial NBA (PDF)",
+   "estado": "sin equipos de esta jornada",
+   "detalle": "2026-12-24_12_30AM"
   }
  ],
  "cobertura": [
@@ -1039,28 +1049,32 @@
    "partidos": 450,
    "con_cuartos": 450,
    "con_jugadores": 450,
-   "con_aviso": 0
+   "con_aviso": 0,
+   "con_periodos": 40
   },
   {
    "temporada": 2026,
    "partidos": 1326,
    "con_cuartos": 1326,
    "con_jugadores": 1326,
-   "con_aviso": 4
+   "con_aviso": 4,
+   "con_periodos": 0
   },
   {
    "temporada": 2025,
    "partidos": 1324,
    "con_cuartos": 1321,
    "con_jugadores": 1324,
-   "con_aviso": 3
+   "con_aviso": 3,
+   "con_periodos": 0
   },
   {
    "temporada": 2024,
    "partidos": 1320,
    "con_cuartos": 1320,
    "con_jugadores": 1320,
-   "con_aviso": 0
+   "con_aviso": 0,
+   "con_periodos": 0
   }
  ],
  "dias_pendientes": 0

@@ -6,10 +6,10 @@
   último dato bueno, correcciones.csv, Cargar_historial.cmd. Probado solo con datos de ejemplo.
 
 ## Pendiente
-- Confirmar la fase 1 con datos reales en Windows.
-- De la fase 1: PDF oficial de lesiones, minutos y estadísticas por periodo (jugada por jugada), plantillas
-  (falta muestra real: Muestras.cmd), revisar partidos con aviso. Descanso y viaje: hecho.
+- Fase 1: confirmar en la compu real el PDF oficial, plantillas y datos por periodo (volver a correr
+  Cargar_historial.cmd); revisar partidos con aviso.
 - Fase 2: partido y bajas. 3: cuartos. 4: picks. 5: interfaz. 6: ventaja.
+- El proyecto ahora usa pypdf (se instala solo).
 
 ## Errores conocidos
 - Ninguno registrado todavía.

@@ -70,10 +70,10 @@ const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 function detalle(){
  $("avisos").innerHTML=(datos.avisos||[]).map(a=>`<p class="aviso">${esc(a)}</p>`).join("");
  $("tpartidos").textContent="Partidos"+(datos.jornada?" · "+new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"");
- $("partidos").innerHTML=(datos.partidos||[]).map(p=>{const l=p.linea,b=Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}:</b> ${x.map(j=>esc(j.jugador)+" ("+esc(j.estado)+")").join(", ")||"ESPN no reporta bajas"}</p>`).join("");
+ $("partidos").innerHTML=(datos.partidos||[]).map(p=>{const l=p.linea,b=Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}:</b> ${x.map(j=>esc(j.jugador)+" ("+esc(j.estado)+")").join(", ")||"sin bajas reportadas"}</p>`).join("");
   const d=Object.entries(p.descanso||{}).filter(([e,x])=>x).map(([e,x])=>`${esc(e)}: ${x.libres?x.libres+" día(s) de descanso":"juega en noches seguidas"}, ${x.en_6_dias} partido(s) en 6 días${x.km!=null?", viaje de "+x.km+" km":""}`).join("<br>");
   return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.estado==="final"&&p.marcador?"Final "+esc(p.marcador.join("-")):p.estado==="in"?"En juego":p.inicio?esc(formato(new Date(p.inicio))):""}</summary><p>${l?(l.guardada?"Última línea antes del partido: ":"Línea: ")+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${d?"<p>"+d+"</p>":""}${b}</details>`}).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
- $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_cuartos} con cuartos, ${c.con_jugadores} con jugadores, ${c.con_aviso} con aviso</p>`).join("")+(datos.dias_pendientes?`<p>Faltan ${datos.dias_pendientes} días de historial por descargar.</p>`:"");
+ $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_cuartos} con cuartos, ${c.con_jugadores} con jugadores, ${c.con_periodos??0} con datos por periodo, ${c.con_aviso} con aviso</p>`).join("")+(datos.dias_pendientes?`<p>Faltan ${datos.dias_pendientes} días de historial por descargar.</p>`:"");
 }
 function pintar(){
  if(!datos){return}

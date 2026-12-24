@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto
+from sports.nba import contexto, oficial, periodos
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -19,6 +19,11 @@ CREATE TABLE IF NOT EXISTS jugadores(partido TEXT, equipo TEXT, id TEXT, nombre 
 CREATE TABLE IF NOT EXISTS dias(dia TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS lineas(partido TEXT, visto TEXT, detalle TEXT, spread REAL, total REAL,
  PRIMARY KEY(partido, detalle, total));
+CREATE TABLE IF NOT EXISTS periodos(partido TEXT, equipo TEXT, periodo INTEGER, pts INTEGER, tiros INTEGER,
+ libres INTEGER, perdidas INTEGER, reb_of INTEGER, PRIMARY KEY(partido, equipo, periodo));
+CREATE TABLE IF NOT EXISTS minutos(partido TEXT, id TEXT, periodo INTEGER, segundos REAL,
+ PRIMARY KEY(partido, id, periodo));
+CREATE TABLE IF NOT EXISTS plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT, PRIMARY KEY(equipo, id));
 """
 
 
@@ -27,6 +32,8 @@ def abrir(raiz):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(str(ruta))
     db.executescript(ESQUEMA)
+    if "detalle" not in [r[1] for r in db.execute("PRAGMA table_info(partidos)")]:
+        db.execute("ALTER TABLE partidos ADD COLUMN detalle INTEGER DEFAULT 0")
     return db
 
 
@@ -133,20 +140,23 @@ def leer_caja(resumen):
 
 def cargar_cajas(db, consulta, limite):
     pendientes = db.execute("SELECT id,local,visita,pts_local,pts_visita FROM partidos WHERE estado='final' "
-                            "AND caja=0 AND tipo IN (2,3,5) ORDER BY dia DESC LIMIT ?", (limite,)).fetchall()
+                            "AND (caja=0 OR detalle=0) AND tipo IN (2,3,5) ORDER BY dia DESC LIMIT ?", (limite,)).fetchall()
     hechas = 0
     for pid, loc, vis, pl, pv in pendientes:
         try:
-            filas = leer_caja(consulta.pedir(ESPN + "summary?event=" + pid, guardar=False)[0])
+            resumen = consulta.pedir(ESPN + "summary?event=" + pid, guardar=False)[0]
+            filas = leer_caja(resumen)
         except ErrorFuente as e:
             if e.codigo in (403, 429):
                 break
             continue
         except (KeyError, IndexError, TypeError, ValueError):
             db.execute("UPDATE partidos SET aviso='caja ilegible' WHERE id=?", (pid,))
+            db.execute("UPDATE partidos SET detalle=2 WHERE id=?", (pid,))
             continue
         if not filas:
             continue
+        guardar_periodos(db, pid, resumen)
         db.execute("DELETE FROM jugadores WHERE partido=?", (pid,))
         db.executemany("INSERT OR REPLACE INTO jugadores VALUES(?,?,?,?,?,?,?,?,?,?)",
                        [(pid,) + f for f in filas])
@@ -157,6 +167,57 @@ def cargar_cajas(db, consulta, limite):
         db.commit()
         hechas += 1
     return hechas
+
+
+def guardar_periodos(db, pid, resumen):
+    """detalle: 1 = con datos por periodo, 2 = ESPN no trae la jugada por jugada."""
+    try:
+        equipos, segundos = periodos.leer_periodos(resumen)
+    except (KeyError, IndexError, TypeError, ValueError):
+        equipos, segundos = [], {}
+    db.executemany("INSERT OR REPLACE INTO periodos VALUES(?,?,?,?,?,?,?,?)", [(pid,) + f for f in equipos])
+    db.executemany("INSERT OR REPLACE INTO minutos VALUES(?,?,?,?)",
+                   [(pid, j, p, s) for (j, p), s in segundos.items()])
+    db.execute("UPDATE partidos SET detalle=? WHERE id=?", (1 if equipos else 2, pid))
+
+
+def cargar_plantillas(db, consulta):
+    """Los 30 equipos; se renueva una vez al día. Devuelve cuántos respondieron."""
+    bien = 0
+    for n in range(1, 31):
+        try:
+            d = consulta.pedir(ESPN + "teams/%d/roster" % n, 86400)[0]
+            equipo = d["team"]["abbreviation"]
+            filas = [(equipo, str(a["id"]), a["displayName"], (a.get("position") or {}).get("abbreviation", ""))
+                     for a in d["athletes"]]
+        except ErrorFuente as e:
+            if e.codigo in (403, 429):
+                break
+            continue
+        except (KeyError, TypeError):
+            continue
+        db.execute("DELETE FROM plantillas WHERE equipo=?", (equipo,))
+        db.executemany("INSERT OR REPLACE INTO plantillas VALUES(?,?,?,?)", filas)
+        bien += 1
+    db.commit()
+    return bien
+
+
+def reporte_oficial(ahora, jornada, fuentes, bajar=oficial.bajar_reporte, leer=oficial.leer_pdf):
+    """{equipo: lista o None} del reporte oficial para la jornada."""
+    nombre_fuente = "Reporte oficial NBA (PDF)"
+    contenido, nombre = bajar(ahora)
+    if contenido is None:
+        fuentes.append({"nombre": nombre_fuente, "estado": "falló", "detalle": nombre})
+        return {}
+    try:
+        equipos = leer(contenido).get(jornada.isoformat(), {})
+    except Exception as e:  # un PDF raro nunca debe detener la actualización
+        fuentes.append({"nombre": nombre_fuente, "estado": "no se pudo leer", "detalle": str(e)[:80]})
+        return {}
+    fuentes.append({"nombre": nombre_fuente, "estado": "ok" if equipos else "sin equipos de esta jornada",
+                    "detalle": nombre})
+    return equipos
 
 
 def dias_de_temporada(anio, hasta):
@@ -256,7 +317,7 @@ def partidos_de_hoy(db, consulta, ahora, fuentes):
     return None
 
 
-def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
+def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_oficial=oficial.bajar_reporte):
     db = abrir(raiz)
     fuentes, avisos = [], []
     partidos = partidos_de_hoy(db, consulta, ahora, fuentes)
@@ -285,13 +346,26 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
                                   cfg.get("dias_por_corrida", 10), hablar)
     cargar_cajas(db, consulta, cfg.get("cajas_por_corrida", 40))
 
+    plantillas = cargar_plantillas(db, consulta)
+    fuentes.append({"nombre": "ESPN plantillas", "estado": "ok" if plantillas == 30 else "incompleto",
+                    "detalle": "%d de 30 equipos" % plantillas})
+
     datos_de = ahora.isoformat(timespec="seconds")
     if partidos is None:
         partidos_pag = previo.get("partidos", [])
         datos_de = previo.get("datos_de")
         avisos.append("No se pudieron leer los partidos; se muestra el último dato bueno.")
     else:
-        todas = correcciones(raiz, lesiones or {})
+        todas = dict(lesiones or {})
+        pendientes = []
+        for equipo, lista in reporte_oficial(ahora, jornada, fuentes, bajar_oficial).items():
+            if lista is None:
+                pendientes.append(equipo)
+            else:
+                todas[equipo] = [x for x in lista if x["estado"] != "Available"]
+        if pendientes:
+            avisos.append("Aún sin entregar reporte oficial (se usa ESPN): " + ", ".join(pendientes))
+        todas = correcciones(raiz, todas)
         partidos_pag = [{
             "visita": p["visita"], "local": p["local"], "inicio": p["inicio"], "estado": p["estado"],
             "linea": ultima_linea(db, p), "marcador": [p.get("pts_visita"), p.get("pts_local")],
@@ -301,9 +375,9 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
-    cobertura = [{"temporada": t, "partidos": n, "con_cuartos": q, "con_jugadores": c, "con_aviso": a}
-                 for t, n, q, c, a in db.execute(
-        "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>'') FROM partidos "
+    cobertura = [{"temporada": t, "partidos": n, "con_cuartos": q, "con_jugadores": c, "con_aviso": a, "con_periodos": pp}
+                 for t, n, q, c, a, pp in db.execute(
+        "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>''), SUM(detalle=1) FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
     db.close()
     return {"jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),

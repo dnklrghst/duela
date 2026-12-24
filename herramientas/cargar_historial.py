@@ -15,12 +15,12 @@ def main():
     db = datos.abrir(RAIZ)
     print("1) Partidos y marcadores por cuarto (puede tardar 30 minutos o más)")
     restan = datos.cargar_calendario(db, consulta, cfg.get("temporadas_historial", 3), util.ahora_utc(), 100000, util.hablar)
-    print("2) Estadísticas de jugadores (puede tardar varias horas; puedes cerrar y seguir después)")
+    print("2) Jugadores, minutos y datos por periodo (puede tardar varias horas; puedes cerrar y seguir después)")
     total = 0
     while True:
         n = datos.cargar_cajas(db, consulta, 50)
         total += n
-        faltan = db.execute("SELECT COUNT(*) FROM partidos WHERE estado='final' AND caja=0 AND tipo IN (2,3,5)").fetchone()[0]
+        faltan = db.execute("SELECT COUNT(*) FROM partidos WHERE estado='final' AND (caja=0 OR detalle=0) AND tipo IN (2,3,5)").fetchone()[0]
         print("   cargados %d, faltan %d" % (total, faltan))
         if not n:
             break
