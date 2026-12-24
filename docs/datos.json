@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:38:05+00:00",
- "numero": 10,
+ "generado": "2026-12-24T05:43:21+00:00",
+ "numero": 11,
  "avisos": [],
  "jornada": "2026-12-23",
  "partidos": [
@@ -830,15 +830,15 @@
    "visita": "DEN",
    "local": "LAL",
    "inicio": "2026-12-24T03:00Z",
-   "estado": "in",
+   "estado": "final",
    "linea": {
     "detalle": "LAL -3.5",
     "total": 233.5,
     "guardada": true
    },
    "marcador": [
-    null,
-    null
+    132,
+    110
    ],
    "descanso": {
     "DEN": {
@@ -860,22 +860,28 @@
       "fuente": "ESPN"
      }
     ],
-    "LAL": []
+    "LAL": [
+     {
+      "jugador": "Luka Doncic",
+      "estado": "Day-To-Day",
+      "fuente": "ESPN"
+     }
+    ]
    }
   },
   {
    "visita": "DAL",
    "local": "SAC",
    "inicio": "2026-12-24T03:00Z",
-   "estado": "in",
+   "estado": "final",
    "linea": {
     "detalle": "DAL -7.5",
     "total": 226.5,
     "guardada": true
    },
    "marcador": [
-    null,
-    null
+    117,
+    111
    ],
    "descanso": {
     "DAL": {
@@ -1020,7 +1026,7 @@
    }
   }
  ],
- "datos_de": "2026-12-24T05:38:05+00:00",
+ "datos_de": "2026-12-24T05:43:21+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -1046,11 +1052,11 @@
  "cobertura": [
   {
    "temporada": 2027,
-   "partidos": 450,
-   "con_cuartos": 450,
-   "con_jugadores": 450,
+   "partidos": 452,
+   "con_cuartos": 452,
+   "con_jugadores": 452,
    "con_aviso": 0,
-   "con_periodos": 40
+   "con_periodos": 80
   },
   {
    "temporada": 2026,
