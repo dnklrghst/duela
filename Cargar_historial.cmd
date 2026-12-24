@@ -11,7 +11,7 @@ if not defined PY (
   pause
   exit /b 1
 )
-%PY% -c "import pypdf" >nul 2>&1 || %PY% -m pip install --quiet pypdf
+%PY% -c "import pypdf, numpy" >nul 2>&1 || %PY% -m pip install --quiet pypdf numpy
 %PY% herramientas\cargar_historial.py
 set "COD=%errorlevel%"
 if not "%COD%"=="0" (

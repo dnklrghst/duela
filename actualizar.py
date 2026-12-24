@@ -7,7 +7,7 @@ from core.fuentes import Consulta
 from sports.nba import datos as nba
 
 RAIZ = Path(__file__).resolve().parent
-VERSION_FASE = 1
+VERSION_FASE = 2
 
 
 def generar_datos(raiz):

@@ -1,10 +1,40 @@
 {
  "proyecto": "Duela NBA",
- "fase": 1,
+ "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T08:43:58+00:00",
- "numero": 12,
+ "generado": "2026-12-24T08:59:21+00:00",
+ "numero": 13,
  "avisos": [],
+ "prueba": {
+  "duela": {
+   "partidos": 1775,
+   "acierto": 67.0,
+   "error_margen": 11.17,
+   "error_total": 14.96,
+   "brier": 0.205
+  },
+  "sin_jug": {
+   "partidos": 1775,
+   "acierto": 66.6,
+   "error_margen": 11.49,
+   "error_total": 14.96,
+   "brier": 0.2119
+  },
+  "elo": {
+   "partidos": 1775,
+   "acierto": 66.3,
+   "error_margen": 11.58,
+   "error_total": 15.88,
+   "brier": 0.2152
+  },
+  "local": {
+   "partidos": 1775,
+   "acierto": 54.2,
+   "error_margen": 12.98,
+   "error_total": 15.88,
+   "brier": 0.2483
+  }
+ },
  "jornada": "2026-12-23",
  "partidos": [
   {
@@ -79,7 +109,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": null
   },
   {
    "visita": "CHA",
@@ -163,7 +195,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": null
   },
   {
    "visita": "CLE",
@@ -222,7 +256,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": null
   },
   {
    "visita": "POR",
@@ -276,7 +312,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": null
   },
   {
    "visita": "SA",
@@ -334,7 +372,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -11.5
   },
   {
    "visita": "CHI",
@@ -386,7 +426,9 @@
      }
     ],
     "MIA": []
-   }
+   },
+   "duela": null,
+   "mercado_margen": 8.5
   },
   {
    "visita": "UTAH",
@@ -449,7 +491,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": 8.5
   },
   {
    "visita": "HOU",
@@ -502,7 +546,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -6.5
   },
   {
    "visita": "TOR",
@@ -590,7 +636,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": 6.5
   },
   {
    "visita": "MIN",
@@ -668,7 +716,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -11.5
   },
   {
    "visita": "OKC",
@@ -751,7 +801,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -2.5
   },
   {
    "visita": "IND",
@@ -824,7 +876,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": 1.5
   },
   {
    "visita": "DEN",
@@ -867,7 +921,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": 3.5
   },
   {
    "visita": "DAL",
@@ -950,7 +1006,9 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -7.5
   },
   {
    "visita": "GS",
@@ -1023,10 +1081,12 @@
       "fuente": "ESPN"
      }
     ]
-   }
+   },
+   "duela": null,
+   "mercado_margen": -4.5
   }
  ],
- "datos_de": "2026-12-24T08:43:58+00:00",
+ "datos_de": "2026-12-24T08:59:21+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
@@ -1046,7 +1106,7 @@
   {
    "nombre": "Reporte oficial NBA (PDF)",
    "estado": "sin equipos de esta jornada",
-   "detalle": "2026-12-24_03_30AM"
+   "detalle": "2026-12-24_03_45AM"
   }
  ],
  "cobertura": [

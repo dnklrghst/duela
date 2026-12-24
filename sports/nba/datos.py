@@ -1,5 +1,6 @@
 """Carga de datos NBA: ESPN como fuente principal, calendario de la NBA como respaldo."""
 import csv
+import json
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS periodos(partido TEXT, equipo TEXT, periodo INTEGER, 
  libres INTEGER, perdidas INTEGER, reb_of INTEGER, PRIMARY KEY(partido, equipo, periodo));
 CREATE TABLE IF NOT EXISTS minutos(partido TEXT, id TEXT, periodo INTEGER, segundos REAL,
  PRIMARY KEY(partido, id, periodo));
+CREATE TABLE IF NOT EXISTS proyecciones(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
 CREATE TABLE IF NOT EXISTS plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT, PRIMARY KEY(equipo, id));
 """
 
@@ -220,6 +222,49 @@ def reporte_oficial(ahora, jornada, fuentes, bajar=oficial.bajar_reporte, leer=o
     return equipos
 
 
+def margen_mercado(linea, local, visita):
+    """Ventaja del local según la línea ("LAL -3.5" = LAL favorito por 3.5)."""
+    if not linea or not linea.get("detalle"):
+        return None
+    partes = linea["detalle"].split()
+    if partes[0].upper() in ("EVEN", "PK"):
+        return 0.0
+    try:
+        puntos = -float(partes[-1])
+    except ValueError:
+        return None
+    return puntos if partes[0] == local else -puntos if partes[0] == visita else None
+
+
+def proyectar(db, partidos, pagina, jornada, ahora, avisos):
+    """Proyecta lo que no ha empezado y guarda cada versión. Lo empezado muestra la última guardada."""
+    proyector = None
+    if any(p["estado"] == "pre" for p in partidos):
+        try:
+            from sports.nba.proyeccion import Proyector
+            proyector = Proyector(db, jornada)
+        except Exception as e:  # nunca debe impedir que se publiquen los datos
+            avisos.append("Sin proyecciones: " + str(e)[:120])
+    for p, fila in zip(partidos, pagina):
+        r = None
+        if proyector and p["estado"] == "pre":
+            try:
+                r = proyector.partido(p["local"], p["visita"], fila["bajas"])  # bajas ya por abreviatura
+            except Exception as e:
+                avisos.append("Sin proyección para %s @ %s: %s" % (p["visita"], p["local"], str(e)[:80]))
+            if r:
+                db.execute("INSERT OR IGNORE INTO proyecciones VALUES(?,?,?)", (
+                    p["id"], ahora.isoformat(timespec="seconds"),
+                    json.dumps({"proyeccion": r, "linea": fila["linea"], "bajas": fila["bajas"]})))
+        elif p.get("id"):
+            g = db.execute("SELECT datos FROM proyecciones WHERE partido=? ORDER BY creado DESC LIMIT 1",
+                           (p["id"],)).fetchone()
+            r = json.loads(g[0])["proyeccion"] if g else None
+        fila["duela"] = r
+        fila["mercado_margen"] = margen_mercado(fila["linea"], p["local"], p["visita"])
+    db.commit()
+
+
 def dias_de_temporada(anio, hasta):
     d = date(anio - 1, 10, 1)
     fin = min(date(anio, 6, 30), hasta)
@@ -372,6 +417,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
             "descanso": {p[l]: contexto.descanso(db, p[l], p["local"], jornada) for l in ("visita", "local")},
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
+        proyectar(db, partidos, partidos_pag, jornada, ahora, avisos)
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
@@ -380,6 +426,11 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>''), SUM(detalle=1) FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
     db.close()
-    return {"jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    try:
+        ruta = Path(__file__).parent / "parametros.json"
+        prueba = json.loads(ruta.read_text(encoding="utf-8"))["prueba"]
+    except (OSError, ValueError, KeyError):
+        prueba = None
+    return {"prueba": prueba, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

@@ -1,0 +1,88 @@
+{
+ "modelo": {
+  "vida_media": 45,
+  "castigo_equipo": 2,
+  "vida_media_jug": 365,
+  "castigo_jugador": 30,
+  "castigo_total": 30,
+  "peso_produccion": 0.3
+ },
+ "mezcla": {
+  "margen": [
+   0.30546280702593553,
+   -2.7465170041485054,
+   3.301613866278392,
+   -0.5251185834836317,
+   0.8336019956553087
+  ],
+  "total": [
+   0.8983845798716491,
+   -0.5962572370482704,
+   0.4623121871314124,
+   23.509068739344638
+  ],
+  "sigma": 13.949424690683836
+ },
+ "prueba": {
+  "duela": {
+   "partidos": 1775,
+   "acierto": 67.0,
+   "error_margen": 11.17,
+   "error_total": 14.96,
+   "brier": 0.205
+  },
+  "sin_jug": {
+   "partidos": 1775,
+   "acierto": 66.6,
+   "error_margen": 11.49,
+   "error_total": 14.96,
+   "brier": 0.2119
+  },
+  "elo": {
+   "partidos": 1775,
+   "acierto": 66.3,
+   "error_margen": 11.58,
+   "error_total": 15.88,
+   "brier": 0.2152
+  },
+  "local": {
+   "partidos": 1775,
+   "acierto": 54.2,
+   "error_margen": 12.98,
+   "error_total": 15.88,
+   "brier": 0.2483
+  }
+ },
+ "calibracion": [
+  [
+   "50-60",
+   586,
+   54.9,
+   52.2
+  ],
+  [
+   "60-70",
+   511,
+   64.8,
+   66.1
+  ],
+  [
+   "70-80",
+   391,
+   74.4,
+   76.2
+  ],
+  [
+   "80-90",
+   239,
+   84.2,
+   84.5
+  ],
+  [
+   "90-100",
+   48,
+   92.0,
+   93.8
+  ]
+ ]
+}

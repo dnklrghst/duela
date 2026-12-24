@@ -74,6 +74,10 @@ class Fase1(unittest.TestCase):
         filas, seg = periodos.leer_periodos(resumen)
         self.assertEqual((filas[0][2], seg[("a", 1)], seg[("b", 1)]), (3, 360, 360))
 
+    def test_linea_del_mercado(self):
+        self.assertEqual(datos.margen_mercado({"detalle": "LAL -3.5"}, "LAL", "DEN"), 3.5)
+        self.assertEqual(datos.margen_mercado({"detalle": "DEN -3.5"}, "LAL", "DEN"), -3.5)
+
     def test_descanso_y_viaje(self):
         db = datos.abrir(self.t)
         db.execute("INSERT INTO partidos(id,dia,local,visita,estado) VALUES('9','2026-12-22','BOS','NY','final')")

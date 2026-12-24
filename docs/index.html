@@ -52,12 +52,13 @@ footer{margin-top:26px;color:var(--suave);font-size:.85rem}
  <dt>Fase del proyecto</dt><dd id="fase">--</dd>
 </dl>
 <div id="avisos"></div>
+<div id="prueba"></div>
 <h2 id="tpartidos">Partidos</h2><div id="partidos"></div>
 <details><summary>Estado de las fuentes y datos cargados</summary><div id="fuentes"></div></details>
 <details><summary>¿Cómo sé que la publicación funciona?</summary>
 <p>Cada vez que ejecutas Actualizar, el número sube y la hora cambia. Si esta página muestra el número nuevo, la publicación funcionó. Si la hora es de hace más de 90 minutos, la página lo marca como vencida en lugar de fingir que está al día.</p></details>
 <details><summary>¿Qué hay en esta versión?</summary>
-<p>Partidos del día, líneas, bajas y carga del historial. Todavía no hay proyecciones ni picks.</p></details>
+<p>Proyección de cada partido tomando en cuenta quién juega. Experimental: sin ventaja demostrada contra las casas. Todavía no hay cuartos ni picks.</p></details>
 </main>
 <footer>Duela NBA · en reconstrucción · los datos se leen de datos.json</footer>
 </div>
@@ -72,7 +73,11 @@ function detalle(){
  $("tpartidos").textContent="Partidos"+(datos.jornada?" · "+new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"");
  $("partidos").innerHTML=(datos.partidos||[]).map(p=>{const l=p.linea,b=Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}:</b> ${x.map(j=>esc(j.jugador)+" ("+esc(j.estado)+")").join(", ")||"sin bajas reportadas"}</p>`).join("");
   const d=Object.entries(p.descanso||{}).filter(([e,x])=>x).map(([e,x])=>`${esc(e)}: ${x.libres?x.libres+" día(s) de descanso":"juega en noches seguidas"}, ${x.en_6_dias} partido(s) en 6 días${x.km!=null?", viaje de "+x.km+" km":""}`).join("<br>");
-  return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.estado==="final"&&p.marcador?"Final "+esc(p.marcador.join("-")):p.estado==="in"?"En juego":p.inicio?esc(formato(new Date(p.inicio))):""}</summary><p>${l?(l.guardada?"Última línea antes del partido: ":"Línea: ")+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${d?"<p>"+d+"</p>":""}${b}</details>`}).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
+  const q=p.duela,con=n=>(n>0?"+":"")+n,fav=m=>m>=0?`${p.local} -${Math.abs(m).toFixed(1)}`:`${p.visita} -${Math.abs(m).toFixed(1)}`;
+  const pro=q?`<p><b>Duela: ${esc(p.visita)} ${q.visita} · ${esc(p.local)} ${q.local}</b><br>${esc(p.local)} gana ${q.prob_local}% · ${esc(fav(q.margen))} · total ${q.total}</p>${p.mercado_margen!=null?`<p>Contra la línea: margen ${con((q.margen-p.mercado_margen).toFixed(1))} hacia ${esc(p.local)}${l&&l.total?`, total ${con((q.total-l.total).toFixed(1))}`:""}</p>`:""}${(p.mercado_margen!=null&&Math.abs(q.margen-p.mercado_margen)>=8)||(l&&l.total&&Math.abs(q.total-l.total)>=10)?`<p class="aviso">Diferencia muy grande con la casa: probablemente al modelo le falta información. No la tomes como ventaja.</p>`:""}<p>Sin ninguna baja sería ${esc(fav(q.margen_sin_bajas))}, total ${q.total_sin_bajas}.<br>${Object.entries(q.ausentes||{}).map(([e,x])=>{const v=x.filter(a=>Math.abs(a.puntos)>=0.3);return v.length?`${esc(e)}: ${v.map(a=>esc(a.jugador)+" "+con(a.puntos)).join(", ")} pts de margen`:""}).filter(Boolean).join("<br>")}</p>`:"";
+  return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.estado==="final"&&p.marcador?"Final "+esc(p.marcador.join("-")):p.estado==="in"?"En juego":p.inicio?esc(formato(new Date(p.inicio))):""}</summary>${pro}<p>${l?(l.guardada?"Última línea antes del partido: ":"Línea: ")+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${d?"<p>"+d+"</p>":""}${b}</details>`}).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
+ const t=datos.prueba;
+ $("prueba").innerHTML=t?`<details><summary>¿Qué tan bien le atina? (prueba con ${t.duela.partidos} partidos pasados)</summary><p>Ganador acertado: Duela ${t.duela.acierto}% · sin contar jugadores ${t.sin_jug.acierto}% · Elo ${t.elo.acierto}% · siempre local ${t.local.acierto}%</p><p>Error medio del margen: ${t.duela.error_margen} puntos. Error medio del total: ${t.duela.error_total} puntos.</p><p>La prueba supone que se sabía quién iba a jugar. No se ha comparado contra líneas de casas, así que no hay ventaja demostrada.</p></details>`:"";
  $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_cuartos} con cuartos, ${c.con_jugadores} con jugadores, ${c.con_periodos??0} con datos por periodo, ${c.con_aviso} con aviso</p>`).join("")+(datos.dias_pendientes?`<p>Faltan ${datos.dias_pendientes} días de historial por descargar.</p>`:"");
 }
 function pintar(){

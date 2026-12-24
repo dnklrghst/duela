@@ -1,0 +1,78 @@
+"""Proyección de los partidos de la jornada."""
+import json
+import unicodedata
+from pathlib import Path
+
+from sports.nba import modelo as m
+
+PARAMETROS = json.loads((Path(__file__).parent / "parametros.json").read_text(encoding="utf-8"))
+
+
+def clave(nombre):
+    t = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode().lower()
+    partes = [x for x in t.replace(".", "").replace("'", "").split() if x not in ("jr", "sr", "ii", "iii", "iv")]
+    return " ".join(partes)
+
+
+class Proyector:
+    def __init__(self, db, dia):
+        juegos = [j for j in m.cargar(db) if j["dia"] < dia]
+        if len(juegos) < 1000:
+            raise ValueError("falta historial: ejecuta Cargar_historial.cmd")
+        self.hist = m.Historia()
+        for j in juegos:
+            self.hist.agregar(j)
+        self.ajuste = m.Ajuste(juegos, self.hist, dia, PARAMETROS["modelo"])
+        self.dia = dia
+        self.plantillas = {}
+        for eq, jid, nombre in db.execute("SELECT equipo,id,nombre FROM plantillas"):
+            self.plantillas.setdefault(eq, {})[jid] = nombre
+
+    def activos(self, equipo):
+        """Jugadores de la plantilla que han jugado en el último año y sus minutos habituales."""
+        sale = {}
+        for jid in self.plantillas.get(equipo, {}):
+            u = self.hist.ultimo.get(jid)
+            if u and (self.dia - u[1]).days <= 400:
+                sale[jid] = self.hist.esperados(jid)
+        return sale
+
+    def numeros(self, local, visita, rl, rv):
+        aj = self.ajuste
+        me, mj, tot = aj.base(local, visita, rl, rv)
+        f = {"me": me, "mj": mj, "tot": tot, "bl": self.hist.seguidos(local, self.dia),
+             "bv": self.hist.seguidos(visita, self.dia),
+             "tj": aj.tot_jug[-1] + aj.valor_total(rl) + aj.valor_total(rv)}
+        return m.predecir(f, PARAMETROS["mezcla"])
+
+    def partido(self, local, visita, bajas):
+        """bajas: {equipo: [{"jugador","estado"}]}. Devuelve None si faltan plantillas."""
+        sanos = {t: self.activos(t) for t in (local, visita)}
+        if not all(sanos.values()):
+            return None
+        hoy, detalle = {}, {}
+        for t in (local, visita):
+            estados = {clave(x["jugador"]): x["estado"].lower() for x in bajas.get(t, [])}
+            prob = {j: m.PROB_JUGAR.get(estados.get(clave(self.plantillas[t][j]), ""), 1.0) for j in sanos[t]}
+            hoy[t] = m.reparto({j: v * prob[j] for j, v in sanos[t].items() if prob[j] > 0})
+            detalle[t] = prob
+        rep = {t: m.reparto(sanos[t]) for t in sanos}
+        margen, total = self.numeros(local, visita, hoy[local], hoy[visita])
+        margen_sano, total_sano = self.numeros(local, visita, rep[local], rep[visita])
+        ausentes = {}
+        for t in (local, visita):
+            signo = 1 if t == local else -1
+            lista = []
+            for j, p in detalle[t].items():
+                if p == 1 or j not in rep[t]:
+                    continue
+                sin = dict(rep, **{t: m.reparto({k: v for k, v in sanos[t].items() if k != j})})
+                mm, _ = self.numeros(local, visita, sin[local], sin[visita])
+                lista.append({"jugador": self.plantillas[t][j], "puntos": round((1 - p) * signo * (mm - margen_sano), 1),
+                              "prob": p})
+            ausentes[t] = sorted(lista, key=lambda x: x["puntos"])
+        sigma = PARAMETROS["mezcla"]["sigma"]
+        return {"local": round((total + margen) / 2, 1), "visita": round((total - margen) / 2, 1),
+                "margen": round(margen, 1), "total": round(total, 1), "prob_local": round(100 * m.prob(margen, sigma)),
+                "margen_sin_bajas": round(margen_sano, 1), "total_sin_bajas": round(total_sano, 1),
+                "ausentes": ausentes}
