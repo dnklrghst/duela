@@ -91,6 +91,13 @@ function estado(){
  const m=(Date.now()-new Date(datos.generado))/60000,c=m>1440?"mal":m>90?"aviso":"ok";
  $("estado").innerHTML=`<b class="${c}">● ${{ok:"Datos al día",aviso:"Datos vencidos",mal:"Datos muy viejos"}[c]}</b> · actualizado ${hace(m)}`;
 }
+function historialCuartos(x,equipos){
+ const con=equipos.filter(e=>x&&x[e]);if(!con.length)return "";
+ const n=v=>(+v).toFixed(1),signo=v=>`<b style="color:var(${v>0?"--ok":"--mal"})">${v>0?"+":""}${n(v)}</b>`;
+ const bloque=e=>{const d=x[e],fila=(t,a,f)=>a?`<tr><td>${t}</td>${a.map(v=>`<td>${f(v)}</td>`).join("")}</tr>`:"";
+  return `<div class="scroll"><table class="tramos"><tr><th><i style="background:${eq(e)[1]}"></i>${esc(e)} <small>${d.partidos} PJ</small></th><th>1C</th><th>2C</th><th>3C</th><th>4C</th></tr>${fila("Diferencial",d.dif,signo)}${fila("Ritmo",d.ritmo,n)}${fila("Anota ×100",d.ataque,n)}${fila("Permite ×100",d.defensa,n)}</table></div>`};
+ return `<div class="panel"><h3>Cómo juega cada cuarto esta temporada</h3>${con.map(bloque).join("")}<p class="rango">Es historial, no la proyección. Calculado con la jugada por jugada de ESPN; puede diferir de las cifras oficiales de la NBA. ×100 = puntos por cada 100 posesiones.</p></div>`;
+}
 function cuartos(p){
  const q=p.duela,t=q&&q.tramos;if(!t)return "";
  const v=p.visita,h=p.local,n=x=>(+x).toFixed(1);
@@ -103,7 +110,7 @@ function cuartos(p){
  <tr><td>Gana ${esc(h)}</td>${cols.map(x=>`<td>${x.gana_local}%</td>`).join("")}${extra?`<td>${q.prob_local}%</td>`:""}</tr>
  <tr><td>Empate</td>${cols.map(x=>`<td>${x.empate}%</td>`).join("")}${extra?"<td>—</td>":""}</tr></table></div>`;
  const o=t.prorroga;
- return `<div class="panel"><h3>Por cuarto</h3>${tabla(t.cuartos,true)}<h3 style="margin-top:16px">Por mitad</h3>${tabla(t.mitades,false)}<p class="rango">El final suma los 4 cuartos más la prórroga posible (${o.prob}% de probabilidad: ${esc(v)} +${n(o.visita)}, ${esc(h)} +${n(o.local)}). Estimación con ${esc(t.nota)}.</p></div>`;
+ return `<div class="panel"><h3>Por cuarto</h3>${tabla(t.cuartos,true)}<h3 style="margin-top:16px">Por mitad</h3>${tabla(t.mitades,false)}<p class="rango">El final suma los 4 cuartos más la prórroga posible (${o.prob}% de probabilidad: ${esc(v)} +${n(o.visita)}, ${esc(h)} +${n(o.local)}). Estimación con ${esc(t.nota)}.</p></div>`+historialCuartos(t.historial,[v,h]);
 }
 function tarjeta(p){
  const q=p.duela,l=p.linea,v=p.visita,h=p.local,des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas"):""};

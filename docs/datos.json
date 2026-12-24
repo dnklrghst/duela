@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T19:17:15+00:00",
- "numero": 18,
+ "generado": "2026-12-24T19:26:02+00:00",
+ "numero": 19,
  "avisos": [
   "Aún sin entregar reporte oficial (se usa ESPN): Miami Heat, Boston Celtics, Philadelphia 76ers, Los Angeles Lakers, Oklahoma City Thunder, Minnesota Timberwolves, Denver Nuggets, Golden State Warriors, San Antonio Spurs, New York Knicks"
  ],
@@ -114,13 +114,69 @@
    },
    "duela": {
     "tramos": {
+     "historial": {
+      "SA": {
+       "partidos": 33,
+       "dif": [
+        -0.3,
+        4.2,
+        4.0,
+        1.0
+       ],
+       "ritmo": [
+        103.9,
+        101.7,
+        101.3,
+        97.0
+       ],
+       "ataque": [
+        105.7,
+        118.0,
+        115.5,
+        111.0
+       ],
+       "defensa": [
+        108.2,
+        99.0,
+        99.5,
+        109.7
+       ]
+      },
+      "NY": {
+       "partidos": 30,
+       "dif": [
+        -0.7,
+        1.9,
+        -1.7,
+        2.3
+       ],
+       "ritmo": [
+        98.8,
+        99.7,
+        98.8,
+        96.7
+       ],
+       "ataque": [
+        110.3,
+        109.7,
+        107.4,
+        112.0
+       ],
+       "defensa": [
+        113.2,
+        102.6,
+        113.1,
+        102.8
+       ]
+      }
+     },
      "cuartos": [
       {
        "t": "1C",
-       "local": 26.6,
-       "visita": 27.1,
+       "local": 26.7,
+       "visita": 27.2,
        "margen": -0.5,
-       "total": 53.7,
+       "total": 53.9,
        "gana_local": 45,
        "gana_visita": 50,
        "empate": 5
@@ -137,53 +193,53 @@
       },
       {
        "t": "3C",
-       "local": 26.8,
-       "visita": 27.2,
-       "margen": -0.4,
-       "total": 54.0,
-       "gana_local": 46,
-       "gana_visita": 50,
+       "local": 26.5,
+       "visita": 27.4,
+       "margen": -0.9,
+       "total": 53.9,
+       "gana_local": 44,
+       "gana_visita": 52,
        "empate": 4
       },
       {
        "t": "4C",
-       "local": 25.6,
-       "visita": 26.0,
-       "margen": -0.4,
-       "total": 51.6,
-       "gana_local": 45,
-       "gana_visita": 49,
+       "local": 25.8,
+       "visita": 25.6,
+       "margen": 0.2,
+       "total": 51.4,
+       "gana_local": 48,
+       "gana_visita": 46,
        "empate": 6
       }
      ],
      "mitades": [
       {
        "t": "1ª mitad",
-       "local": 52.9,
-       "visita": 54.2,
+       "local": 53.0,
+       "visita": 54.3,
        "margen": -1.3,
-       "total": 107.1,
+       "total": 107.3,
        "gana_local": 44,
        "gana_visita": 53,
        "empate": 3
       },
       {
        "t": "2ª mitad",
-       "local": 52.4,
-       "visita": 53.2,
-       "margen": -0.8,
-       "total": 105.6,
-       "gana_local": 45,
+       "local": 52.3,
+       "visita": 53.0,
+       "margen": -0.7,
+       "total": 105.3,
+       "gana_local": 46,
        "gana_visita": 51,
-       "empate": 4
+       "empate": 3
       }
      ],
      "prorroga": {
       "prob": 5.3,
       "local": 0.6,
-      "visita": 0.6
+      "visita": 0.7
      },
-     "nota": "perfil de la liga: el efecto por equipo no superó la prueba · rotación por cuarto desactivada (no mejoró)"
+     "nota": "con el efecto de cada equipo por cuarto · rotación por cuarto desactivada (no mejoró)"
     },
     "local": 105.9,
     "visita": 108.0,
@@ -276,35 +332,91 @@
    },
    "duela": {
     "tramos": {
+     "historial": {
+      "MIA": {
+       "partidos": 30,
+       "dif": [
+        4.3,
+        -0.7,
+        -0.1,
+        -1.9
+       ],
+       "ritmo": [
+        105.7,
+        104.5,
+        104.2,
+        102.8
+       ],
+       "ataque": [
+        120.7,
+        112.1,
+        110.5,
+        109.8
+       ],
+       "defensa": [
+        104.5,
+        115.2,
+        109.5,
+        117.4
+       ]
+      },
+      "BOS": {
+       "partidos": 31,
+       "dif": [
+        4.6,
+        4.2,
+        1.1,
+        -0.9
+       ],
+       "ritmo": [
+        101.5,
+        100.1,
+        99.8,
+        96.3
+       ],
+       "ataque": [
+        115.9,
+        115.9,
+        114.5,
+        103.9
+       ],
+       "defensa": [
+        97.8,
+        99.2,
+        110.1,
+        108.6
+       ]
+      }
+     },
      "cuartos": [
       {
        "t": "1C",
-       "local": 29.8,
-       "visita": 27.2,
-       "margen": 2.6,
-       "total": 57.0,
-       "gana_local": 60,
-       "gana_visita": 36,
+       "local": 29.7,
+       "visita": 27.4,
+       "margen": 2.3,
+       "total": 57.1,
+       "gana_local": 59,
+       "gana_visita": 37,
        "empate": 4
       },
       {
        "t": "2C",
-       "local": 29.3,
-       "visita": 27.4,
-       "margen": 1.9,
+       "local": 29.5,
+       "visita": 27.2,
+       "margen": 2.3,
        "total": 56.7,
-       "gana_local": 57,
-       "gana_visita": 39,
+       "gana_local": 59,
+       "gana_visita": 37,
        "empate": 4
       },
       {
        "t": "3C",
-       "local": 29.9,
-       "visita": 27.5,
-       "margen": 2.4,
+       "local": 29.8,
+       "visita": 27.6,
+       "margen": 2.2,
        "total": 57.4,
-       "gana_local": 59,
-       "gana_visita": 37,
+       "gana_local": 58,
+       "gana_visita": 38,
        "empate": 4
       },
       {
@@ -321,31 +433,31 @@
      "mitades": [
       {
        "t": "1ª mitad",
-       "local": 59.1,
+       "local": 59.2,
        "visita": 54.6,
-       "margen": 4.5,
-       "total": 113.7,
+       "margen": 4.6,
+       "total": 113.8,
        "gana_local": 64,
-       "gana_visita": 33,
-       "empate": 3
+       "gana_visita": 32,
+       "empate": 4
       },
       {
        "t": "2ª mitad",
-       "local": 57.9,
-       "visita": 54.3,
-       "margen": 3.6,
+       "local": 57.8,
+       "visita": 54.4,
+       "margen": 3.4,
        "total": 112.2,
-       "gana_local": 61,
-       "gana_visita": 35,
+       "gana_local": 60,
+       "gana_visita": 36,
        "empate": 4
       }
      ],
      "prorroga": {
       "prob": 4.6,
       "local": 0.6,
-      "visita": 0.6
+      "visita": 0.5
      },
-     "nota": "perfil de la liga: el efecto por equipo no superó la prueba · rotación por cuarto desactivada (no mejoró)"
+     "nota": "con el efecto de cada equipo por cuarto · rotación por cuarto desactivada (no mejoró)"
     },
     "local": 117.6,
     "visita": 109.5,
@@ -432,76 +544,132 @@
    },
    "duela": {
     "tramos": {
+     "historial": {
+      "PHI": {
+       "partidos": 30,
+       "dif": [
+        -2.2,
+        1.1,
+        -0.4,
+        -0.6
+       ],
+       "ritmo": [
+        102.7,
+        101.4,
+        100.1,
+        96.4
+       ],
+       "ataque": [
+        107.0,
+        117.9,
+        109.7,
+        106.3
+       ],
+       "defensa": [
+        115.0,
+        113.0,
+        112.0,
+        107.8
+       ]
+      },
+      "LAL": {
+       "partidos": 30,
+       "dif": [
+        3.8,
+        0.7,
+        1.1,
+        -1.1
+       ],
+       "ritmo": [
+        104.3,
+        103.8,
+        102.7,
+        97.4
+       ],
+       "ataque": [
+        122.7,
+        112.7,
+        110.5,
+        112.3
+       ],
+       "defensa": [
+        107.3,
+        110.1,
+        105.8,
+        117.2
+       ]
+      }
+     },
      "cuartos": [
       {
        "t": "1C",
-       "local": 29.9,
+       "local": 30.5,
        "visita": 27.2,
-       "margen": 2.7,
-       "total": 57.1,
-       "gana_local": 60,
-       "gana_visita": 35,
+       "margen": 3.3,
+       "total": 57.7,
+       "gana_local": 63,
+       "gana_visita": 32,
        "empate": 5
       },
       {
        "t": "2C",
-       "local": 29.4,
-       "visita": 27.4,
-       "margen": 2.0,
-       "total": 56.8,
-       "gana_local": 57,
-       "gana_visita": 38,
+       "local": 29.5,
+       "visita": 27.7,
+       "margen": 1.8,
+       "total": 57.2,
+       "gana_local": 56,
+       "gana_visita": 39,
        "empate": 5
       },
       {
        "t": "3C",
-       "local": 30.0,
-       "visita": 27.5,
-       "margen": 2.5,
-       "total": 57.5,
+       "local": 29.7,
+       "visita": 27.3,
+       "margen": 2.4,
+       "total": 57.0,
        "gana_local": 59,
-       "gana_visita": 36,
-       "empate": 5
+       "gana_visita": 37,
+       "empate": 4
       },
       {
        "t": "4C",
-       "local": 28.1,
-       "visita": 26.8,
-       "margen": 1.3,
-       "total": 54.9,
-       "gana_local": 54,
-       "gana_visita": 41,
+       "local": 27.8,
+       "visita": 26.7,
+       "margen": 1.1,
+       "total": 54.5,
+       "gana_local": 53,
+       "gana_visita": 42,
        "empate": 5
       }
      ],
      "mitades": [
       {
        "t": "1ª mitad",
-       "local": 59.3,
-       "visita": 54.6,
-       "margen": 4.7,
-       "total": 113.9,
-       "gana_local": 65,
-       "gana_visita": 32,
+       "local": 60.0,
+       "visita": 54.9,
+       "margen": 5.1,
+       "total": 114.9,
+       "gana_local": 66,
+       "gana_visita": 31,
        "empate": 3
       },
       {
        "t": "2ª mitad",
-       "local": 58.1,
-       "visita": 54.3,
-       "margen": 3.8,
-       "total": 112.4,
-       "gana_local": 62,
-       "gana_visita": 35,
+       "local": 57.5,
+       "visita": 54.0,
+       "margen": 3.5,
+       "total": 111.5,
+       "gana_local": 61,
+       "gana_visita": 36,
        "empate": 3
       }
      ],
      "prorroga": {
       "prob": 4.5,
-      "local": 0.6,
+      "local": 0.5,
       "visita": 0.6
      },
-     "nota": "perfil de la liga: el efecto por equipo no superó la prueba · rotación por cuarto desactivada (no mejoró)"
+     "nota": "con el efecto de cada equipo por cuarto · rotación por cuarto desactivada (no mejoró)"
     },
     "local": 118.0,
     "visita": 109.5,
@@ -635,43 +803,99 @@
    },
    "duela": {
     "tramos": {
+     "historial": {
+      "OKC": {
+       "partidos": 30,
+       "dif": [
+        0.7,
+        0.6,
+        0.8,
+        0.3
+       ],
+       "ritmo": [
+        101.4,
+        101.8,
+        101.8,
+        97.1
+       ],
+       "ataque": [
+        114.7,
+        106.4,
+        118.3,
+        110.8
+       ],
+       "defensa": [
+        110.9,
+        105.8,
+        115.4,
+        109.3
+       ]
+      },
+      "MIN": {
+       "partidos": 31,
+       "dif": [
+        1.0,
+        1.4,
+        4.5,
+        0.3
+       ],
+       "ritmo": [
+        102.9,
+        104.3,
+        103.9,
+        99.3
+       ],
+       "ataque": [
+        110.0,
+        108.8,
+        120.1,
+        110.7
+       ],
+       "defensa": [
+        107.7,
+        103.7,
+        101.6,
+        107.4
+       ]
+      }
+     },
      "cuartos": [
       {
        "t": "1C",
-       "local": 29.3,
+       "local": 29.2,
        "visita": 27.4,
-       "margen": 1.9,
-       "total": 56.7,
-       "gana_local": 57,
+       "margen": 1.8,
+       "total": 56.6,
+       "gana_local": 56,
        "gana_visita": 39,
-       "empate": 4
+       "empate": 5
       },
       {
        "t": "2C",
-       "local": 28.8,
-       "visita": 27.5,
+       "local": 28.6,
+       "visita": 27.3,
        "margen": 1.3,
-       "total": 56.3,
+       "total": 55.9,
        "gana_local": 54,
        "gana_visita": 41,
        "empate": 5
       },
       {
        "t": "3C",
-       "local": 29.4,
-       "visita": 27.7,
-       "margen": 1.7,
-       "total": 57.1,
-       "gana_local": 56,
-       "gana_visita": 40,
+       "local": 29.8,
+       "visita": 27.8,
+       "margen": 2.0,
+       "total": 57.6,
+       "gana_local": 57,
+       "gana_visita": 39,
        "empate": 4
       },
       {
        "t": "4C",
-       "local": 27.7,
+       "local": 27.6,
        "visita": 26.8,
-       "margen": 0.9,
-       "total": 54.5,
+       "margen": 0.8,
+       "total": 54.4,
        "gana_local": 52,
        "gana_visita": 43,
        "empate": 5
@@ -680,31 +904,31 @@
      "mitades": [
       {
        "t": "1ª mitad",
-       "local": 58.1,
-       "visita": 54.9,
-       "margen": 3.2,
-       "total": 113.0,
-       "gana_local": 60,
+       "local": 57.8,
+       "visita": 54.7,
+       "margen": 3.1,
+       "total": 112.5,
+       "gana_local": 59,
        "gana_visita": 37,
-       "empate": 3
+       "empate": 4
       },
       {
        "t": "2ª mitad",
-       "local": 57.1,
-       "visita": 54.5,
-       "margen": 2.6,
-       "total": 111.6,
+       "local": 57.4,
+       "visita": 54.6,
+       "margen": 2.8,
+       "total": 112.0,
        "gana_local": 58,
-       "gana_visita": 39,
-       "empate": 3
+       "gana_visita": 38,
+       "empate": 4
       }
      ],
      "prorroga": {
       "prob": 4.9,
       "local": 0.6,
-      "visita": 0.5
+      "visita": 0.6
      },
-     "nota": "perfil de la liga: el efecto por equipo no superó la prueba · rotación por cuarto desactivada (no mejoró)"
+     "nota": "con el efecto de cada equipo por cuarto · rotación por cuarto desactivada (no mejoró)"
     },
     "local": 115.8,
     "visita": 109.9,
@@ -838,76 +1062,132 @@
    },
    "duela": {
     "tramos": {
+     "historial": {
+      "DEN": {
+       "partidos": 28,
+       "dif": [
+        2.2,
+        -0.9,
+        0.8,
+        -1.2
+       ],
+       "ritmo": [
+        103.9,
+        103.1,
+        103.3,
+        96.7
+       ],
+       "ataque": [
+        114.5,
+        108.5,
+        117.0,
+        112.8
+       ],
+       "defensa": [
+        106.3,
+        111.7,
+        113.1,
+        116.5
+       ]
+      },
+      "GS": {
+       "partidos": 30,
+       "dif": [
+        -4.0,
+        1.4,
+        -0.4,
+        2.3
+       ],
+       "ritmo": [
+        102.8,
+        102.6,
+        103.1,
+        96.8
+       ],
+       "ataque": [
+        99.2,
+        108.7,
+        117.3,
+        119.4
+       ],
+       "defensa": [
+        116.1,
+        103.0,
+        119.7,
+        109.7
+       ]
+      }
+     },
      "cuartos": [
       {
        "t": "1C",
-       "local": 29.1,
-       "visita": 29.5,
+       "local": 28.6,
+       "visita": 29.7,
+       "margen": -1.1,
+       "total": 58.3,
+       "gana_local": 42,
+       "gana_visita": 53,
+       "empate": 5
+      },
+      {
+       "t": "2C",
+       "local": 28.7,
+       "visita": 29.1,
        "margen": -0.4,
-       "total": 58.6,
+       "total": 57.8,
        "gana_local": 46,
        "gana_visita": 50,
        "empate": 4
       },
       {
-       "t": "2C",
-       "local": 28.8,
-       "visita": 29.5,
-       "margen": -0.7,
-       "total": 58.3,
-       "gana_local": 44,
-       "gana_visita": 51,
-       "empate": 5
-      },
-      {
        "t": "3C",
-       "local": 29.3,
-       "visita": 29.6,
-       "margen": -0.3,
-       "total": 58.9,
+       "local": 29.6,
+       "visita": 30.0,
+       "margen": -0.4,
+       "total": 59.6,
        "gana_local": 46,
-       "gana_visita": 49,
-       "empate": 5
+       "gana_visita": 50,
+       "empate": 4
       },
       {
        "t": "4C",
-       "local": 28.0,
-       "visita": 28.3,
-       "margen": -0.3,
-       "total": 56.3,
-       "gana_local": 46,
-       "gana_visita": 49,
+       "local": 28.4,
+       "visita": 28.1,
+       "margen": 0.3,
+       "total": 56.5,
+       "gana_local": 49,
+       "gana_visita": 46,
        "empate": 5
       }
      ],
      "mitades": [
       {
        "t": "1ª mitad",
-       "local": 57.9,
-       "visita": 59.0,
-       "margen": -1.1,
-       "total": 116.9,
-       "gana_local": 44,
-       "gana_visita": 52,
-       "empate": 4
+       "local": 57.3,
+       "visita": 58.8,
+       "margen": -1.5,
+       "total": 116.1,
+       "gana_local": 43,
+       "gana_visita": 54,
+       "empate": 3
       },
       {
        "t": "2ª mitad",
-       "local": 57.3,
-       "visita": 57.9,
-       "margen": -0.6,
-       "total": 115.2,
-       "gana_local": 46,
-       "gana_visita": 50,
-       "empate": 4
+       "local": 58.0,
+       "visita": 58.1,
+       "margen": -0.1,
+       "total": 116.1,
+       "gana_local": 48,
+       "gana_visita": 49,
+       "empate": 3
       }
      ],
      "prorroga": {
       "prob": 5.4,
-      "local": 0.7,
+      "local": 0.6,
       "visita": 0.6
      },
-     "nota": "perfil de la liga: el efecto por equipo no superó la prueba · rotación por cuarto desactivada (no mejoró)"
+     "nota": "con el efecto de cada equipo por cuarto · rotación por cuarto desactivada (no mejoró)"
     },
     "local": 115.9,
     "visita": 117.5,
@@ -967,7 +1247,7 @@
    "mercado_margen": -2.5
   }
  ],
- "datos_de": "2026-12-24T19:17:15+00:00",
+ "datos_de": "2026-12-24T19:26:02+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",

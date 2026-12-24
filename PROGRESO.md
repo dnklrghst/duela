@@ -13,8 +13,10 @@
   mitades en la página y `Calibrar_cuartos.cmd`. Probada solo con ligas inventadas (6 pruebas).
 
 ## Pendiente
-- **Correr `Calibrar_cuartos.cmd` con los datos reales** y revisar datos/resultado_cuartos.txt. Hasta entonces la
-  página usa el perfil de la liga y lo dice.
+- Primera prueba real (4415 partidos, 774 de prueba final): efecto de equipo +0.013 puntos por cuarto
+  (90%: +0.008 a +0.017), pero quedó apagado por la regla de elección. Regla corregida (cada método se juzga por
+  separado; cambio hecho tras ver la prueba final) y cifras por cuarto añadidas a la página.
+  **Volver a correr `Calibrar_cuartos.cmd`.**
 - Comparar el diseño de cuartos con la imagen de referencia (no llegó adjunta).
 - Cuartos: probabilidades con aproximación normal (no hay simulación todavía); la prueba supone que se sabía
   quién iba a jugar.

@@ -95,6 +95,11 @@ class Cuartos(unittest.TestCase):
         temprano = cuartos.Cuartos(self.db, date(2025, 3, 1), self.p)
         self.assertLess(temprano.estado.n, cuartos.Cuartos(self.db, self.dia, self.p).estado.n)
 
+    def test_historial_por_cuarto(self):
+        h = cuartos.Cuartos(self.db, self.dia, self.p).historial("BOS")
+        self.assertEqual((len(h["dif"]), len(h["ritmo"])), (4, 4))
+        self.assertGreater(h["partidos"], 50)
+
     def test_entra_en_la_proyeccion_del_partido(self):
         r = proyeccion.Proyector(self.db, self.dia).partido("BOS", "NY", {})
         self.assertEqual(len(r["tramos"]["cuartos"]), 4)

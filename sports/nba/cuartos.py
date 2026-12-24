@@ -193,7 +193,7 @@ class Cuartos:
         juegos = [j for j in cargar(db) if j["dia"] < dia]
         if len(juegos) < 200:
             raise ValueError("pocos partidos con marcador por cuarto")
-        self.estado, self.dia = Estado(self.p["vida_media"]), dia
+        self.estado, self.dia, self.juegos = Estado(self.p["vida_media"]), dia, juegos
         for j in juegos:
             self.estado.agregar(j)
         if "cov" in self.p:
@@ -202,6 +202,33 @@ class Cuartos:
             q = np.array([j["q"].ravel() for j in juegos])
             self.cov = np.cov(q.T)
             self.sigma_reg = float(np.std(q[:, :4].sum(1) - q[:, 4:].sum(1)))
+
+    def historial(self, equipo):
+        """Lo que ha hecho el equipo en cada cuarto esta temporada (descriptivo, no es la proyección)."""
+        temporada = self.dia.year + 1 if self.dia.month >= 9 else self.dia.year
+        dif, pos, mias, suyas, n, m = np.zeros(4), np.zeros(4), np.zeros(4), np.zeros(4), 0, 0
+        pos_rival = np.zeros(4)
+        for j in self.juegos:
+            if j["temp"] != temporada or equipo not in (j["local"], j["visita"]):
+                continue
+            yo = 0 if equipo == j["local"] else 1
+            dif += j["q"][yo] - j["q"][1 - yo]
+            n += 1
+            if periodos_fiables(j):
+                for c in range(4):
+                    pos[c] += j["per"][(yo, c)][1]
+                    pos_rival[c] += j["per"][(1 - yo, c)][1]
+                    mias[c] += j["per"][(yo, c)][0]
+                    suyas[c] += j["per"][(1 - yo, c)][0]
+                m += 1
+        if not n:
+            return None
+        lista = lambda x: [round(float(v), 1) for v in x]  # noqa: E731
+        r = {"partidos": n, "dif": lista(dif / n)}
+        if m:  # ritmo = posesiones por 48 minutos
+            r.update(ritmo=lista((pos + pos_rival) / 2 / m * 4), ataque=lista(100 * mias / pos),
+                     defensa=lista(100 * suyas / pos_rival))
+        return r
 
     def tramos(self, local, visita, pts_local, pts_visita, b, rep_local, rep_visita, valores):
         e, p = self.estado, self.p
@@ -238,7 +265,8 @@ class Cuartos:
                       "equipo": "con el efecto de cada equipo por cuarto",
                       "ritmo": "con ritmo y eficiencia de cada equipo por cuarto"}[p["modo"]]
             perfil += " · rotación por cuarto " + ("incluida" if p["beta_rotacion"] else "desactivada (no mejoró)")
-        return {"cuartos": [tramo("%dC" % (c + 1), [c]) for c in range(4)],
+        return {"historial": {t: self.historial(t) for t in (visita, local)},
+                "cuartos": [tramo("%dC" % (c + 1), [c]) for c in range(4)],
                 "mitades": [tramo("1ª mitad", [0, 1]), tramo("2ª mitad", [2, 3])],
                 "prorroga": {"prob": round(100 * p_ot, 1),
                              "local": round(pts_local - float(q[0].sum()), 1),

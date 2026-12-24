@@ -167,20 +167,21 @@ def calibrar(db):
     decir("\nPartidos: %d para ajustar, %d para elegir, %d para la prueba final" % (len(ajuste), len(valid), len(final)))
     e_liga = errores(d, predecir(d, p_liga))
     elegido, dd = p_liga, d
-    candidatos = sorted((v for k, v in mejor.items() if k != "liga"), key=lambda v: v[0])
+    aprobados = []
     for modo, texto in (("equipo", "Efecto de equipo (puntos)"), ("ritmo", "Ritmo y eficiencia (periodos)")):
         if modo not in mejor:
             decir("%s: no probado (pocos partidos con 'periodos')." % texto)
             continue
         _, p, dm = mejor[modo]
-        g = mejora(errores(dm, predecir(dm, dict(p, modo="liga")))[final], errores(dm, predecir(dm, p))[final])
-        decir("%s: mejora %+.3f puntos por cuarto en la prueba final (90%%: %+.3f a %+.3f)" % ((texto,) + g))
-    if candidatos:
-        _, p, dm = candidatos[0]                       # elegido solo con validación
         sin = errores(dm, predecir(dm, dict(p, modo="liga")))
         con = errores(dm, predecir(dm, p))
-        if con[valid].mean() < sin[valid].mean() and mejora(sin[final], con[final])[1] > 0:
-            elegido, dd = p, dm
+        v, g = float(sin[valid].mean() - con[valid].mean()), mejora(sin[final], con[final])
+        decir("%s:" % texto)
+        decir("   mejora al elegir %+.3f · en la prueba final %+.3f (90%%: %+.3f a %+.3f)" % ((v,) + g))
+        if v > 0 and g[1] > 0:             # cada método se juzga por separado
+            aprobados.append((con[valid].mean(), modo, p, dm))
+    if aprobados:
+        _, _, elegido, dd = min(aprobados, key=lambda x: x[:2])
     decir("-> Efecto por equipo: " + ("ACTIVADO (%s)" % elegido["modo"] if elegido["modo"] != "liga"
                                       else "DESACTIVADO, se usa el perfil de la liga"))
 
