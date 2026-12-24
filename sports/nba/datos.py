@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
+from sports.nba import contexto
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -294,6 +295,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
         partidos_pag = [{
             "visita": p["visita"], "local": p["local"], "inicio": p["inicio"], "estado": p["estado"],
             "linea": ultima_linea(db, p), "marcador": [p.get("pts_visita"), p.get("pts_local")],
+            "descanso": {p[l]: contexto.descanso(db, p[l], p["local"], jornada) for l in ("visita", "local")},
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
     if lesiones is None:

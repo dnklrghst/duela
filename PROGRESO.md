@@ -7,8 +7,8 @@
 
 ## Pendiente
 - Confirmar la fase 1 con datos reales en Windows.
-- De la fase 1: PDF oficial de lesiones, jugada por jugada (minutos por cuarto), estadísticas por periodo
-  de la NBA, plantillas, descanso y viaje.
+- De la fase 1: PDF oficial de lesiones, minutos y estadísticas por periodo (jugada por jugada), plantillas
+  (falta muestra real: Muestras.cmd), revisar partidos con aviso. Descanso y viaje: hecho.
 - Fase 2: partido y bajas. 3: cuartos. 4: picks. 5: interfaz. 6: ventaja.
 
 ## Errores conocidos

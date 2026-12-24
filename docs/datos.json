@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:23:20+00:00",
- "numero": 8,
+ "generado": "2026-12-24T05:30:30+00:00",
+ "numero": 9,
  "avisos": [],
  "jornada": "2026-12-23",
  "partidos": [
@@ -17,6 +17,18 @@
     102,
     129
    ],
+   "descanso": {
+    "DET": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 1215
+    },
+    "ATL": {
+     "libres": 2,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "DET": [
      {
@@ -79,6 +91,18 @@
     129,
     114
    ],
+   "descanso": {
+    "CHA": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 746
+    },
+    "ORL": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "CHA": [
      {
@@ -151,6 +175,18 @@
     125,
     112
    ],
+   "descanso": {
+    "CLE": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 491
+    },
+    "WSH": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "CLE": [
      {
@@ -198,6 +234,18 @@
     104,
     107
    ],
+   "descanso": {
+    "POR": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 307
+    },
+    "BOS": {
+     "libres": 2,
+     "en_6_dias": 2,
+     "km": 0
+    }
+   },
    "bajas": {
     "POR": [
      {
@@ -244,6 +292,18 @@
     94,
     90
    ],
+   "descanso": {
+    "SA": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 2541
+    },
+    "BKN": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "SA": [
      {
@@ -290,6 +350,18 @@
     143,
     110
    ],
+   "descanso": {
+    "CHI": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    },
+    "MIA": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "CHI": [
      {
@@ -330,6 +402,18 @@
     127,
     114
    ],
+   "descanso": {
+    "UTAH": {
+     "libres": 2,
+     "en_6_dias": 2,
+     "km": 650
+    },
+    "NY": {
+     "libres": 1,
+     "en_6_dias": 2,
+     "km": 650
+    }
+   },
    "bajas": {
     "UTAH": [
      {
@@ -381,6 +465,18 @@
     124,
     97
    ],
+   "descanso": {
+    "HOU": {
+     "libres": 2,
+     "en_6_dias": 2,
+     "km": 543
+    },
+    "PHI": {
+     "libres": 1,
+     "en_6_dias": 2,
+     "km": 720
+    }
+   },
    "bajas": {
     "HOU": [
      {
@@ -422,6 +518,18 @@
     104,
     141
    ],
+   "descanso": {
+    "TOR": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 1229
+    },
+    "MEM": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 577
+    }
+   },
    "bajas": {
     "TOR": [
      {
@@ -498,6 +606,18 @@
     104,
     96
    ],
+   "descanso": {
+    "MIN": {
+     "libres": 1,
+     "en_6_dias": 2,
+     "km": 480
+    },
+    "MIL": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 1780
+    }
+   },
    "bajas": {
     "MIN": [
      {
@@ -564,6 +684,18 @@
     108,
     98
    ],
+   "descanso": {
+    "OKC": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 927
+    },
+    "NO": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "OKC": [
      {
@@ -635,6 +767,18 @@
     111,
     82
    ],
+   "descanso": {
+    "IND": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 577
+    },
+    "PHX": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 2056
+    }
+   },
    "bajas": {
     "IND": [
      {
@@ -696,6 +840,18 @@
     null,
     null
    ],
+   "descanso": {
+    "DEN": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 13
+    },
+    "LAL": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "DEN": [
      {
@@ -721,6 +877,18 @@
     null,
     null
    ],
+   "descanso": {
+    "DAL": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 119
+    },
+    "SAC": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 3848
+    }
+   },
    "bajas": {
     "DAL": [
      {
@@ -792,6 +960,18 @@
     null,
     null
    ],
+   "descanso": {
+    "GS": {
+     "libres": 0,
+     "en_6_dias": 3,
+     "km": 561
+    },
+    "LAC": {
+     "libres": 1,
+     "en_6_dias": 3,
+     "km": 0
+    }
+   },
    "bajas": {
     "GS": [
      {
@@ -840,7 +1020,7 @@
    }
   }
  ],
- "datos_de": "2026-12-24T05:23:20+00:00",
+ "datos_de": "2026-12-24T05:30:30+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
