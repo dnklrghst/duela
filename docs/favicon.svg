@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="14" fill="#0c1819"/>
+<clipPath id="d"><path d="M15 11H30C45 11 54 20 54 32S45 53 30 53H15ZM27 22V42H30C37 42 41 38 41 32S37 22 30 22Z" clip-rule="evenodd"/></clipPath>
+<g clip-path="url(#d)"><path d="M0 0H50L18 64H0Z" fill="#f58426"/><path d="M55 0H64V64H23Z" fill="#4fe0c2"/></g>
+</svg>

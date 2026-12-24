@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duela NBA</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="apple-touch-icon" href="icono.png?v=2">
+<meta name="apple-mobile-web-app-title" content="Duela">
 <meta name="color-scheme" content="dark light">
 <style>
 :root{--fondo:#0c1819;--panel:#13262a;--linea:#25413f;--tinta:#e9f2ef;--suave:#93aaa6;--ok:#4fe0c2;--aviso:#f2b24a;--mal:#ff7a6b}
@@ -33,13 +36,35 @@ details{background:var(--panel);border:1px solid var(--linea);border-radius:14px
 summary{cursor:pointer;font-weight:600}
 details p{margin:10px 0 0;color:var(--suave);max-width:62ch}
 .ok{--c:var(--ok);color:var(--ok)} .aviso{--c:var(--aviso);color:var(--aviso)} .mal{--c:var(--mal);color:var(--mal)}
+.juego{background:var(--panel);border:1px solid var(--linea);border-radius:18px;overflow:hidden;margin-bottom:18px}
+.cab{display:flex;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--linea);color:var(--suave);font-size:.85rem;font-weight:600}
+.equipo{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.escudo{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:.95rem;color:#fff;background:var(--eq);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 1px var(--linea)}
+.quien{flex:1;min-width:0}.quien b{display:block;font-size:1.05rem}.quien span{color:var(--suave);font-size:.82rem}
+.pts{font:800 2.7rem/1 "Bahnschrift Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.pierde .pts{opacity:.55}
+.barra{display:flex;gap:3px;height:12px;margin:6px 16px}
+.barra i{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--linea)}
+.pie-barra{display:flex;justify-content:space-between;padding:0 16px 12px;font-weight:800}
+.pie-barra span{color:var(--suave);font-weight:500;font-size:.82rem}
+.cifras{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--linea)}
+.cifras>div{padding:12px 16px}.cifras>div+div{border-left:1px solid var(--linea)}
+.cifras small{display:block;color:var(--suave)}.cifras b{font-size:1.45rem}.cifras em{display:block;font-style:normal;font-size:.82rem;color:var(--suave)}
+.impacto{padding:12px 16px;border-top:1px solid var(--linea)}
+.impacto h3{margin:0 0 8px;font-size:.9rem}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) 34% 42px;gap:10px;align-items:center;font-size:.86rem;margin:4px 0}
+.fila .riel{height:8px;background:var(--linea);border-radius:4px}.fila .riel i{display:block;height:8px;border-radius:4px}
+.juego p.aviso{margin:0;padding:10px 16px;border-top:1px solid var(--linea);font-size:.86rem}
+.juego details{border:0;border-top:1px solid var(--linea);border-radius:0;margin:0;padding:12px 16px}
+.ficha{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:2px 10px;margin:4px 4px 0 0;font-size:.82rem}
+.ficha.out{border-color:var(--mal);color:var(--mal)}.ficha.duda{border-color:var(--aviso);color:var(--aviso)}
 footer{margin-top:26px;color:var(--suave);font-size:.85rem}
 @media (prefers-reduced-motion:no-preference){.anillo{transition:background .6s}}
 </style>
 </head>
 <body>
 <div class="marco">
-<header><div class="marca">DUELA<small>NBA</small></div><button id="tema" type="button">Cambiar tema</button></header>
+<header><div class="marca"><img src="favicon.svg?v=2" alt="" width="34" height="34" style="vertical-align:middle;margin-right:10px">DUELA<small>NBA</small></div><button id="tema" type="button">Cambiar tema</button></header>
 <nav aria-label="Secciones"><span class="actual">Estado</span><span>Partidos</span><span>Picks</span><span>Rendimiento</span><span>Simulador</span><span>Guía</span></nav>
 <main>
 <section class="estado" aria-live="polite">
@@ -68,14 +93,32 @@ let datos=null;
 function formato(f){try{return new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",dateStyle:"medium",timeStyle:"short"}).format(f)+" (CDMX)"}catch(e){return f.toISOString()}}
 function hace(min){if(min<1)return"hace menos de un minuto";if(min<60)return"hace "+Math.round(min)+" min";const h=min/60;if(h<48)return"hace "+h.toFixed(1)+" h";return"hace "+Math.round(h/24)+" días"}
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EQ={ATL:["Hawks","#c8102e"],BOS:["Celtics","#007a33"],BKN:["Nets","#3a3a3a"],CHA:["Hornets","#00788c"],CHI:["Bulls","#ba0c2f"],CLE:["Cavaliers","#860038"],DAL:["Mavericks","#0064b1"],DEN:["Nuggets","#1d428a"],DET:["Pistons","#1d42ba"],GS:["Warriors","#1d63c4"],HOU:["Rockets","#ce1141"],IND:["Pacers","#b88a00"],LAC:["Clippers","#c8102e"],LAL:["Lakers","#552583"],MEM:["Grizzlies","#5d76a9"],MIA:["Heat","#98002e"],MIL:["Bucks","#00471b"],MIN:["Timberwolves","#236192"],NO:["Pelicans","#85714d"],NY:["Knicks","#f58426"],OKC:["Thunder","#007ac1"],ORL:["Magic","#0077c0"],PHI:["76ers","#006bb6"],PHX:["Suns","#e56020"],POR:["Trail Blazers","#e03a3e"],SAC:["Kings","#5a2d81"],SA:["Spurs","#6b7378"],TOR:["Raptors","#ce1141"],UTAH:["Jazz","#4b2e83"],WSH:["Wizards","#002b5c"]};
+const eq=e=>EQ[e]||[e,"#587570"];
+function tarjeta(p){
+ const q=p.duela,l=p.linea,cv=eq(p.visita)[1],cl=eq(p.local)[1];
+ const hora=p.estado==="final"&&p.marcador?"Final "+p.marcador.join("-"):p.estado==="in"?"En juego":p.inicio?formato(new Date(p.inicio)):"";
+ const des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas")+(d.km?" · viaje "+d.km+" km":""):""};
+ const fila=(e,rol,pts,pierde)=>`<div class="equipo${pierde?" pierde":""}"><div class="escudo" style="--eq:${eq(e)[1]}">${esc(e)}</div><div class="quien"><b>${esc(eq(e)[0])}</b><span>${rol}${q?` · rango ${Math.round(pts-11)}–${Math.round(pts+11)}`:""}<br>${esc(des(e))}</span></div>${q?`<div class="pts">${Math.round(pts)}</div>`:""}</div>`;
+ let h=`<article class="juego"><div class="cab"><span>${esc(p.visita)} @ ${esc(p.local)}</span><span>${esc(hora)}</span></div>`;
+ h+=fila(p.visita,"Visita",q&&q.visita,q&&q.margen>0)+fila(p.local,"Local",q&&q.local,q&&q.margen<0);
+ if(q){
+  const pl=q.prob_local,fav=m=>(m>=0?p.local:p.visita)+" -"+Math.abs(m).toFixed(1);
+  const dm=p.mercado_margen!=null?q.margen-p.mercado_margen:null,dt=l&&l.total?q.total-l.total:null;
+  h+=`<div class="barra" role="img" aria-label="${esc(p.visita)} ${100-pl}%, ${esc(p.local)} ${pl}%"><i style="width:${100-pl}%;background:${cv}"></i><i style="width:${pl}%;background:${cl}"></i></div><div class="pie-barra"><div>${100-pl}% <span>${esc(p.visita)}</span></div><span>probabilidad de ganar</span><div><span>${esc(p.local)}</span> ${pl}%</div></div>`;
+  h+=`<div class="cifras"><div><small>Total (más/menos)</small><b>${q.total.toFixed(1)}</b><em>${dt!=null?`Casa ${esc(l.total)} · ${dt>0?"+":""}${dt.toFixed(1)}`:"Sin línea"}</em></div><div><small>Spread</small><b>${esc(fav(q.margen))}</b><em>${l?"Casa "+esc(l.detalle):"Sin línea"}</em></div></div>`;
+  if((dm!=null&&Math.abs(dm)>=8)||(dt!=null&&Math.abs(dt)>=10))h+=`<p class="aviso">Diferencia muy grande con la casa: probablemente falta información. No la tomes como ventaja.</p>`;
+  const imp=Object.entries(q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
+  if(imp.length)h+=`<div class="impacto"><h3>Cuánto pesan las bajas (puntos de margen de su equipo)</h3>${imp.map(a=>`<div class="fila"><span>${esc(a.jugador)} · ${esc(a.e)}</span><div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
+ }else if(l)h+=`<div class="cifras"><div><small>Total de la casa</small><b>${esc(l.total)}</b></div><div><small>Línea</small><b>${esc(l.detalle)}</b></div></div>`;
+ const n=Object.values(p.bajas||{}).reduce((a,x)=>a+x.length,0);
+ h+=`<details><summary>Lesiones (${n})</summary>${Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}</b><br>${x.map(j=>`<span class="ficha ${/out/i.test(j.estado)?"out":"duda"}">${esc(j.jugador)} · ${esc(j.estado)}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")}</details>`;
+ return h+"</article>";
+}
 function detalle(){
  $("avisos").innerHTML=(datos.avisos||[]).map(a=>`<p class="aviso">${esc(a)}</p>`).join("");
  $("tpartidos").textContent="Partidos"+(datos.jornada?" · "+new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"");
- $("partidos").innerHTML=(datos.partidos||[]).map(p=>{const l=p.linea,b=Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}:</b> ${x.map(j=>esc(j.jugador)+" ("+esc(j.estado)+")").join(", ")||"sin bajas reportadas"}</p>`).join("");
-  const d=Object.entries(p.descanso||{}).filter(([e,x])=>x).map(([e,x])=>`${esc(e)}: ${x.libres?x.libres+" día(s) de descanso":"juega en noches seguidas"}, ${x.en_6_dias} partido(s) en 6 días${x.km!=null?", viaje de "+x.km+" km":""}`).join("<br>");
-  const q=p.duela,con=n=>(n>0?"+":"")+n,fav=m=>m>=0?`${p.local} -${Math.abs(m).toFixed(1)}`:`${p.visita} -${Math.abs(m).toFixed(1)}`;
-  const pro=q?`<p><b>Duela: ${esc(p.visita)} ${q.visita} · ${esc(p.local)} ${q.local}</b><br>${esc(p.local)} gana ${q.prob_local}% · ${esc(fav(q.margen))} · total ${q.total}</p>${p.mercado_margen!=null?`<p>Contra la línea: margen ${con((q.margen-p.mercado_margen).toFixed(1))} hacia ${esc(p.local)}${l&&l.total?`, total ${con((q.total-l.total).toFixed(1))}`:""}</p>`:""}${(p.mercado_margen!=null&&Math.abs(q.margen-p.mercado_margen)>=8)||(l&&l.total&&Math.abs(q.total-l.total)>=10)?`<p class="aviso">Diferencia muy grande con la casa: probablemente al modelo le falta información. No la tomes como ventaja.</p>`:""}<p>Sin ninguna baja sería ${esc(fav(q.margen_sin_bajas))}, total ${q.total_sin_bajas}.<br>${Object.entries(q.ausentes||{}).map(([e,x])=>{const v=x.filter(a=>Math.abs(a.puntos)>=0.3);return v.length?`${esc(e)}: ${v.map(a=>esc(a.jugador)+" "+con(a.puntos)).join(", ")} pts de margen`:""}).filter(Boolean).join("<br>")}</p>`:"";
-  return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.estado==="final"&&p.marcador?"Final "+esc(p.marcador.join("-")):p.estado==="in"?"En juego":p.inicio?esc(formato(new Date(p.inicio))):""}</summary>${pro}<p>${l?(l.guardada?"Última línea antes del partido: ":"Línea: ")+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${d?"<p>"+d+"</p>":""}${b}</details>`}).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
+ $("partidos").innerHTML=(datos.partidos||[]).map(tarjeta).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
  const t=datos.prueba;
  $("prueba").innerHTML=t?`<details><summary>¿Qué tan bien le atina? (prueba con ${t.duela.partidos} partidos pasados)</summary><p>Ganador acertado: Duela ${t.duela.acierto}% · sin contar jugadores ${t.sin_jug.acierto}% · Elo ${t.elo.acierto}% · siempre local ${t.local.acierto}%</p><p>Error medio del margen: ${t.duela.error_margen} puntos. Error medio del total: ${t.duela.error_total} puntos.</p><p>La prueba supone que se sabía quién iba a jugar. No se ha comparado contra líneas de casas, así que no hay ventaja demostrada.</p></details>`:"";
  $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_cuartos} con cuartos, ${c.con_jugadores} con jugadores, ${c.con_periodos??0} con datos por periodo, ${c.con_aviso} con aviso</p>`).join("")+(datos.dias_pendientes?`<p>Faltan ${datos.dias_pendientes} días de historial por descargar.</p>`:"");

@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 2,
  "estado": "prueba",
- "generado": "2026-12-24T09:00:26+00:00",
- "numero": 14,
+ "generado": "2026-12-24T09:08:44+00:00",
+ "numero": 15,
  "avisos": [
   "Aún sin entregar reporte oficial (se usa ESPN): Miami Heat, Boston Celtics, Philadelphia 76ers, Los Angeles Lakers, Oklahoma City Thunder, Minnesota Timberwolves, Denver Nuggets, Golden State Warriors, San Antonio Spurs, New York Knicks"
  ],
@@ -537,7 +537,7 @@
    "mercado_margen": -2.5
   }
  ],
- "datos_de": "2026-12-24T09:00:26+00:00",
+ "datos_de": "2026-12-24T09:08:44+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
