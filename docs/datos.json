@@ -2,11 +2,801 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:03:39+00:00",
- "numero": 6,
+ "generado": "2026-12-24T05:17:39+00:00",
+ "numero": 7,
  "avisos": [],
- "partidos": [],
- "datos_de": "2026-12-24T05:03:39+00:00",
+ "jornada": "2026-12-23",
+ "partidos": [
+  {
+   "visita": "DET",
+   "local": "ATL",
+   "inicio": "2026-12-24T00:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    102,
+    129
+   ],
+   "bajas": {
+    "DET": [
+     {
+      "jugador": "Jalen Duren",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Cade Cunningham",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Taurean Prince",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "ATL": [
+     {
+      "jugador": "Aaron Wiggins",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Mouhamed Gueye",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "CJ McCollum",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jalen Johnson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Asa Newell",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Henri Veesaar",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "CHA",
+   "local": "ORL",
+   "inicio": "2026-12-24T00:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    129,
+    114
+   ],
+   "bajas": {
+    "CHA": [
+     {
+      "jugador": "Coby White",
+      "estado": "Day-To-Day",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Grayson Allen",
+      "estado": "Day-To-Day",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Moussa Diabate",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Kon Knueppel",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "ORL": [
+     {
+      "jugador": "Jase Richardson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Franz Wagner",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Paolo Banchero",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Goga Bitadze",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Noah Penda",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jonathan Isaac",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Izaiyah Nelson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "CLE",
+   "local": "WSH",
+   "inicio": "2026-12-24T00:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    125,
+    112
+   ],
+   "bajas": {
+    "CLE": [
+     {
+      "jugador": "Jaylon Tyson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Nae'Qwan Tomlin",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "WSH": [
+     {
+      "jugador": "Anthony Davis",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Tristan Vukcevic",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Justin Champagnie",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jamir Watkins",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "POR",
+   "local": "BOS",
+   "inicio": "2026-12-24T00:30Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    104,
+    107
+   ],
+   "bajas": {
+    "POR": [
+     {
+      "jugador": "Ja Morant",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Damian Lillard",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Vit Krejci",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Shaedon Sharpe",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "BOS": [
+     {
+      "jugador": "Amari Williams",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "SA",
+   "local": "BKN",
+   "inicio": "2026-12-24T00:30Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    94,
+    90
+   ],
+   "bajas": {
+    "SA": [
+     {
+      "jugador": "Maliq Brown",
+      "estado": "Day-To-Day",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jayden Quaintance",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "De'Aaron Fox",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Keldon Johnson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "BKN": [
+     {
+      "jugador": "Nolan Traore",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "CHI",
+   "local": "MIA",
+   "inicio": "2026-12-24T00:30Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    143,
+    110
+   ],
+   "bajas": {
+    "CHI": [
+     {
+      "jugador": "Patrick Williams",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Noa Essengue",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Caleb Wilson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jalen Smith",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "MIA": []
+   }
+  },
+  {
+   "visita": "UTAH",
+   "local": "NY",
+   "inicio": "2026-12-24T00:30Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    127,
+    114
+   ],
+   "bajas": {
+    "UTAH": [
+     {
+      "jugador": "Josh Green",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Darryn Peterson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "NY": [
+     {
+      "jugador": "Miles McBride",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Landry Shamet",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Mohamed Diawara",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jordan Clarkson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "HOU",
+   "local": "PHI",
+   "inicio": "2026-12-24T00:30Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    124,
+    97
+   ],
+   "bajas": {
+    "HOU": [
+     {
+      "jugador": "Jabari Smith Jr.",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "PHI": [
+     {
+      "jugador": "LeBron James",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Joel Embiid",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Ariel Hukporti",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "TOR",
+   "local": "MEM",
+   "inicio": "2026-12-24T01:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    104,
+    141
+   ],
+   "bajas": {
+    "TOR": [
+     {
+      "jugador": "Jamison Battle",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jakob Poeltl",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Trayce Jackson-Davis",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Scottie Barnes",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Kawhi Leonard",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "MEM": [
+     {
+      "jugador": "Quinten Post",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Karim Lopez",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Lawson Lovering",
+      "estado": "Day-To-Day",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Ty Jerome",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "GG Jackson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Richie Saunders",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "MIN",
+   "local": "MIL",
+   "inicio": "2026-12-24T01:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    104,
+    96
+   ],
+   "bajas": {
+    "MIN": [
+     {
+      "jugador": "Terrence Shannon Jr.",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Anthony Edwards",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Donte DiVincenzo",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Joan Beringer",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "MIL": [
+     {
+      "jugador": "Nate Ament",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Tyler Herro",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Caris LeVert",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jaime Jaquez Jr.",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Myles Turner",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "OKC",
+   "local": "NO",
+   "inicio": "2026-12-24T01:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    108,
+    98
+   ],
+   "bajas": {
+    "OKC": [
+     {
+      "jugador": "Jaylin Williams",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Alex Caruso",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Ajay Mitchell",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jalen Williams",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Thomas Sorber",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Cason Wallace",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Chet Holmgren",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "NO": [
+     {
+      "jugador": "Zion Williamson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Karlo Matkovic",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Bennedict Mathurin",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "IND",
+   "local": "PHX",
+   "inicio": "2026-12-24T02:00Z",
+   "estado": "final",
+   "linea": null,
+   "marcador": [
+    111,
+    82
+   ],
+   "bajas": {
+    "IND": [
+     {
+      "jugador": "Braden Smith",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Tyrese Haliburton",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Quenton Jackson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Ben Sheppard",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "PHX": [
+     {
+      "jugador": "Dillon Brooks",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Koa Peat",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Collin Gillespie",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Mark Williams",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "DEN",
+   "local": "LAL",
+   "inicio": "2026-12-24T03:00Z",
+   "estado": "in",
+   "linea": null,
+   "marcador": [
+    null,
+    null
+   ],
+   "bajas": {
+    "DEN": [
+     {
+      "jugador": "Trevon Brazile",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "LAL": []
+   }
+  },
+  {
+   "visita": "DAL",
+   "local": "SAC",
+   "inicio": "2026-12-24T03:00Z",
+   "estado": "in",
+   "linea": null,
+   "marcador": [
+    null,
+    null
+   ],
+   "bajas": {
+    "DAL": [
+     {
+      "jugador": "Tarik Biberovic",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Naji Marshall",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Tobi Lawal",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jett Howard",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Kyrie Irving",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Dereck Lively II",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "P.J. Washington",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "SAC": [
+     {
+      "jugador": "Keegan Murray",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Leaky Black",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Ben Simmons",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  },
+  {
+   "visita": "GS",
+   "local": "LAC",
+   "inicio": "2026-12-24T03:30Z",
+   "estado": "in",
+   "linea": null,
+   "marcador": [
+    null,
+    null
+   ],
+   "bajas": {
+    "GS": [
+     {
+      "jugador": "De'Anthony Melton",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Moses Moody",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jimmy Butler III",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Kristaps Porzingis",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ],
+    "LAC": [
+     {
+      "jugador": "Keaton Wagler",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Isaiah Jackson",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Bradley Beal",
+      "estado": "Out",
+      "fuente": "ESPN"
+     },
+     {
+      "jugador": "Jordan Miller",
+      "estado": "Out",
+      "fuente": "ESPN"
+     }
+    ]
+   }
+  }
+ ],
+ "datos_de": "2026-12-24T05:17:39+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",

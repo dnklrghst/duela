@@ -30,8 +30,8 @@ def abrir(raiz):
 
 
 def hoy_nba(ahora):
-    """Día de la jornada (hora del este de EE. UU., aproximada con UTC-5)."""
-    return (ahora - timedelta(hours=5)).date()
+    """Día de la jornada. Cambia hacia las 4 a.m. del este (3 a.m. en CDMX), no a medianoche."""
+    return (ahora - timedelta(hours=9)).date()
 
 
 def temporada_de(dia):
@@ -235,7 +235,7 @@ def partidos_de_hoy(db, consulta, ahora, fuentes):
         for jornada in datos["leagueSchedule"]["gameDates"]:
             for g in jornada["games"]:
                 inicio = g.get("gameDateTimeUTC", "")
-                if inicio and hoy_nba(datetime.fromisoformat(inicio.replace("Z", "+00:00"))) == dia:
+                if inicio and (datetime.fromisoformat(inicio.replace("Z", "+00:00")) - timedelta(hours=5)).date() == dia:
                     partidos.append({"local": g["homeTeam"]["teamTricode"], "visita": g["awayTeam"]["teamTricode"],
                                      "local_nombre": "", "visita_nombre": "", "inicio": inicio,
                                      "estado": "pre", "linea": None})
@@ -250,6 +250,20 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
     db = abrir(raiz)
     fuentes, avisos = [], []
     partidos = partidos_de_hoy(db, consulta, ahora, fuentes)
+    jornada = hoy_nba(ahora)
+    if partidos == []:  # día sin partidos: buscar la siguiente jornada
+        for n in range(1, 8):
+            d = hoy_nba(ahora) + timedelta(days=n)
+            try:
+                datos, _, _ = consulta.pedir(ESPN + "scoreboard?dates=" + d.strftime("%Y%m%d"), 3600)
+                siguientes = leer_marcador(datos, d)
+            except (ErrorFuente, KeyError):
+                break
+            if siguientes:
+                partidos, jornada = siguientes, d
+                guardar_partidos(db, partidos, ahora)
+                db.commit()
+                break
     try:
         datos, vencido, motivo = consulta.pedir(ESPN + "injuries", 900)
         lesiones = leer_lesiones(datos)
@@ -270,7 +284,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
         todas = correcciones(raiz, lesiones or {})
         partidos_pag = [{
             "visita": p["visita"], "local": p["local"], "inicio": p["inicio"], "estado": p["estado"],
-            "linea": p["linea"],
+            "linea": p["linea"], "marcador": [p.get("pts_visita"), p.get("pts_local")],
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
     if lesiones is None:
@@ -281,5 +295,6 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
         "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>'') FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
     db.close()
-    return {"partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
+    return {"jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+            "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

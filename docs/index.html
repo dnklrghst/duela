@@ -52,7 +52,7 @@ footer{margin-top:26px;color:var(--suave);font-size:.85rem}
  <dt>Fase del proyecto</dt><dd id="fase">--</dd>
 </dl>
 <div id="avisos"></div>
-<h2>Partidos de hoy</h2><div id="partidos"></div>
+<h2 id="tpartidos">Partidos</h2><div id="partidos"></div>
 <details><summary>Estado de las fuentes y datos cargados</summary><div id="fuentes"></div></details>
 <details><summary>¿Cómo sé que la publicación funciona?</summary>
 <p>Cada vez que ejecutas Actualizar, el número sube y la hora cambia. Si esta página muestra el número nuevo, la publicación funcionó. Si la hora es de hace más de 90 minutos, la página lo marca como vencida en lugar de fingir que está al día.</p></details>
@@ -69,8 +69,9 @@ function hace(min){if(min<1)return"hace menos de un minuto";if(min<60)return"hac
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function detalle(){
  $("avisos").innerHTML=(datos.avisos||[]).map(a=>`<p class="aviso">${esc(a)}</p>`).join("");
+ $("tpartidos").textContent="Partidos"+(datos.jornada?" · "+new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"");
  $("partidos").innerHTML=(datos.partidos||[]).map(p=>{const l=p.linea,b=Object.entries(p.bajas||{}).map(([e,x])=>`<p><b>${esc(e)}:</b> ${x.map(j=>esc(j.jugador)+" ("+esc(j.estado)+")").join(", ")||"sin bajas reportadas"}</p>`).join("");
-  return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.inicio?esc(formato(new Date(p.inicio))):""}</summary><p>${l?"Línea: "+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${b}</details>`}).join("")||"<p class=sub>No hay partidos cargados para hoy.</p>";
+  return `<details><summary>${esc(p.visita)} @ ${esc(p.local)} · ${p.estado==="final"&&p.marcador?"Final "+esc(p.marcador.join("-")):p.inicio?esc(formato(new Date(p.inicio))):""}</summary><p>${l?"Línea: "+esc(l.detalle)+" · total "+esc(l.total):"Sin línea disponible"}</p>${b}</details>`}).join("")||"<p class=sub>No hay partidos próximos cargados.</p>";
  $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_cuartos} con cuartos, ${c.con_jugadores} con jugadores, ${c.con_aviso} con aviso</p>`).join("")+(datos.dias_pendientes?`<p>Faltan ${datos.dias_pendientes} días de historial por descargar.</p>`:"");
 }
 function pintar(){
