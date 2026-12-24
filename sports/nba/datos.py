@@ -38,9 +38,20 @@ def temporada_de(dia):
     return dia.year + 1 if dia.month >= 9 else dia.year
 
 
+def evento_completo(ev):
+    """Descarta eventos raros (exhibiciones, equipos por definir) a los que les faltan datos."""
+    try:
+        lados = {c["homeAway"]: c for c in ev["competitions"][0]["competitors"]}
+        estado = ev.get("status") or ev["competitions"][0]["status"]
+        return bool(ev["id"] and estado["type"] and lados["home"]["team"]["abbreviation"]
+                    and lados["away"]["team"]["abbreviation"])
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
 def leer_marcador(json_dia, dia):
     salida = []
-    for ev in json_dia.get("events", []):
+    for ev in filter(evento_completo, json_dia.get("events", [])):
         comp = ev["competitions"][0]
         lados = {c["homeAway"]: c for c in comp["competitors"]}
         loc, vis = lados["home"], lados["away"]
@@ -48,7 +59,7 @@ def leer_marcador(json_dia, dia):
         final = bool(estado.get("completed"))
 
         def cuartos(c):
-            return ",".join(str(int(x["value"])) for x in c.get("linescores", []))
+            return ",".join(str(int(x["value"])) for x in c.get("linescores", []) if "value" in x)
 
         odds = (comp.get("odds") or [None])[0] or {}
         salida.append({
@@ -129,6 +140,9 @@ def cargar_cajas(db, consulta, limite):
         except ErrorFuente as e:
             if e.codigo in (403, 429):
                 break
+            continue
+        except (KeyError, IndexError, TypeError, ValueError):
+            db.execute("UPDATE partidos SET aviso='caja ilegible' WHERE id=?", (pid,))
             continue
         if not filas:
             continue
