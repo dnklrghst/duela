@@ -125,6 +125,23 @@ class Ajuste:
         return a - b, self.jug[-1] + self.valor(rep_l) - self.valor(rep_v), a + b
 
 
+def ausentes_regulares(hist, ajuste, j, t, dia, minimo=20.0, dias=21):
+    """Titulares habituales de `t` que no jugaron: [(jugador, margen que aportaban)]."""
+    jugaron = j["jug"][t]
+    base = {k: hist.esperados(k) for k in jugaron}
+    v0 = ajuste.valor(reparto(base))
+    salida = []
+    for jid, (eq, ultimo, _nombre) in hist.ultimo.items():
+        if eq != t or jid in jugaron or (dia - ultimo).days > dias:
+            continue
+        esp = hist.esperados(jid)
+        if esp >= minimo:
+            con = dict(base)
+            con[jid] = esp
+            salida.append((jid, ajuste.valor(reparto(con)) - v0))
+    return salida
+
+
 def recorrer(juegos, p, desde_temp):
     """Predice cada partido desde `desde_temp` usando solo el pasado. Reajusta cada 7 días."""
     hist, ajuste, hecho, filas = Historia(), None, None, []
@@ -151,6 +168,8 @@ def recorrer(juegos, p, desde_temp):
                 ult = previos[-300:]
                 filas.append({"temp": temp, "tj": ajuste.tot_jug[-1] + ajuste.valor_total(reps[0]) + ajuste.valor_total(reps[1]), "me": me, "mj": mj, "tot": tot,
                               "bl": hist.seguidos(l, dia), "bv": hist.seguidos(v, dia),
+                              "aus_l": ausentes_regulares(hist, ajuste, j, l, dia),
+                              "aus_v": ausentes_regulares(hist, ajuste, j, v, dia),
                               "margen": j["pl"] - j["pv"], "total": j["pl"] + j["pv"],
                               "elo": dif / 28, "media": sum(x["pl"] + x["pv"] for x in ult) / len(ult)})
             res = 1.0 if j["pl"] > j["pv"] else 0.0
@@ -199,3 +218,54 @@ def medir(filas, margenes, totales, sigma):
             "error_margen": round(float(np.mean(np.abs(m - real))), 2),
             "error_total": round(float(np.mean(np.abs(np.array(totales) - [f["total"] for f in filas]))), 2),
             "brier": round(float(np.mean((p - (real > 0)) ** 2)), 4)}
+
+
+def calibrar_bajas(filas, mezcla, umbral=2.0, remuestras=300, semilla=1):
+    """Compara cuánto pesan las bajas en el modelo contra lo que pasó de verdad.
+
+    Para cada partido: residuo = margen real - margen proyectado (la proyección ya excluye a los ausentes).
+    k es cuánto falta (positivo) o sobra (negativo) por cada punto que el modelo ya resta.
+    Grupos: estrella (baja que resta >= umbral puntos) y resto.
+    """
+    coef = mezcla["margen"][4]
+    y, zs, zr = [], [], []
+    for f in filas:
+        pred = float(np.dot(entradas(f, True), mezcla["margen"]))
+        y.append(f["margen"] - pred)
+        s = r = 0.0
+        for signo, clave in ((-1.0, "aus_l"), (1.0, "aus_v")):
+            for _jid, d in f.get(clave, []):
+                pts = coef * d
+                if abs(pts) >= umbral:
+                    s += signo * pts
+                else:
+                    r += signo * pts
+        zs.append(s)
+        zr.append(r)
+    y, zs, zr = np.array(y), np.array(zs), np.array(zr)
+    X = np.column_stack([zs, zr, np.ones(len(y))])
+
+    def ajustar(idx):
+        return np.linalg.lstsq(X[idx], y[idx], rcond=None)[0]
+
+    k = ajustar(np.arange(len(y)))
+    rng = np.random.default_rng(semilla)
+    muestras = np.array([ajustar(rng.integers(0, len(y), len(y))) for _ in range(remuestras)])
+    out = {"partidos": len(y), "umbral": umbral}
+    for i, nombre, z in ((0, "estrella", zs), (1, "resto", zr)):
+        lo, hi = np.percentile(muestras[:, i], [5, 95])
+        hay = z != 0
+        out[nombre] = {"juegos": int(np.sum(hay)),
+                       "punto_medio_resta": round(float(np.mean(np.abs(z[hay]))), 2) if np.any(hay) else 0.0,
+                       "k": round(float(k[i]), 3), "ic90": [round(float(lo), 3), round(float(hi), 3)]}
+    return out
+
+
+def escala_sugerida(grupo, minimo_juegos=30):
+    """(escala, explicación). Solo se mueve del 1.0 si hay muestra suficiente y el intervalo no incluye al cero."""
+    if grupo["juegos"] < minimo_juegos:
+        return 1.0, "pocos partidos con bajas (%d): no se toca" % grupo["juegos"]
+    lo, hi = grupo["ic90"]
+    if lo <= 0 <= hi:
+        return 1.0, "el modelo ya pesa bien las bajas (el intervalo incluye 0): no se toca"
+    return round(min(3.0, max(0.5, 1 + grupo["k"])), 2), "ajuste respaldado por los datos"

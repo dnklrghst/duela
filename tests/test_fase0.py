@@ -64,10 +64,11 @@ class Fase0(unittest.TestCase):
 
     def test_publica_y_verifica(self):
         self.cfg_url(self.a, self.a / "docs")
+        inicial = (util.leer_json(self.a / "docs" / "datos.json") or {}).get("numero", 0)
         self.assertEqual(actualizar.principal(self.a, ["--ignorar-onedrive"]), 0)
         self.assertEqual(actualizar.principal(self.a, ["--ignorar-onedrive"]), 0)
         remoto = git(["--git-dir", str(self.remoto), "show", "main:docs/datos.json"], self.tmp).stdout
-        self.assertEqual(json.loads(remoto)["numero"], 2)
+        self.assertEqual(json.loads(remoto)["numero"], inicial + 2)
 
     def test_conflicto_de_otra_copia_se_resuelve(self):
         self.cfg_url(self.a, self.a / "docs")
