@@ -3,16 +3,19 @@ import sys
 from pathlib import Path
 
 from core import util, publicar, verificar
+from core.fuentes import Consulta
+from sports.nba import datos as nba
 
 RAIZ = Path(__file__).resolve().parent
-VERSION_FASE = 0
+VERSION_FASE = 1
 
 
 def generar_datos(raiz):
-    """Fase 0: solo genera una marca de tiempo. En fases siguientes aquí van los datos reales.
+    """Arma docs/datos.json.
     Si algo fallara, docs/datos.json no se toca y la página sigue mostrando el último dato bueno."""
     ruta = raiz / "docs" / "datos.json"
     previo = util.leer_json(ruta, {}) or {}
+    cfg = util.cargar_config(raiz)
     datos = {
         "proyecto": "Duela NBA",
         "fase": VERSION_FASE,
@@ -21,6 +24,9 @@ def generar_datos(raiz):
         "numero": int(previo.get("numero", 0)) + 1,
         "avisos": [],
     }
+    if not cfg.get("sin_red"):
+        consulta = Consulta(raiz / "datos" / "cache", cfg.get("pausa_s", 2), cfg.get("espera_s", 12))
+        datos.update(nba.actualizar(raiz, consulta, cfg, util.ahora_utc(), previo, util.hablar))
     util.guardar_json(ruta, datos)
     return datos
 

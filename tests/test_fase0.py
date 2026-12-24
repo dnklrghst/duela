@@ -42,7 +42,7 @@ class Fase0(unittest.TestCase):
         copiar(self.a)
         configurar.configurar(self.a, "u", "r", "Prueba", "p@e.com", remoto=str(self.remoto))
         util.guardar_json(self.a / "config.json", dict(util.leer_json(self.a / "config.json"),
-                          limite_verificacion_s=3, intervalo_verificacion_s=1))
+                          limite_verificacion_s=3, intervalo_verificacion_s=1, sin_red=True))
         self.srv = None
 
     def tearDown(self):

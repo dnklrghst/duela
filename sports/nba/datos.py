@@ -1,0 +1,271 @@
+"""Carga de datos NBA: ESPN como fuente principal, calendario de la NBA como respaldo."""
+import csv
+import sqlite3
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+from core.fuentes import ErrorFuente
+
+ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
+CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS partidos(id TEXT PRIMARY KEY, dia TEXT, inicio TEXT, temporada INTEGER,
+ tipo INTEGER, local TEXT, visita TEXT, pts_local INTEGER, pts_visita INTEGER,
+ cuartos_local TEXT, cuartos_visita TEXT, estado TEXT, caja INTEGER DEFAULT 0, aviso TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS jugadores(partido TEXT, equipo TEXT, id TEXT, nombre TEXT, titular INTEGER,
+ min REAL, pts INTEGER, reb INTEGER, ast INTEGER, triples INTEGER, PRIMARY KEY(partido, id));
+CREATE TABLE IF NOT EXISTS dias(dia TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS lineas(partido TEXT, visto TEXT, detalle TEXT, spread REAL, total REAL,
+ PRIMARY KEY(partido, detalle, total));
+"""
+
+
+def abrir(raiz):
+    ruta = Path(raiz) / "datos" / "nba.sqlite"
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(str(ruta))
+    db.executescript(ESQUEMA)
+    return db
+
+
+def hoy_nba(ahora):
+    """Día de la jornada (hora del este de EE. UU., aproximada con UTC-5)."""
+    return (ahora - timedelta(hours=5)).date()
+
+
+def temporada_de(dia):
+    return dia.year + 1 if dia.month >= 9 else dia.year
+
+
+def leer_marcador(json_dia, dia):
+    salida = []
+    for ev in json_dia.get("events", []):
+        comp = ev["competitions"][0]
+        lados = {c["homeAway"]: c for c in comp["competitors"]}
+        loc, vis = lados["home"], lados["away"]
+        estado = ev.get("status", comp.get("status", {}))["type"]
+        final = bool(estado.get("completed"))
+
+        def cuartos(c):
+            return ",".join(str(int(x["value"])) for x in c.get("linescores", []))
+
+        odds = (comp.get("odds") or [None])[0] or {}
+        salida.append({
+            "id": str(ev["id"]), "dia": dia.isoformat(), "inicio": ev.get("date", ""),
+            "temporada": ev.get("season", {}).get("year") or temporada_de(dia),
+            "tipo": ev.get("season", {}).get("type", 2),
+            "local": loc["team"]["abbreviation"], "visita": vis["team"]["abbreviation"],
+            "local_nombre": loc["team"].get("displayName", ""),
+            "visita_nombre": vis["team"].get("displayName", ""),
+            "pts_local": int(loc.get("score") or 0) if final else None,
+            "pts_visita": int(vis.get("score") or 0) if final else None,
+            "cuartos_local": cuartos(loc) if final else "",
+            "cuartos_visita": cuartos(vis) if final else "",
+            "estado": "final" if final else estado.get("state", "pre"),
+            "linea": {"detalle": odds.get("details"), "spread": odds.get("spread"),
+                      "total": odds.get("overUnder"),
+                      "casa": (odds.get("provider") or {}).get("name")} if odds.get("details") else None,
+        })
+    return salida
+
+
+def validar(p):
+    """Los cuartos (y prórrogas) deben sumar el marcador."""
+    if p["estado"] != "final":
+        return ""
+    for lado in ("local", "visita"):
+        q = [int(x) for x in p["cuartos_" + lado].split(",") if x]
+        if len(q) < 4 or sum(q) != p["pts_" + lado]:
+            return "cuartos no suman el marcador"
+    return ""
+
+
+def guardar_partidos(db, partidos, ahora):
+    cols = "id dia inicio temporada tipo local visita pts_local pts_visita cuartos_local cuartos_visita estado".split()
+    for p in partidos:
+        db.execute("INSERT INTO partidos(%s,aviso) VALUES(%s) ON CONFLICT(id) DO UPDATE SET %s" % (
+            ",".join(cols), ",".join("?" * (len(cols) + 1)),
+            ",".join("%s=excluded.%s" % (c, c) for c in cols[1:] + ["aviso"])),
+            [p[c] for c in cols] + [validar(p)])
+        l = p["linea"]
+        if l and p["estado"] == "pre":
+            db.execute("INSERT OR IGNORE INTO lineas VALUES(?,?,?,?,?)",
+                       (p["id"], ahora.isoformat(timespec="seconds"), l["detalle"], l["spread"], l["total"]))
+
+
+def leer_caja(resumen):
+    filas = []
+    for eq in resumen.get("boxscore", {}).get("players", []):
+        abrev = eq["team"]["abbreviation"]
+        bloque = eq["statistics"][0]
+        nombres = bloque.get("keys") or bloque.get("names")
+        for a in bloque.get("athletes", []):
+            st = dict(zip(nombres, a.get("stats") or []))
+
+            def num(*claves):
+                for c in claves:
+                    if c in st:
+                        try:
+                            return float(str(st[c]).split("-")[0])
+                        except ValueError:
+                            return 0
+                return 0
+
+            filas.append((abrev, str(a["athlete"]["id"]), a["athlete"]["displayName"], int(bool(a.get("starter"))),
+                          num("minutes", "MIN"), int(num("points", "PTS")), int(num("rebounds", "REB")),
+                          int(num("assists", "AST")),
+                          int(num("threePointFieldGoalsMade-threePointFieldGoalsAttempted", "3PT"))))
+    return filas
+
+
+def cargar_cajas(db, consulta, limite):
+    pendientes = db.execute("SELECT id,local,visita,pts_local,pts_visita FROM partidos WHERE estado='final' "
+                            "AND caja=0 AND tipo IN (2,3,5) ORDER BY dia DESC LIMIT ?", (limite,)).fetchall()
+    hechas = 0
+    for pid, loc, vis, pl, pv in pendientes:
+        try:
+            filas = leer_caja(consulta.pedir(ESPN + "summary?event=" + pid, guardar=False)[0])
+        except ErrorFuente as e:
+            if e.codigo in (403, 429):
+                break
+            continue
+        if not filas:
+            continue
+        db.execute("DELETE FROM jugadores WHERE partido=?", (pid,))
+        db.executemany("INSERT OR REPLACE INTO jugadores VALUES(?,?,?,?,?,?,?,?,?,?)",
+                       [(pid,) + f for f in filas])
+        suma = {t: sum(f[5] for f in filas if f[0] == t) for t in (loc, vis)}
+        cuadra = suma[loc] == pl and suma[vis] == pv
+        db.execute("UPDATE partidos SET caja=1, aviso=CASE WHEN ? THEN aviso ELSE 'los puntos de la caja no cuadran' END "
+                   "WHERE id=?", (cuadra, pid))
+        db.commit()
+        hechas += 1
+    return hechas
+
+
+def dias_de_temporada(anio, hasta):
+    d = date(anio - 1, 10, 1)
+    fin = min(date(anio, 6, 30), hasta)
+    while d <= fin:
+        yield d
+        d += timedelta(days=1)
+
+
+def cargar_calendario(db, consulta, temporadas, ahora, limite_dias, hablar=lambda m: None):
+    """Baja, del más reciente al más antiguo, los días que faltan."""
+    ayer = hoy_nba(ahora) - timedelta(days=1)
+    actual = temporada_de(hoy_nba(ahora))
+    hechos = {r[0] for r in db.execute("SELECT dia FROM dias")}
+    faltan = sorted((d for a in range(actual - temporadas, actual + 1) for d in dias_de_temporada(a, ayer)
+                     if d.isoformat() not in hechos), reverse=True)
+    errores = 0
+    for i, d in enumerate(faltan[:limite_dias]):
+        try:
+            datos, vencido, _ = consulta.pedir(ESPN + "scoreboard?dates=" + d.strftime("%Y%m%d"), guardar=False)
+        except ErrorFuente as e:
+            errores += 1
+            if e.codigo in (403, 429) or errores >= 5:
+                hablar("      Se detiene la descarga: " + str(e))
+                break
+            continue
+        partidos = leer_marcador(datos, d)
+        guardar_partidos(db, partidos, ahora)
+        # un día solo se da por cerrado si no quedan partidos sin terminar (salvo que ya sea antiguo)
+        if all(p["estado"] in ("final", "post") for p in partidos) or (ayer - d).days > 3:
+            db.execute("INSERT OR IGNORE INTO dias VALUES(?)", (d.isoformat(),))
+        db.commit()
+        if i and i % 25 == 0:
+            hablar("      %d de %d días..." % (i, min(len(faltan), limite_dias)))
+    return max(0, len(faltan) - limite_dias)
+
+
+def leer_lesiones(json_les):
+    salida = {}
+    for eq in json_les.get("injuries", []):
+        salida[eq.get("displayName", "")] = [
+            {"jugador": x["athlete"]["displayName"], "estado": x.get("status", "?"), "fuente": "ESPN"}
+            for x in eq.get("injuries", [])]
+    return salida
+
+
+def correcciones(raiz, lesiones):
+    """correcciones.csv (equipo,jugador,estado): ajustes a mano. equipo = nombre completo en inglés."""
+    ruta = Path(raiz) / "correcciones.csv"
+    if not ruta.exists():
+        return lesiones
+    with ruta.open(encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            if not r.get("equipo") or not r.get("jugador"):
+                continue
+            lista = [x for x in lesiones.get(r["equipo"], []) if x["jugador"] != r["jugador"]]
+            lista.append({"jugador": r["jugador"], "estado": r.get("estado", "?"), "fuente": "a mano"})
+            lesiones[r["equipo"]] = lista
+    return lesiones
+
+
+def partidos_de_hoy(db, consulta, ahora, fuentes):
+    dia = hoy_nba(ahora)
+    try:
+        datos, vencido, motivo = consulta.pedir(ESPN + "scoreboard?dates=" + dia.strftime("%Y%m%d"), 600)
+        partidos = leer_marcador(datos, dia)
+        guardar_partidos(db, partidos, ahora)
+        db.commit()
+        fuentes.append({"nombre": "ESPN partidos y líneas", "estado": "vencido" if vencido else "ok", "detalle": motivo})
+        return partidos
+    except (ErrorFuente, KeyError) as e:
+        fuentes.append({"nombre": "ESPN partidos y líneas", "estado": "falló", "detalle": str(e)})
+    try:
+        datos, vencido, motivo = consulta.pedir(CDN, 3600)
+        partidos = []
+        for jornada in datos["leagueSchedule"]["gameDates"]:
+            for g in jornada["games"]:
+                inicio = g.get("gameDateTimeUTC", "")
+                if inicio and hoy_nba(datetime.fromisoformat(inicio.replace("Z", "+00:00"))) == dia:
+                    partidos.append({"local": g["homeTeam"]["teamTricode"], "visita": g["awayTeam"]["teamTricode"],
+                                     "local_nombre": "", "visita_nombre": "", "inicio": inicio,
+                                     "estado": "pre", "linea": None})
+        fuentes.append({"nombre": "Calendario NBA (respaldo)", "estado": "vencido" if vencido else "ok", "detalle": motivo})
+        return partidos
+    except (ErrorFuente, KeyError, ValueError) as e:
+        fuentes.append({"nombre": "Calendario NBA (respaldo)", "estado": "falló", "detalle": str(e)})
+    return None
+
+
+def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
+    db = abrir(raiz)
+    fuentes, avisos = [], []
+    partidos = partidos_de_hoy(db, consulta, ahora, fuentes)
+    try:
+        datos, vencido, motivo = consulta.pedir(ESPN + "injuries", 900)
+        lesiones = leer_lesiones(datos)
+        fuentes.append({"nombre": "ESPN lesiones", "estado": "vencido" if vencido else "ok", "detalle": motivo})
+    except (ErrorFuente, KeyError) as e:
+        lesiones = None
+        fuentes.append({"nombre": "ESPN lesiones", "estado": "falló", "detalle": str(e)})
+    restantes = cargar_calendario(db, consulta, cfg.get("temporadas_historial", 3), ahora,
+                                  cfg.get("dias_por_corrida", 10), hablar)
+    cargar_cajas(db, consulta, cfg.get("cajas_por_corrida", 40))
+
+    datos_de = ahora.isoformat(timespec="seconds")
+    if partidos is None:
+        partidos_pag = previo.get("partidos", [])
+        datos_de = previo.get("datos_de")
+        avisos.append("No se pudieron leer los partidos; se muestra el último dato bueno.")
+    else:
+        todas = correcciones(raiz, lesiones or {})
+        partidos_pag = [{
+            "visita": p["visita"], "local": p["local"], "inicio": p["inicio"], "estado": p["estado"],
+            "linea": p["linea"],
+            "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
+        } for p in partidos]
+    if lesiones is None:
+        avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
+
+    cobertura = [{"temporada": t, "partidos": n, "con_cuartos": q, "con_jugadores": c, "con_aviso": a}
+                 for t, n, q, c, a in db.execute(
+        "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>'') FROM partidos "
+        "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
+    db.close()
+    return {"partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
+            "dias_pendientes": restantes, "avisos": avisos}
