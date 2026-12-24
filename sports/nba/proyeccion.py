@@ -4,6 +4,7 @@ import unicodedata
 from pathlib import Path
 
 from sports.nba import modelo as m
+from sports.nba.cuartos import Cuartos
 
 PARAMETROS = json.loads((Path(__file__).parent / "parametros.json").read_text(encoding="utf-8"))
 
@@ -27,6 +28,10 @@ class Proyector:
         self.plantillas = {}
         for eq, jid, nombre in db.execute("SELECT equipo,id,nombre FROM plantillas"):
             self.plantillas.setdefault(eq, {})[jid] = nombre
+        try:  # los cuartos nunca deben impedir la proyección del partido
+            self.cuartos = Cuartos(db, dia)
+        except Exception:
+            self.cuartos = None
 
     def activos(self, equipo):
         """Jugadores de la plantilla que han jugado en el último año y sus minutos habituales."""
@@ -44,6 +49,16 @@ class Proyector:
              "bv": self.hist.seguidos(visita, self.dia),
              "tj": aj.tot_jug[-1] + aj.valor_total(rl) + aj.valor_total(rv)}
         return m.predecir(f, PARAMETROS["mezcla"])
+
+    def tramos(self, local, visita, pts_l, pts_v, hoy):
+        if not getattr(self, "cuartos", None):
+            return None
+        try:
+            valores = {j: float(self.ajuste.jug[c]) for j, c in self.ajuste.col.items()}
+            b = self.hist.seguidos(local, self.dia) - self.hist.seguidos(visita, self.dia)
+            return self.cuartos.tramos(local, visita, pts_l, pts_v, b, hoy[local], hoy[visita], valores)
+        except Exception:
+            return None
 
     def partido(self, local, visita, bajas):
         """bajas: {equipo: [{"jugador","estado"}]}. Devuelve None si faltan plantillas."""
@@ -72,7 +87,8 @@ class Proyector:
                               "prob": p})
             ausentes[t] = sorted(lista, key=lambda x: x["puntos"])
         sigma = PARAMETROS["mezcla"]["sigma"]
-        return {"local": round((total + margen) / 2, 1), "visita": round((total - margen) / 2, 1),
+        pts_l, pts_v = round((total + margen) / 2, 1), round((total - margen) / 2, 1)
+        return {"tramos": self.tramos(local, visita, pts_l, pts_v, hoy), "local": pts_l, "visita": pts_v,
                 "margen": round(margen, 1), "total": round(total, 1), "prob_local": round(100 * m.prob(margen, sigma)),
                 "margen_sin_bajas": round(margen_sano, 1), "total_sin_bajas": round(total_sano, 1),
                 "ausentes": ausentes,

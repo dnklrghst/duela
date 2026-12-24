@@ -44,6 +44,7 @@ summary{cursor:pointer;font-weight:700;color:var(--acento)}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--linea);white-space:nowrap}th:first-child,td:first-child{text-align:left}
 th{color:var(--suave);font-weight:600}tr.fuerte td{font-weight:800}
+.tramos th,.tramos td{padding:7px 3px;font-size:.82rem}.tramos i{display:inline-block;width:4px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .picks div{background:var(--panel2);border-radius:14px;padding:11px 13px}.picks small{display:block;color:var(--suave)}.picks b{font-size:1.35rem}
 .quintetos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;font-size:.85rem}.quintetos div+div{text-align:right}.quintetos span{display:block;color:var(--suave)}
@@ -90,6 +91,20 @@ function estado(){
  const m=(Date.now()-new Date(datos.generado))/60000,c=m>1440?"mal":m>90?"aviso":"ok";
  $("estado").innerHTML=`<b class="${c}">● ${{ok:"Datos al día",aviso:"Datos vencidos",mal:"Datos muy viejos"}[c]}</b> · actualizado ${hace(m)}`;
 }
+function cuartos(p){
+ const q=p.duela,t=q&&q.tramos;if(!t)return "";
+ const v=p.visita,h=p.local,n=x=>(+x).toFixed(1);
+ const linea=x=>Math.abs(x.margen)<.05?"Parejo":`<small>${esc(x.margen>0?h:v)}</small><br>-${n(Math.abs(x.margen))}`;
+ const tabla=(cols,extra)=>`<div class="scroll"><table class="tramos"><tr><th></th>${cols.map(x=>`<th>${esc(x.t)}</th>`).join("")}${extra?"<th>Final</th>":""}</tr>
+ ${[[v,"visita"],[h,"local"]].map(([e,k])=>`<tr class="fuerte"><td><i style="background:${eq(e)[1]}"></i>${esc(e)}</td>${cols.map(x=>`<td>${n(x[k])}</td>`).join("")}${extra?`<td>${n(q[k])}</td>`:""}</tr>`).join("")}
+ <tr><td>Total</td>${cols.map(x=>`<td>${n(x.total)}</td>`).join("")}${extra?`<td>${n(q.local+q.visita)}</td>`:""}</tr>
+ <tr><td>Spread</td>${cols.map(x=>`<td>${linea(x)}</td>`).join("")}${extra?`<td>${linea({margen:q.local-q.visita})}</td>`:""}</tr>
+ <tr><td>Gana ${esc(v)}</td>${cols.map(x=>`<td>${x.gana_visita}%</td>`).join("")}${extra?`<td>${100-q.prob_local}%</td>`:""}</tr>
+ <tr><td>Gana ${esc(h)}</td>${cols.map(x=>`<td>${x.gana_local}%</td>`).join("")}${extra?`<td>${q.prob_local}%</td>`:""}</tr>
+ <tr><td>Empate</td>${cols.map(x=>`<td>${x.empate}%</td>`).join("")}${extra?"<td>—</td>":""}</tr></table></div>`;
+ const o=t.prorroga;
+ return `<div class="panel"><h3>Por cuarto</h3>${tabla(t.cuartos,true)}<h3 style="margin-top:16px">Por mitad</h3>${tabla(t.mitades,false)}<p class="rango">El final suma los 4 cuartos más la prórroga posible (${o.prob}% de probabilidad: ${esc(v)} +${n(o.visita)}, ${esc(h)} +${n(o.local)}). Estimación con ${esc(t.nota)}.</p></div>`;
+}
 function tarjeta(p){
  const q=p.duela,l=p.linea,v=p.visita,h=p.local,des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas"):""};
  const lado=(e,rol,pts,pr)=>`<div class="lado" style="--eq:${eq(e)[1]}"><span class="tag">${esc(e)} <small>${rol}</small></span><div class="nombre">${esc(eq(e)[0])}</div>${q?`<div class="pts">${pts.toFixed(1)}<small>${pr}%</small></div><div class="rango">rango ${Math.round(pts-11)}–${Math.round(pts+11)}</div>`:""}<div class="rango">${esc(des(e))}</div></div>`;
@@ -103,7 +118,7 @@ function tarjeta(p){
   if(Math.abs(dm??0)>=8||Math.abs(dt??0)>=10)s+=`<p class="nota" style="margin-top:12px">Diferencia muy grande con la casa: probablemente falta información. No la tomes como ventaja.</p>`;
   if(q.quinteto)s+=`<div class="quintetos">${[v,h].map(e=>`<div><b>${esc(e)}</b> · quinteto estimado<span>${(q.quinteto[e]||[]).map(esc).join(" · ")}</span></div>`).join("")}</div>`;
  }
- s+="</div>";
+ s+="</div>"+cuartos(p);
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)s+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="fila"><span>${esc(a.jugador)} · ${esc(a.e)}</span><div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
  const n=Object.values(p.bajas||{}).reduce((a,x)=>a+x.length,0);
