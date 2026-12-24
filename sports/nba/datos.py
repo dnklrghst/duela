@@ -194,6 +194,15 @@ def cargar_calendario(db, consulta, temporadas, ahora, limite_dias, hablar=lambd
     return max(0, len(faltan) - limite_dias)
 
 
+def ultima_linea(db, p):
+    """ESPN quita la línea al empezar el partido: se muestra la última guardada antes."""
+    if p["linea"] or not p.get("id"):
+        return p["linea"]
+    r = db.execute("SELECT detalle, total FROM lineas WHERE partido=? ORDER BY visto DESC LIMIT 1",
+                   (p["id"],)).fetchone()
+    return {"detalle": r[0], "total": r[1], "guardada": True} if r else None
+
+
 def leer_lesiones(json_les):
     salida = {}
     for eq in json_les.get("injuries", []):
@@ -284,7 +293,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None):
         todas = correcciones(raiz, lesiones or {})
         partidos_pag = [{
             "visita": p["visita"], "local": p["local"], "inicio": p["inicio"], "estado": p["estado"],
-            "linea": p["linea"], "marcador": [p.get("pts_visita"), p.get("pts_local")],
+            "linea": ultima_linea(db, p), "marcador": [p.get("pts_visita"), p.get("pts_local")],
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
     if lesiones is None:

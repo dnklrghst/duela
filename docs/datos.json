@@ -2,8 +2,8 @@
  "proyecto": "Duela NBA",
  "fase": 1,
  "estado": "prueba",
- "generado": "2026-12-24T05:17:39+00:00",
- "numero": 7,
+ "generado": "2026-12-24T05:23:20+00:00",
+ "numero": 8,
  "avisos": [],
  "jornada": "2026-12-23",
  "partidos": [
@@ -235,7 +235,11 @@
    "local": "BKN",
    "inicio": "2026-12-24T00:30Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "SA -11.5",
+    "total": 216.5,
+    "guardada": true
+   },
    "marcador": [
     94,
     90
@@ -277,7 +281,11 @@
    "local": "MIA",
    "inicio": "2026-12-24T00:30Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "MIA -8.5",
+    "total": 236.5,
+    "guardada": true
+   },
    "marcador": [
     143,
     110
@@ -313,7 +321,11 @@
    "local": "NY",
    "inicio": "2026-12-24T00:30Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "NY -8.5",
+    "total": 226.5,
+    "guardada": true
+   },
    "marcador": [
     127,
     114
@@ -360,7 +372,11 @@
    "local": "PHI",
    "inicio": "2026-12-24T00:30Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "HOU -6.5",
+    "total": 224.5,
+    "guardada": true
+   },
    "marcador": [
     124,
     97
@@ -397,7 +413,11 @@
    "local": "MEM",
    "inicio": "2026-12-24T01:00Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "MEM -6.5",
+    "total": 218.5,
+    "guardada": true
+   },
    "marcador": [
     104,
     141
@@ -469,7 +489,11 @@
    "local": "MIL",
    "inicio": "2026-12-24T01:00Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "MIN -11.5",
+    "total": 227.5,
+    "guardada": true
+   },
    "marcador": [
     104,
     96
@@ -531,7 +555,11 @@
    "local": "NO",
    "inicio": "2026-12-24T01:00Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "OKC -2.5",
+    "total": 226.5,
+    "guardada": true
+   },
    "marcador": [
     108,
     98
@@ -598,7 +626,11 @@
    "local": "PHX",
    "inicio": "2026-12-24T02:00Z",
    "estado": "final",
-   "linea": null,
+   "linea": {
+    "detalle": "PHX -1.5",
+    "total": 224.5,
+    "guardada": true
+   },
    "marcador": [
     111,
     82
@@ -655,7 +687,11 @@
    "local": "LAL",
    "inicio": "2026-12-24T03:00Z",
    "estado": "in",
-   "linea": null,
+   "linea": {
+    "detalle": "LAL -3.5",
+    "total": 233.5,
+    "guardada": true
+   },
    "marcador": [
     null,
     null
@@ -676,7 +712,11 @@
    "local": "SAC",
    "inicio": "2026-12-24T03:00Z",
    "estado": "in",
-   "linea": null,
+   "linea": {
+    "detalle": "DAL -7.5",
+    "total": 226.5,
+    "guardada": true
+   },
    "marcador": [
     null,
     null
@@ -743,7 +783,11 @@
    "local": "LAC",
    "inicio": "2026-12-24T03:30Z",
    "estado": "in",
-   "linea": null,
+   "linea": {
+    "detalle": "GS -4.5",
+    "total": 228.5,
+    "guardada": true
+   },
    "marcador": [
     null,
     null
@@ -796,7 +840,7 @@
    }
   }
  ],
- "datos_de": "2026-12-24T05:17:39+00:00",
+ "datos_de": "2026-12-24T05:23:20+00:00",
  "fuentes": [
   {
    "nombre": "ESPN partidos y líneas",
