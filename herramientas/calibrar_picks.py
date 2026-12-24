@@ -39,7 +39,8 @@ def medir(hist, cfg, desde=0.6, cada=3):
 
 
 def main():
-    cfg = dict(picks.CFG, **(util.cargar_config(RAIZ).get("picks") or {}), simulaciones=2000)
+    cfg = dict(picks.CFG, **(util.cargar_config(RAIZ).get("picks") or {}))
+    cfg["simulaciones"] = 2000  # menos que al proyectar, para que termine pronto
     hist = picks.historial(datos.abrir(RAIZ), datos.hoy_nba(util.ahora_utc()))
     tabla = medir(hist, cfg)
     if not tabla:
