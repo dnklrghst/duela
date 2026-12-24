@@ -1,4 +1,6 @@
 """Actualiza los datos, los sube a GitHub y verifica que la página publicada cambió."""
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +31,15 @@ def generar_datos(raiz):
         datos.update(nba.actualizar(raiz, consulta, cfg, util.ahora_utc(), previo, util.hablar))
     util.guardar_json(ruta, datos)
     return datos
+
+
+def pruebas_pasan(raiz):
+    r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=str(raiz),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       env=dict(os.environ, PYTHONUTF8="1"))
+    if r.returncode:
+        util.hablar((r.stdout + r.stderr)[-4000:])
+    return r.returncode == 0
 
 
 def url_datos(cfg):
@@ -73,4 +84,8 @@ def principal(raiz=RAIZ, argumentos=()):
 
 
 if __name__ == "__main__":
+    util.hablar("Probando el programa antes de actualizar...")
+    if not pruebas_pasan(RAIZ):
+        util.hablar("NO SE ACTUALIZÓ: una prueba falló. La página conserva el último dato bueno.")
+        sys.exit(1)
     sys.exit(principal(RAIZ, sys.argv[1:]))

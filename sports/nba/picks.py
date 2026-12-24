@@ -168,16 +168,14 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             if mj >= 18:
                 causas.append((j, nombres[j]))
         disp = {j: float(np.mean([f["min"] for f in hist[j][-10:]])) for j, p in prob.items()
-                if p > 0 and hist.get(j) and hist[j][-1]["eq"] == eq}
+                if p > 0 and hist.get(j)}
         pesos = {j: v * max(40 - v, 0) for j, v in disp.items()}
         tp = sum(pesos.values()) or 1
         for j, nombre in ((j, nombres[j]) for j in prob):
             evaluados += 1
             filas = hist.get(j, [])
             motivo = ("no juega (%s)" % estados.get(proy_clave(nombre), "out") if prob[j] == 0 else
-                      "menos de %d partidos" % cfg["min_partidos"] if len(filas) < cfg["min_partidos"] else
-                      "sin partidos recientes con el equipo" if j not in disp else
-                      "menos de %d minutos" % cfg["minutos_min"] if disp[j] < cfg["minutos_min"] else None)
+                      "sin ningún partido con datos" if j not in disp else None)
             if motivo:
                 fuera.append([nombre, motivo])
                 continue
@@ -195,6 +193,12 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             q, razon = calidad(len(filas), disp[j], float(np.std([f["min"] for f in filas[-15:]])))
             if limite:
                 q, razon = "C", "dudoso o regresa de ausencia"
+            if filas[-1]["eq"] != eq:
+                q, razon = "C", "cambió de equipo y aún no juega con este"
+            if len(filas) < cfg["min_partidos"]:
+                q, razon = "C", "solo %d partidos con datos" % len(filas)
+            elif disp[j] < cfg["minutos_min"]:
+                q, razon = "C", "juega pocos minutos"
             curvas = {}
             for k, x in datos.items():
                 previos = [sum(f[c] for c in MERCADOS[k]) for f in filas]

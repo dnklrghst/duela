@@ -53,6 +53,22 @@ class Picks(unittest.TestCase):
         self.assertTrue(all(c["momio_min"] > 1 and not c["calibrado"] for c in baja["lista"]))
         json.dumps(baja)
 
+    def test_jugador_con_poca_muestra_no_se_descarta(self):
+        proy, hist = liga()
+        hist["BOS1"] = hist["BOS1"][-3:]
+        for f in hist["BOS2"]:
+            f["eq"] = "MIA"  # recién traspasado
+        x = picks.partido(proy, hist, {}, "BOS", "NY", {}, 3, CFG, {})
+        calidad = {j["jugador"]: j["calidad"] for j in x["jugadores"]}
+        self.assertEqual((calidad["BOS 1"], calidad["BOS 2"]), ("C", "C"))
+
+    def test_calendario_de_respaldo(self):
+        equipo = lambda t, c, n: {"teamTricode": t, "teamCity": c, "teamName": n}
+        p = datos.partido_cdn({"gameId": "1", "homeTeam": equipo("NYK", "New York", "Knicks"),
+                               "awayTeam": equipo("SAS", "San Antonio", "Spurs")}, "2026-12-25T17:00:00Z")
+        self.assertEqual((p["id"], p["local"], p["visita"], p["visita_nombre"]),
+                         ("cdn-1", "NY", "SA", "San Antonio Spurs"))
+
     def test_calibrado_exige_casos_y_diferencia(self):
         cal = {"pts": {"80": {"casos": 199, "predicho": .85, "real": .85}}}
         self.assertFalse(picks.calibrada(cal, "pts", .85, CFG))

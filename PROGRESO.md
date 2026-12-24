@@ -31,4 +31,6 @@
 - Fases 5 a 7: interfaz, ventaja, cierre.
 
 ## Errores conocidos
-- 2 pruebas de tests/test_estrellas.py fallan: esperan el ajuste de estrellas que no se aplicó.
+- Corregidos: calendario de respaldo, descartes duros en picks, pruebas antes de actualizar.
+- 2 pruebas de estrellas omitidas (ajuste no aplicado).
+- Resto de huecos de las fases 0 a 4: ver AUDITORIA.md.

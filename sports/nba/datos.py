@@ -379,6 +379,20 @@ def correcciones(raiz, lesiones):
     return lesiones
 
 
+# El calendario de la NBA usa otras abreviaturas que ESPN
+CDN_A_ESPN = {"GSW": "GS", "NYK": "NY", "SAS": "SA", "NOP": "NO", "UTA": "UTAH", "WAS": "WSH"}
+
+
+def partido_cdn(g, inicio):
+    p = {"id": "cdn-%s" % g.get("gameId", inicio + g["homeTeam"]["teamTricode"]), "inicio": inicio,
+         "estado": {2: "in", 3: "final"}.get(g.get("gameStatus"), "pre"), "linea": None}
+    for lado, llave in (("local", "homeTeam"), ("visita", "awayTeam")):
+        t = g[llave]
+        p[lado] = CDN_A_ESPN.get(t["teamTricode"], t["teamTricode"])
+        p[lado + "_nombre"] = ("%s %s" % (t.get("teamCity", ""), t.get("teamName", ""))).strip()
+    return p
+
+
 def partidos_de_hoy(db, consulta, ahora, fuentes):
     dia = hoy_nba(ahora)
     try:
@@ -397,9 +411,7 @@ def partidos_de_hoy(db, consulta, ahora, fuentes):
             for g in jornada["games"]:
                 inicio = g.get("gameDateTimeUTC", "")
                 if inicio and (datetime.fromisoformat(inicio.replace("Z", "+00:00")) - timedelta(hours=5)).date() == dia:
-                    partidos.append({"local": g["homeTeam"]["teamTricode"], "visita": g["awayTeam"]["teamTricode"],
-                                     "local_nombre": "", "visita_nombre": "", "inicio": inicio,
-                                     "estado": "pre", "linea": None})
+                    partidos.append(partido_cdn(g, inicio))
         fuentes.append({"nombre": "Calendario NBA (respaldo)", "estado": "vencido" if vencido else "ok", "detalle": motivo})
         return partidos
     except (ErrorFuente, KeyError, ValueError) as e:
