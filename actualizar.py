@@ -1,0 +1,70 @@
+"""Actualiza los datos, los sube a GitHub y verifica que la página publicada cambió."""
+import sys
+from pathlib import Path
+
+from core import util, publicar, verificar
+
+RAIZ = Path(__file__).resolve().parent
+VERSION_FASE = 0
+
+
+def generar_datos(raiz):
+    """Fase 0: solo genera una marca de tiempo. En fases siguientes aquí van los datos reales.
+    Si algo fallara, docs/datos.json no se toca y la página sigue mostrando el último dato bueno."""
+    ruta = raiz / "docs" / "datos.json"
+    previo = util.leer_json(ruta, {}) or {}
+    datos = {
+        "proyecto": "Duela NBA",
+        "fase": VERSION_FASE,
+        "estado": "prueba",
+        "generado": util.ahora_utc().isoformat(timespec="seconds"),
+        "numero": int(previo.get("numero", 0)) + 1,
+        "avisos": [],
+    }
+    util.guardar_json(ruta, datos)
+    return datos
+
+
+def url_datos(cfg):
+    base = cfg.get("url_publica") or "https://{u}.github.io/{r}".format(u=cfg["usuario"], r=cfg["repositorio"])
+    return base.rstrip("/") + "/datos.json"
+
+
+def principal(raiz=RAIZ, argumentos=()):
+    hablar = util.hablar
+    sin_subir = "--sin-subir" in argumentos
+    cfg = util.cargar_config(raiz)
+    hablar("== Duela NBA: actualización ==")
+    if util.carpeta_peligrosa(raiz) and "--ignorar-onedrive" not in argumentos:
+        hablar("ALTO: esta carpeta está dentro de OneDrive. OneDrive puede bloquear archivos de Git y "
+               "causar fallos al subir.\nMueve la carpeta a C:\\Duela y vuelve a intentar.")
+        return 2
+    hablar("[1/4] Generando datos...")
+    try:
+        datos = generar_datos(raiz)
+    except Exception as e:
+        hablar("No se pudieron generar datos nuevos: " + str(e) + "\nLa página conserva el último dato bueno.")
+        return 1
+    hablar("      Actualización número " + str(datos["numero"]) + " · " + datos["generado"])
+    if sin_subir:
+        hablar("Listo (sin subir, a petición).")
+        return 0
+    hablar("[2/4] Subiendo a GitHub (sin forzar)...")
+    try:
+        commit = publicar.publicar(raiz, "Actualización " + datos["generado"], cfg.get("rama", "main"), hablar=hablar)
+    except publicar.ErrorPublicar as e:
+        hablar("NO SE PUBLICÓ.\n" + str(e))
+        return 1
+    hablar("      Subido y confirmado en GitHub: " + commit[:8])
+    hablar("[3/4] Verificando la página publicada (puede tardar 1 a 3 minutos)...")
+    ok, msg = verificar.esperar_publicacion(url_datos(cfg), datos["generado"],
+                                            limite=int(cfg.get("limite_verificacion_s", 420)),
+                                            intervalo=int(cfg.get("intervalo_verificacion_s", 15)), hablar=hablar)
+    hablar(("[4/4] LISTO: " if ok else "[4/4] PROBLEMA: ") + msg)
+    util.guardar_json(raiz / "datos" / "ultima_verificacion.json",
+                      {"ok": ok, "mensaje": msg, "generado": datos["generado"]})
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(principal(RAIZ, sys.argv[1:]))

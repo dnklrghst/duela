@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duela NBA</title>
+<meta name="color-scheme" content="dark light">
+<style>
+:root{--fondo:#0c1819;--panel:#13262a;--linea:#25413f;--tinta:#e9f2ef;--suave:#93aaa6;--ok:#4fe0c2;--aviso:#f2b24a;--mal:#ff7a6b}
+@media (prefers-color-scheme:light){:root{--fondo:#f3f7f5;--panel:#ffffff;--linea:#cfe0db;--tinta:#10302c;--suave:#587570;--ok:#0b8f78;--aviso:#a8680a;--mal:#c2392b}}
+:root[data-tema=oscuro]{--fondo:#0c1819;--panel:#13262a;--linea:#25413f;--tinta:#e9f2ef;--suave:#93aaa6;--ok:#4fe0c2;--aviso:#f2b24a;--mal:#ff7a6b}
+:root[data-tema=claro]{--fondo:#f3f7f5;--panel:#ffffff;--linea:#cfe0db;--tinta:#10302c;--suave:#587570;--ok:#0b8f78;--aviso:#a8680a;--mal:#c2392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) 16px 40px}
+.marco{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.marca{font-weight:800;letter-spacing:.14em;font-size:1.15rem}
+.marca small{font-weight:600;color:var(--suave);letter-spacing:.04em;margin-left:6px}
+button{font:inherit;color:var(--tinta);background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:6px 0 18px;border-bottom:1px solid var(--linea)}
+nav span{white-space:nowrap;padding:8px 12px;border-radius:10px;color:var(--suave);border:1px dashed var(--linea);font-size:.92rem}
+nav span.actual{color:var(--tinta);border:1px solid var(--ok)}
+main{padding-top:26px}
+.estado{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+.anillo{--p:0;width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--linea) 0)}
+.anillo i{width:72px;height:72px;border-radius:50%;background:var(--fondo);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.95rem}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 4px}
+.sub{margin:0;color:var(--suave)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:18px;margin:0 0 18px}
+dt{color:var(--suave)} dd{margin:0;font-weight:600}
+details{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;color:var(--suave);max-width:62ch}
+.ok{--c:var(--ok);color:var(--ok)} .aviso{--c:var(--aviso);color:var(--aviso)} .mal{--c:var(--mal);color:var(--mal)}
+footer{margin-top:26px;color:var(--suave);font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.anillo{transition:background .6s}}
+</style>
+</head>
+<body>
+<div class="marco">
+<header><div class="marca">DUELA<small>NBA</small></div><button id="tema" type="button">Cambiar tema</button></header>
+<nav aria-label="Secciones"><span class="actual">Estado</span><span>Partidos</span><span>Picks</span><span>Rendimiento</span><span>Simulador</span><span>Guía</span></nav>
+<main>
+<section class="estado" aria-live="polite">
+ <div class="anillo" id="anillo"><i id="porcentaje">--</i></div>
+ <div><h1 id="titulo">Leyendo datos...</h1><p class="sub" id="subtitulo"></p></div>
+</section>
+<dl>
+ <dt>Última actualización</dt><dd id="hora">--</dd>
+ <dt>Actualización número</dt><dd id="numero">--</dd>
+ <dt>Fase del proyecto</dt><dd id="fase">--</dd>
+</dl>
+<details><summary>¿Cómo sé que la publicación funciona?</summary>
+<p>Cada vez que ejecutas Actualizar, el número sube y la hora cambia. Si esta página muestra el número nuevo, la publicación funcionó. Si la hora es de hace más de 90 minutos, la página lo marca como vencida en lugar de fingir que está al día.</p></details>
+<details><summary>¿Qué hay en esta versión?</summary>
+<p>Es la base del proyecto: solo prueba que se puede actualizar y publicar sin errores. Las secciones de arriba se activarán en las siguientes fases.</p></details>
+</main>
+<footer>Duela NBA · en reconstrucción · los datos se leen de datos.json</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let datos=null;
+function formato(f){try{return new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",dateStyle:"medium",timeStyle:"short"}).format(f)+" (CDMX)"}catch(e){return f.toISOString()}}
+function hace(min){if(min<1)return"hace menos de un minuto";if(min<60)return"hace "+Math.round(min)+" min";const h=min/60;if(h<48)return"hace "+h.toFixed(1)+" h";return"hace "+Math.round(h/24)+" días"}
+function pintar(){
+ if(!datos){return}
+ const f=new Date(datos.generado),min=(Date.now()-f.getTime())/60000;
+ let clase="ok",titulo="Datos al día";
+ if(min>1440){clase="mal";titulo="Datos muy viejos"}else if(min>90){clase="aviso";titulo="Datos vencidos"}
+ $("titulo").textContent=titulo;$("titulo").className=clase;
+ $("subtitulo").textContent="Actualizados "+hace(min);
+ const p=Math.max(0,Math.min(100,100-min/90*100));
+ const a=$("anillo");a.className="anillo "+clase;a.style.setProperty("--p",clase==="ok"?p:100);
+ $("porcentaje").textContent=clase==="ok"?Math.round(min)+" min":"!";
+ $("hora").textContent=formato(f);$("numero").textContent=datos.numero;$("fase").textContent=datos.fase+" · "+datos.estado;
+}
+async function cargar(){
+ try{const r=await fetch("datos.json?x="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);datos=await r.json();pintar()}
+ catch(e){$("titulo").textContent="No se pudo leer datos.json";$("titulo").className="mal";$("subtitulo").textContent="Si abriste el archivo directamente desde tu computadora, usa la dirección publicada en GitHub Pages."}
+}
+$("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(matchMedia("(prefers-color-scheme:light)").matches?"claro":"oscuro");r.dataset.tema=c==="claro"?"oscuro":"claro"};
+cargar();setInterval(cargar,300000);setInterval(pintar,30000);
+</script>
+</body>
+</html>
