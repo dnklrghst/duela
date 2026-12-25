@@ -1,0 +1,75 @@
+# Progreso
+
+## Hecho (fases 0 a 4)
+- Fase 0: publicación con verificación; las pruebas corren antes de actualizar.
+- Fase 1: datos de ESPN, PDF oficial, calendario de respaldo, caché, último dato bueno, correcciones.csv,
+  aviso de jugador en dos plantillas.
+- Fase 2: modelo en sports/nba/modelo.py. Prueba 2025-26 y 2026-27: 67.0% de acierto, error de margen 11.17
+  (Elo 66.3% y 11.58). Estrellas: probado, no requiere cambios.
+- Fase 3: cuartos con efecto de equipo ACTIVADO y rotación DESACTIVADA (4.744 vs 4.792 parejo).
+- Fase 4: picks. Corregido el reparto de bajas (daba 3.6 min de más por jugador y 2.3 puntos de más).
+
+## Probado y NO incluido (no mejoraba)
+- Altitud y viaje: error de margen 11.170 vs 11.175 (IC90 de la mejora incluye cero). Días seguidos ya estaba.
+
+- Cambio de rotación: 3 partidos seguidos con 4+ min de diferencia usan el nivel nuevo (error de minutos en
+  esos casos 7.1 -> 5.6).
+- Marcador y picks unidos: la suma de puntos de los jugadores se acerca al marcador (ajuste_marcador 0.5).
+- Rendimiento: "Duela contra la casa" se llena solo con los partidos que se vayan proyectando.
+
+## Calibración de picks (datos públicos de ESPN, ajustado con 2025-26, examen 2026-27)
+- Puntos, banda 80%: antes decía 84% y salía 72%; en el examen dice 83.3% y sale 83.6%.
+
+## Falta correr en la compu del usuario
+- Calibrar_picks.cmd (hasta entonces todo sale como "práctica").
+- Confirmar que el PDF oficial se lee en día de partidos.
+
+## Pendiente (no hecho)
+- Entrenadores: no hay dato; solo se nota por la rotación. Calidad de tiro y paliza no entran al marcador.
+- Cuartos: aproximación normal, sin simulación.
+- Dudosos, paliza, faltas, límite y tiros por bajas: supuestos en config.json.
+- Ventaja contra las casas: sin comprobar; hacen falta cientos de partidos en "Duela contra la casa".
+
+## Fase 5 (en curso, 24 dic 2026)
+- Parte 1 hecha: picks en docs/picks/ (uno por partido); datos.json ligero. Probado con pruebas y en navegador
+  con datos reales; falta una publicación real.
+- Parte 2 hecha: diseño visual (marcador con colores de equipo, regla Duela/casa, barras por cuarto, mapa de
+  color, tarjetas de picks) y pestaña Picks con "Todos los partidos". Probado en navegador a 390 y 870 px, claro y
+  oscuro; no probado en un celular real.
+- Parte 3 hecha: línea del partido a mano (spread, total, ganador; momios Betway y Stake) guardada solo en el
+  navegador. Spread y total usan una estimación (error pasado x 1.2533); no está calibrada contra líneas.
+- Parte 4 hecha: estadísticas por equipo con lugar en la liga (sports/nba/equipos.py). Probado con una liga
+  inventada; falta verlo con los datos reales.
+- Parte 5 hecha: simulador en la página (misma fórmula que el modelo; comprobado contra Python con una liga
+  inventada). No cambia cuartos ni picks.
+- Calibración del ganador visible en Rendimiento. Impresión sin probar.
+
+**Fase 5 programada.** Falta: publicar y revisar con datos reales en el celular.
+
+## Estimado de equipos (24 dic 2026)
+- sports/nba/estimado.py: cruza lo que hace un equipo con lo que permite el rival (posesiones, tiros, rebotes,
+  asistencias, pérdidas, robos, tapones). Historial de equipos: CSV público de ESPN (sportsdataverse en GitHub).
+- Probado en 2026-27 (ajustado solo con 2025-26): gana al promedio propio y al de liga en casi todo, por poco.
+- Página: tabla "Estimado del partido" y captura de líneas ordenadas por retorno.
+- Pendiente: no descuenta bajas (salvo puntos); probabilidades no probadas contra líneas reales.
+  Falta publicar y revisar en el celular.
+
+## Estrellas fuera (24 dic 2026, corrige lo dicho en fase 2)
+- La prueba anterior elegía "estrellas" según el propio modelo y no veía a las subestimadas. Definidas por sus
+  puntos (20+ y 28+ min): sin ellas el equipo anotaba 1.6 puntos menos de lo proyectado (617 casos).
+- Corrección en proyeccion.py (ajustada con 2025-26, examen 2026-27, 160 partidos): error de total baja 0.26 y de
+  puntos por equipo 0.15; margen sin cambio medible (-0.05). Calibrar_estrellas no la toma en cuenta: no usar --aplicar.
+
+## Fase 6: medir la ventaja (25 dic 2026)
+- sports/nba/ventaja.py: foto de cada proyección antes del partido (no se puede modificar ni borrar), apertura,
+  publicación y cierre; movimiento de la línea; aciertos por situación con compuerta (200 casos y prueba fuera de
+  muestra); "Qué cambió"; autopsia. Rendimiento y "Mi registro" por tipo.
+- Probado con pruebas y con un partido simulado; falta verlo con partidos reales.
+- Cierre = última línea vista antes del partido: depende de cuándo se ejecute Actualizar.
+- Los datos viven en datos/nba.sqlite (no se sube a GitHub): si se borra, se pierde la medición.
+- Sin líneas automáticas de jugador, cuartos ni equipo: solo se miden con "Mi registro".
+- No hay ninguna ventaja validada todavía. Sigue: juntar partidos; después fase 7 (cierre).
+
+## Fase 7: cierre (25 dic 2026)
+- MANUAL.md, EXPANSION.md, INFORME.md y Probar.cmd. Opcionales no hechos: Telegram y árbitros.
+- Plan NBA completo en programación. Falta uso real: corregir lo que salga y juntar partidos.

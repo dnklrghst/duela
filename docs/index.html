@@ -136,11 +136,13 @@ nav button{font-size:.72rem}
 .lin .ver b.aviso{color:var(--aviso)}.lin .ver b.mal{color:var(--mal)}
 table.vent td,table.vent th{white-space:normal;font-size:.8rem;padding:7px 3px}
 #eqadd,.lin button[data-eqanota],.lin button[data-eqborra]{color:var(--texto);border:1px solid var(--linea);border-radius:10px;background:var(--panel2)}#eqadd{padding:8px 14px;font-weight:700}
+.deportes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.deportes button{border:1px solid var(--linea);border-radius:12px;padding:8px 2px;background:var(--panel);color:var(--texto);font-weight:800}.deportes button[aria-current]{background:var(--acento);color:var(--fondo);border-color:var(--acento)}.deportes button:disabled{opacity:.5}.deportes small{display:block;font-weight:500;font-size:.65rem}
 </style>
 </head>
 <body>
 <main>
-<header><img src="favicon.svg?v=2" alt="" width="34" height="34"><div class="marca">DUELA<small>NBA</small></div><button id="tema" aria-label="Cambiar tema" title="Cambiar tema">◐</button></header>
+<header><img src="favicon.svg?v=2" alt="" width="34" height="34"><div class="marca">DUELA<small>DEPORTES</small></div><button id="tema" aria-label="Cambiar tema" title="Cambiar tema">◐</button></header>
+<div class="deportes"><button aria-current="page">NBA</button><button disabled>NFL<small>pronto</small></button><button disabled>NHL<small>pronto</small></button><button disabled>Soccer<small>pronto</small></button></div>
 <nav>
 <button data-v="partidos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg>Partidos</button>
 <button data-v="picks"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Picks</button>

@@ -1,0 +1,6 @@
+DUELA NBA
+
+Doble clic en Actualizar.cmd (en la mañana y antes del primer partido).
+Tu página: https://dnklrghst.github.io/duela/
+
+Todo lo demás y qué hacer si falla: MANUAL.md (ábrelo con el Bloc de notas).
