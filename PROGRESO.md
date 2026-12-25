@@ -93,6 +93,15 @@
 - Falta para cerrar la fase: esa salida y una semana real con línea previa en todos los partidos.
   Programar_tarea.cmd (cada 30 min) es opcional; lo decide el usuario.
 
+## NFL fase 2: historial (25 dic 2026)
+- Fase 1 confirmada en la compu del usuario: líneas, lesionados (32 equipos), QB (16) y clima (12) sin avisos. Falta
+  solo la semana completa de líneas previas (revisar con Ver_NFL.cmd hacia el 1 ene).
+- sports/nfl/historial.py y Cargar_NFL.cmd: partidos 1999-hoy y jugadas 2015-hoy en datos/nfl_historial.sqlite
+  (aparte de las líneas, porque esto se puede volver a bajar).
+- Probado con descarga real: 7,548 partidos, 571,553 jugadas, 32 equipos, marcadores cuadran, correr dos veces no
+  duplica. No probado en Windows.
+- Sigue: fase 3 (referencias y modelo de equipo).
+
 ## Orden de carpetas (propuesta, nada movido)
 - sports/ tiene 7 copias idénticas de archivos de la raíz (EXPANSION.md, INFORME.md, LEEME_PRIMERO.txt,
   MANUAL.md, PROGRESO.md, Probar.cmd, actualizar.py). Propuesta: borrar solo esas. Falta permiso del usuario.

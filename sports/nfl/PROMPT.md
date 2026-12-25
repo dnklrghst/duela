@@ -35,6 +35,8 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 - Listo cuando: una semana real con línea previa en todos los partidos.
 
 ## Fase 2: historial
+**Estado: hecha** (historial.py, Cargar_NFL.cmd). Base: datos/nfl_historial.sqlite (tablas `partidos`, `jugadas`,
+`cargas`); abreviaturas como ESPN.
 - Cargar games.csv (1999-hoy) y jugada por jugada desde 2015 a datos/nfl.sqlite, con un .cmd propio y reanudable.
 - Verificar primero las direcciones de descarga y las columnas (no se probaron).
 - Pruebas: 32 equipos (unificar abreviaturas de equipos que cambiaron de ciudad), marcadores que cuadran entre
