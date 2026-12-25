@@ -7,21 +7,22 @@ import numpy as np
 
 from sports.nba import modelo as m
 
-# Supuestos iniciales (no calibrados). config.json -> "picks" los reemplaza.
+# config.json -> "picks" los reemplaza. forma y previo_min se eligieron con 2025-26 y se probaron con 2026-27;
+# el resto son supuestos sin calibrar.
 CFG = {"simulaciones": 10000, "min_partidos": 8, "minutos_min": 14, "peso_reciente": 0.93, "uso_por_baja": 0.5,
        "prob_faltas": 0.04, "margen_paliza": 18, "margen_momio": 0.05, "causa_min": 3.0, "error_posible": 0.20,
        "cal_casos": 200, "cal_dif": 0.03,
        # escenarios
        "desv_margen": 13.5, "min_titular": 24, "paliza_titular": 0.88, "paliza_banca": 1.12, "faltas_factor": 0.7,
-       "prob_limite": 0.3, "limite_factor": 0.75, "dias_regreso": 12, "forma": 25, "forma_reb_ast": 12,
+       "prob_limite": 0.3, "limite_factor": 0.75, "dias_regreso": 12, "forma": 12, "forma_reb_ast": 12,
        # promedios de liga y cuánto pesan con poca muestra
        "liga_tiros_min": 0.3, "liga_libres_min": 0.09, "liga_prop3": 0.38, "liga_p3": 0.355, "liga_p2": 0.52,
-       "liga_pl": 0.77, "previo_min": 100, "previo_tiros": 20, "previo_aciertos": 60, "previo_libres": 25,
+       "liga_pl": 0.77, "previo_min": 20, "previo_tiros": 20, "previo_aciertos": 60, "previo_libres": 25,
        "previo_rival": 20,
        # filtros
        "alta_min": 0.81, "alta_max": 0.955, "oportunidad_min": 0.55, "rival_causa": 0.05,
        "historial_partidos": 20, "historial_z": 2.0}
-VERSION_CAL = 2  # la calibración anterior no incluía bajas ni rival: ya no cuenta
+VERSION_CAL = 3  # la 2 daba minutos de más al repartir bajas: ya no cuenta
 MERCADOS = {"pts": ("pts",), "reb": ("reb",), "ast": ("ast",), "tri": ("tri",), "pra": ("pts", "reb", "ast"),
             "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
 CALIBRACION = Path(__file__).parent / "calibracion_picks.json"
@@ -147,14 +148,16 @@ def reparto_bajas(hist, eq, prob, ids, rng, n):
     libres_min, libres_tiros, causas = np.zeros(n), np.zeros(n), []
     for j, p in prob.items():
         filas = [f for f in hist.get(j, []) if f["eq"] == eq and f["pid"] in ids]
-        if p == 1 or not filas:
+        if not filas:
+            continue
+        mj = np.mean([f["min"] for f in filas])
+        if mj < 18:  # los suplentes de poco uso no cambian el reparto
             continue
         juega = rng.random(n) < p
-        frac = len(filas) / len(ids)  # solo pesa la parte que las estadísticas recientes aún NO reflejan
-        mj = np.mean([f["min"] for f in filas])
-        libres_min += np.where(juega, 0, mj * frac)
-        libres_tiros += np.where(juega, 0, np.mean([f["fga"] for f in filas]) * frac)
-        if mj >= 18:
+        cambio = len(filas) / len(ids) - juega  # contra lo normal reciente: falta (+) o vuelve (-)
+        libres_min += mj * cambio
+        libres_tiros += np.mean([f["fga"] for f in filas]) * cambio
+        if p < 1:
             causas.append(j)
     disp = {j: float(np.mean([f["min"] for f in hist[j][-10:]])) for j, p in prob.items() if p > 0 and hist.get(j)}
     pesos = {j: v * max(40 - v, 0) for j, v in disp.items()}

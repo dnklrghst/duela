@@ -1,47 +1,18 @@
-DUELA NBA - FASE 0 (publicación que se actualiza sola y se verifica)
+DUELA NBA
 
-Esta fase NO tiene datos de la NBA todavía. Solo comprueba que puedes actualizar y publicar
-una página sin errores. Si esto funciona, todo lo demás se construye encima.
+=== CADA VEZ QUE QUIERAS ACTUALIZAR ===
+Doble clic en Actualizar.cmd. Al final debe decir LISTO.
+Tu página: https://dnklrghst.github.io/duela/
+No hay nada programado: solo se actualiza cuando tú lo ejecutas.
 
-=== PARTE A: instalar lo necesario (una sola vez) ===
-1. Python:   https://www.python.org/downloads/
-   Al instalar, MARCA la casilla "Add python.exe to PATH".
-2. Git:      https://git-scm.com/download/win   (todo "Siguiente" está bien)
-3. Cuenta de GitHub: https://github.com (si ya tienes, úsala).
-4. En GitHub crea un repositorio NUEVO:  botón "New".
-   - Nombre: duela      (otro nombre distinto al viejo, para no mezclar)
-   - Público (Public). Es necesario para publicar gratis.
-   - NO marques "Add a README". Déjalo vacío.
-5. Si ya tenías la página vieja, en el repositorio viejo ve a Settings > Pages y desactívala.
-   En Windows abre "Programador de tareas" y borra cualquier tarea de Duela antigua.
+=== DESPUÉS DE CAMBIOS EN LOS PICKS (o una vez al mes) ===
+Calibrar_picks.cmd y luego Actualizar.cmd.
 
-=== PARTE B: preparar la carpeta ===
-6. Copia esta carpeta completa a:   C:\Duela
-   IMPORTANTE: NO la pongas en el Escritorio, Documentos ni dentro de OneDrive.
-   OneDrive puede bloquear archivos de Git y causar justo los fallos que ya tuvieron.
-   (Si copias a C:\ y no te deja, créala en otro disco o pide ayuda.)
-7. Doble clic en  Instalar.cmd.  Te pregunta tu usuario de GitHub, el nombre del repositorio
-   (duela) y tu correo. Responde y presiona Enter.
-
-=== PARTE C: primera publicación ===
-8. Doble clic en  Actualizar.cmd.
-   - La PRIMERA vez se abre el navegador para que inicies sesión en GitHub. Acepta.
-   - Verás pasos [1/4] a [4/4]. Al final debe decir:  LISTO: La página publicada ya muestra...
-   - Si dice "NO SE PUBLICÓ" o "PROBLEMA", copia TODO el texto de la ventana y mándalo.
-9. En GitHub, en tu repositorio: Settings > Pages > "Deploy from a branch",
-   Branch: main, carpeta: /docs > Save. Espera 1 o 2 minutos.
-   Tu página queda en:   https://TU_USUARIO.github.io/duela/
-   (Si hiciste este paso DESPUÉS del 8, vuelve a ejecutar Actualizar.cmd para que la verificación pase.)
-10. Ejecuta Actualizar.cmd TRES veces. Cada vez el "Actualización número" de la página debe subir.
-    Con esto la Fase 0 está aprobada.
-
-=== OPCIONAL ===
-- Programar_tarea.cmd : actualiza solo cada 30 minutos (mientras tu sesión de Windows esté abierta).
-- Pausar_tarea.cmd    : la quita. Solo debe existir UNA tarea de Duela en toda tu computadora.
+=== OTROS ===
+Cargar_historial.cmd : baja partidos viejos (solo si faltan datos).
+Calibrar_cuartos.cmd : vuelve a medir los cuartos.
+correcciones.csv     : bajas que quieras poner a mano (equipo,jugador,estado).
 
 === SI ALGO FALLA ===
-Copia el texto completo de la ventana negra. Los mensajes de error ya explican la causa más común
-(otra copia publicando, sesión de GitHub, OneDrive, internet).
-
-=== LO QUE ESTA FASE NO HACE ===
-No descarga datos de la NBA ni hace proyecciones. Eso sigue en las siguientes fases.
+Copia todo el texto de la ventana negra y mándalo.
+Si la ventana parece congelada, presiona Enter (un clic dentro la pausa).

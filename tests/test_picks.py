@@ -1,5 +1,6 @@
 import json
 import random
+import sqlite3
 import unittest
 from datetime import date, timedelta
 from types import SimpleNamespace
@@ -52,6 +53,23 @@ class Picks(unittest.TestCase):
         self.assertTrue(any(c["causa"] and "baja de BOS 0" in c["causa"] for c in baja["lista"]))
         self.assertTrue(all(c["momio_min"] > 1 and not c["calibrado"] for c in baja["lista"]))
         json.dumps(baja)
+
+    def test_el_reparto_quita_minutos_cuando_vuelve_alguien(self):
+        _, hist = liga()
+        hist["BOS0"] = hist["BOS0"][:-5]  # faltó la mitad de los últimos 10
+        ids = {str(g) for g in range(20, 30)}
+        rng = np.random.default_rng(1)
+        vuelve = picks.reparto_bajas(hist, "BOS", {"BOS0": 1.0}, ids, rng, 10)[0]
+        falta = picks.reparto_bajas(hist, "BOS", {"BOS0": 0.0}, ids, rng, 10)[0]
+        self.assertLess(vuelve.mean(), 0)
+        self.assertGreater(falta.mean(), 0)
+
+    def test_aviso_de_jugador_en_dos_plantillas(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT)")
+        db.executemany("INSERT INTO plantillas VALUES(?,?,?,'')",
+                       [("BOS", "1", "Ana"), ("NY", "1", "Ana"), ("NY", "2", "Beto")])
+        self.assertEqual(datos.en_dos_equipos(db), ["Ana aparece en dos plantillas (BOS y NY): revisa a mano."])
 
     def test_jugador_con_poca_muestra_no_se_descarta(self):
         proy, hist = liga()

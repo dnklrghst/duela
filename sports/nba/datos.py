@@ -232,6 +232,13 @@ def cargar_plantillas(db, consulta):
     return bien
 
 
+def en_dos_equipos(db):
+    """Aviso por cada jugador que ESPN lista en más de una plantilla (traspaso a medio registrar)."""
+    return ["%s aparece en dos plantillas (%s): revisa a mano." % (nombre, " y ".join(sorted(equipos.split(","))))
+            for nombre, equipos in db.execute(
+                "SELECT MAX(nombre), GROUP_CONCAT(equipo) FROM plantillas GROUP BY id HAVING COUNT(*)>1 ORDER BY 1")]
+
+
 def reporte_oficial(ahora, jornada, fuentes, bajar=oficial.bajar_reporte, leer=oficial.leer_pdf):
     """{equipo: lista o None} del reporte oficial para la jornada."""
     nombre_fuente = "Reporte oficial NBA (PDF)"
@@ -449,6 +456,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
     cargar_cajas(db, consulta, cfg.get("cajas_por_corrida", 40))
 
     plantillas = cargar_plantillas(db, consulta)
+    avisos.extend(en_dos_equipos(db))
     fuentes.append({"nombre": "ESPN plantillas", "estado": "ok" if plantillas == 30 else "incompleto",
                     "detalle": "%d de 30 equipos" % plantillas})
 
