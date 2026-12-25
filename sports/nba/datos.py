@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto, equipos, oficial, periodos, picks
+from sports.nba import contexto, equipos, estimado, oficial, periodos, picks
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS tiros(partido TEXT, id TEXT, fgm INTEGER, fga INTEGER
  fta INTEGER, PRIMARY KEY(partido, id));
 CREATE TABLE IF NOT EXISTS candidatos(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
 CREATE TABLE IF NOT EXISTS plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT, PRIMARY KEY(equipo, id));
+CREATE TABLE IF NOT EXISTS equipo_partido(partido TEXT, equipo TEXT, fgm INTEGER, fga INTEGER, tpm INTEGER, tpa INTEGER,
+ fta INTEGER, reb INTEGER, oreb INTEGER, ast INTEGER, tov INTEGER, stl INTEGER, blk INTEGER, PRIMARY KEY(partido, equipo));
 """
 
 
@@ -185,6 +187,7 @@ def cargar_cajas(db, consulta, limite):
         if not filas:
             continue
         guardar_periodos(db, pid, resumen)
+        estimado.guardar(db, estimado.leer_resumen(pid, resumen))
         db.executemany("INSERT OR REPLACE INTO tiros VALUES(?,?,?,?,?,?,?)", [(pid,) + f for f in leer_tiros(resumen)])
         db.execute("DELETE FROM jugadores WHERE partido=?", (pid,))
         db.executemany("INSERT OR REPLACE INTO jugadores VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -455,7 +458,7 @@ def partidos_de_hoy(db, consulta, ahora, fuentes):
     return None
 
 
-def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_oficial=oficial.bajar_reporte):
+def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_oficial=oficial.bajar_reporte, bajar_csv=None):
     db = abrir(raiz)
     fuentes, avisos = [], []
     partidos = partidos_de_hoy(db, consulta, ahora, fuentes)
@@ -518,6 +521,17 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
                 fila["equipos"] = {fila[l]: tabla.get(fila[l]) for l in ("visita", "local")}
         except Exception as e:
             avisos.append("Sin estadísticas de equipo: " + str(e)[:100])
+        try:  # igual: el estimado nunca detiene la actualización
+            if bajar_csv:
+                try:
+                    estimado.completar(db, temporada_de(jornada), bajar_csv)
+                except (OSError, ValueError) as e:
+                    avisos.append("No se pudo bajar el historial de equipos: " + str(e)[:80])
+            calculo = estimado.Estimador(db, jornada)
+            for fila in partidos_pag:
+                fila["estimado"] = calculo.partido(fila["local"], fila["visita"])
+        except Exception as e:
+            avisos.append("Sin estimado de equipos: " + str(e)[:100])
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
@@ -526,6 +540,10 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>''), SUM(detalle=1) FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
     mercado = contra_mercado(db)
+    try:
+        modelo_equipo = estimado.resumen_para_pagina()
+    except (OSError, ValueError, KeyError):
+        modelo_equipo = None
     db.close()
     try:
         ruta = Path(__file__).parent / "parametros.json"
@@ -533,6 +551,6 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

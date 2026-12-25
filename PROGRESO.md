@@ -45,3 +45,12 @@
 - Calibración del ganador visible en Rendimiento. Impresión sin probar.
 
 **Fase 5 programada.** Falta: publicar y revisar con datos reales en el celular.
+
+## Estimado de equipos (24 dic 2026)
+- sports/nba/estimado.py: cruza lo que hace un equipo con lo que permite el rival (posesiones, tiros, rebotes,
+  asistencias, pérdidas, robos, tapones). Historial de equipos: CSV público de ESPN (sportsdataverse en GitHub).
+- Probado en 2026-27 (ajustado solo con 2025-26): gana al promedio propio y al de liga en casi todo, por poco.
+- Página: tabla "Estimado del partido" y captura de líneas ordenadas por retorno.
+- Pendiente: no descuenta bajas (salvo puntos); probabilidades no probadas contra líneas reales.
+  Falta publicar y revisar en el celular.
+

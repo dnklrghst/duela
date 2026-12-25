@@ -6,7 +6,7 @@ from pathlib import Path
 
 from core import util, publicar, verificar
 from core.fuentes import Consulta
-from sports.nba import datos as nba
+from sports.nba import datos as nba, estimado
 
 RAIZ = Path(__file__).resolve().parent
 VERSION_FASE = 2
@@ -47,7 +47,8 @@ def generar_datos(raiz):
     }
     if not cfg.get("sin_red"):
         consulta = Consulta(raiz / "datos" / "cache", cfg.get("pausa_s", 2), cfg.get("espera_s", 12))
-        datos.update(nba.actualizar(raiz, consulta, cfg, util.ahora_utc(), previo, util.hablar))
+        datos.update(nba.actualizar(raiz, consulta, cfg, util.ahora_utc(), previo, util.hablar,
+                                    bajar_csv=estimado.bajar_csv))
     separar_picks(raiz, datos)
     util.guardar_json(ruta, datos)
     return datos

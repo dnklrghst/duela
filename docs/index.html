@@ -130,6 +130,11 @@ nav button{font-size:.72rem}
 .delta{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.8rem;font-weight:800;background:var(--panel2)}
 #srein{border:1px solid var(--linea);border-radius:12px;padding:8px 14px;background:var(--panel);font-weight:600;margin-bottom:12px}
 #smarc{position:sticky;top:6px;z-index:2;box-shadow:0 8px 20px #0005}
+.est{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)}
+.est>span{text-align:center;font-size:.84rem;color:var(--suave)}.est>div:last-child{text-align:right}.est b{font-size:1.3rem;font-weight:600;opacity:.6}.est .may b{font-weight:900;opacity:1}
+.est small{display:block;font-size:.68rem;color:var(--suave);line-height:1.2}.est.cabe{border-top:0}
+.lin .ver b.aviso{color:var(--aviso)}.lin .ver b.mal{color:var(--mal)}
+#eqadd,.lin button[data-eqanota],.lin button[data-eqborra]{color:var(--texto);border:1px solid var(--linea);border-radius:10px;background:var(--panel2)}#eqadd{padding:8px 14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -267,13 +272,68 @@ function equipos(p){
   return `<div class="duo"><div class="cab"><span><b>${n1(a[k])}</b> <small>${a.lugar[k]}º</small></span><span>${n}</span><span><small>${b.lugar[k]}º</small> <b>${n1(b[k])}</b></span></div><div class="par"><div><i style="width:${ancho(a[k])}%"></i></div><div><i style="width:${ancho(b[k])}%"></i></div></div></div>`};
  return `<div class="panel"><h3>Equipo contra equipo</h3><div class="fte">${cab(v,a)}${cab(h,b)}</div>${[["pts","Puntos a favor"],["contra","Puntos en contra"],["ataque","Ataque ×100"],["defensa","Defensa ×100"],["ritmo","Ritmo"],["reb","Rebotes"],["ast","Asistencias"],["triples","Triples"]].map(fila).join("")}<p class="rango">Temporada actual, por partido. Los cuadros son los últimos 5 (el más reciente a la derecha). El lugar 1º es el mejor de la liga; en puntos en contra y defensa, menos es mejor. En ritmo, 1º es el más rápido. Las barras exageran la diferencia para que se note.</p></div>`;
 }
+const EST=[["pts","Puntos"],["pos","Posesiones"],["fgp","% de campo"],["fga","Tiros de campo intentados"],["fgm","Tiros de campo anotados"],["tpm","Triples anotados"],["tpa","Triples intentados"],["fta","Tiros libres intentados"],["reb","Rebotes"],["oreb","Rebotes ofensivos"],["ast","Asistencias"],["tov","Pérdidas"],["stl","Robos"],["blk","Tapones"]];
+const nomEst=k=>(EST.find(x=>x[0]===k)||[k,k])[1];
+const MEQ=["reb","ast","tpm","pts","tov","stl","blk","oreb","fgm","fga","tpa","fta"];
+function estimadoEquipos(p){
+ const x=p.estimado,v=p.visita,h=p.local,q=p.duela;if(!x||!x[v]||!x[h])return "";
+ const filas=EST.map(([k,n])=>{
+  const a=k==="pts"?q&&[q.visita]:x[v][k],b=k==="pts"?q&&[q.local]:x[h][k];if(!a||!b)return "";
+  const det=c=>c.length>1?`<small>hace ${n1(c[1])} · le permiten ${n1(c[2])}</small>`:`<small>según el marcador</small>`;
+  return `<div class="est"><div class="${a[0]>b[0]?"may":""}"><b>${n1(a[0])}</b>${det(a)}</div><span>${n}</span><div class="${b[0]>a[0]?"may":""}"><b>${n1(b[0])}</b>${det(b)}</div></div>`}).join("");
+ return `<div class="panel"><h3>Estimado del partido</h3><div class="est cabe"><div>${badge(v)}</div><span>Estimado</span><div>${badge(h)}</div></div>${filas}<p class="nota">“Hace” es el promedio reciente del equipo; “le permiten” es lo que su rival de hoy deja hacer a otros. Salvo los puntos, <b>no toma en cuenta las bajas de hoy</b>.</p></div>`+capturaEquipo(p);
+}
+const leerEq=()=>{try{return JSON.parse(localStorage.getItem("duela_equipo"))||{}}catch(e){return{}}};
+function guardarEq(p,lista){const t=leerEq();t[clavePartido(p)]=lista;const c=Object.keys(t).sort();c.slice(0,Math.max(0,c.length-60)).forEach(k=>delete t[k]);try{localStorage.setItem("duela_equipo",JSON.stringify(t))}catch(e){alert("Este navegador no permite guardar.")}}
+let borrador={mer:"reb",quien:"visita",casa:"Betway"};
+function proyEq(p,mer,quien){ // [media, desviación]
+ const x=p.estimado,m=datos.modelo_equipo,q=p.duela,t=datos.prueba&&datos.prueba.duela;
+ if(mer==="pts"){if(!q)return null;return quien==="total"?[q.total,t?1.2533*t.error_total:19]:[q[quien],m.sd_puntos]}
+ const val=l=>x[p[l]][mer][0];
+ return quien==="total"?[val("visita")+val("local"),m.sd_total[mer]]:[val(quien),m.sd[mer]];
+}
+function evaluarEq(p,a){
+ const r=proyEq(p,a.mer,a.quien);if(!r)return null;
+ const [mas,menos,emp]=sobre(a.linea,r[0],r[1]);
+ const l=[["Más",mas,a.mas],["Menos",menos,a.menos]].filter(y=>y[2]>1).map(([lado,pr,mo])=>({lado,p:pr,momio:mo,ev:pr*mo+emp-1,dif:Math.abs(pr-(1-emp)/mo)})).sort((c,d)=>d.ev-c.ev);
+ return l.length?Object.assign(l[0],{media:r[0],min:Math.max(1.01,(1.05-emp)/l[0].p)}):null;
+}
+const veredicto=e=>e.dif>.2?["mal","Posible error: revisa la línea y el momio"]:e.ev<.05?["aviso","No conviene"]:["ok","Ventaja solo en papel"];
+function listaEq(p){
+ const l=(leerEq()[clavePartido(p)]||[]).map((a,i)=>({a,i,e:evaluarEq(p,a)})).filter(y=>y.e).sort((c,d)=>(c.e.dif>.2)-(d.e.dif>.2)||d.e.ev-c.e.ev);
+ if(!l.length)return '<p class="rango">Aún no has agregado líneas para este partido.</p>';
+ return l.map(({a,i,e},n)=>{const [c,t]=veredicto(e),quien=a.quien==="total"?"Total del partido":p[a.quien];
+  return `<div class="lin"><div class="cab"><b>${n+1}. ${esc(quien)} · ${nomEst(a.mer)} ${e.lado.toLowerCase()} de ${a.linea}</b><span><b>${Math.round(100*e.p)}%</b></span></div><div class="riel"><i style="width:${100*e.p}%;background:var(--acento)"></i></div><div class="ver"><b class="${c}">${t}</b> · ${esc(a.casa)} ${e.momio.toFixed(2)} · esperado ${n1(e.media)} · mín. ${e.min.toFixed(2)} · retorno ${(100*e.ev).toFixed(0)}% <button data-eqanota="${i}">Anotar</button> <button data-eqborra="${i}">Quitar</button></div></div>`}).join("");
+}
+function capturaEquipo(p){
+ if(p.estado!=="pre"||!datos.modelo_equipo)return "";
+ const b=borrador,op=(k,t,sel)=>`<option value="${k}"${k===sel?" selected":""}>${esc(t)}</option>`,num=(k,t,paso)=>`<label>${t}<input data-eq="${k}" type="number" inputmode="decimal" step="${paso}" value="${esc(b[k]??"")}"></label>`;
+ const bajas=Object.values(p.bajas||{}).flat().filter(j=>/out/i.test(j.estado)).length;
+ return `<div class="panel"><h3>¿Cuál línea de equipo conviene?</h3><p class="nota">Copia la línea de tu casa. Se ordenan de mejor a peor y se guardan solo en este navegador.${bajas?` <b>Hoy hay ${bajas} baja(s) confirmada(s)</b>: el estimado de equipo no las descuenta.`:""}</p>
+ <div class="arriba"><label>Estadística<select data-eq="mer">${MEQ.map(k=>op(k,nomEst(k),b.mer)).join("")}</select></label><label>De quién<select data-eq="quien">${[["visita",p.visita],["local",p.local],["total","Total del partido"]].map(([k,t])=>op(k,t,b.quien)).join("")}</select></label><label>Casa<select data-eq="casa">${["Betway","Stake"].map(k=>op(k,k,b.casa)).join("")}</select></label>
+ ${num("linea","Línea","0.5")}${num("mas","Momio más","0.01")}${num("menos","Momio menos","0.01")}</div>
+ <button id="eqadd">Agregar línea</button> <span class="rango" id="eqmsg"></span><div id="eqlist">${listaEq(p)}</div><p class="nota">Las probabilidades se probaron con líneas inventadas alrededor del estimado, no contra líneas reales: <b>no hay ventaja comprobada contra las casas</b>.</p></div>`;
+}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.eq;if(k)borrador[k]=e.target.value});
+document.addEventListener("click",e=>{
+ const p=datos&&(datos.partidos||[])[elegido],d=e.target.dataset||{};if(!p||!$("eqlist"))return;
+ const lista=leerEq()[clavePartido(p)]||[];
+ if(e.target.id==="eqadd"){const L=num(borrador.linea),mas=num(borrador.mas),menos=num(borrador.menos);
+  if(L==null||L<0||(L*2)%1||!(mas>1||menos>1)){$("eqmsg").textContent="Escribe la línea (entera o .5) y al menos un momio mayor que 1.";return}
+  guardarEq(p,[...lista,{mer:borrador.mer,quien:borrador.quien,casa:borrador.casa,linea:L,mas,menos}]);
+  borrador.linea=borrador.mas=borrador.menos="";$("eqmsg").textContent="Agregada ✓";document.querySelectorAll('input[data-eq]').forEach(x=>x.value="");$("eqlist").innerHTML=listaEq(p)}
+ else if(d.eqborra!=null){guardarEq(p,lista.filter((_,i)=>i!==+d.eqborra));$("eqlist").innerHTML=listaEq(p)}
+ else if(d.eqanota!=null){const a=lista[+d.eqanota],r=evaluarEq(p,a);
+  guardar([...leer(),{fecha:datos.jornada,jugador:a.quien==="total"?p.visita+" @ "+p.local:p[a.quien],mercado:nomEst(a.mer),lado:r.lado.toLowerCase(),linea:a.linea,casa:a.casa,momio:r.momio,p:+r.p.toFixed(3),monto:1,resultado:"pendiente"}]);
+  registro();e.target.textContent="Anotado ✓";delete e.target.dataset.eqanota}
+});
 function tarjeta(p){
  const q=p.duela,v=p.visita,h=p.local,des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas"):""};
  const lado=(e,rol,pts)=>`<div>${badge(e,"g")}<div class="nombre">${esc(eq(e)[0])}</div>${q?`<div class="pts">${n1(pts)}</div><div class="rango">${Math.round(pts-11)}–${Math.round(pts+11)}</div>`:""}<div class="rango">${rol}</div></div>`;
  let s=`<div class="panel hero" style="--ev:${eq(v)[1]};--el:${eq(h)[1]}"><div class="meta"><span>${esc(hora(p))}${p.estado==="pre"?" CDMX":""}</span><span>${q?"Estimación":"Sin proyección"}</span></div><div class="marcador">${lado(v,"Visita",q&&q.visita)}<div class="centro">${q?`TOTAL<b>${n1(q.total)}</b>${Math.abs(q.margen)<.05?"Parejo":esc(q.margen>0?h:v)+" -"+n1(Math.abs(q.margen))}`:"VS"}</div>${lado(h,"Local",q&&q.local)}</div>`;
  if(q)s+=`<div class="gana"><span style="width:${100-q.prob_local}%">${100-q.prob_local}%</span><span style="width:${q.prob_local}%">${q.prob_local}%</span></div><div class="sub"><span>${esc(des(v))}</span><span>probabilidad de ganar</span><span>${esc(des(h))}</span></div>`;
  s+="</div>";
- if(q)s+=`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+equipos(p)+cuartos(p);
+ if(q)s+=`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)s+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
  if(q&&q.quinteto)s+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
@@ -397,6 +457,10 @@ $("simulador").onclick=e=>{
  else{const k=b.dataset.s;cambios[k]=b.getAttribute("aria-pressed")==="true"?0:1}
  vistaSim();
 };
+function pruebaEquipos(){
+ const m=datos.modelo_equipo;if(!m)return "";
+ return `<details><summary>Estimado de equipos: cuánto se equivoca</summary><div class="scroll"><table><tr><th>Error promedio</th><th>Promedio liga</th><th>Solo el equipo</th><th>Cruzado con rival</th></tr>${EST.filter(([k])=>m.prueba[k]).map(([k,n])=>`<tr><td>${n}</td>${m.prueba[k].map(v=>`<td>${v.toFixed(2)}</td>`).join("")}</tr>`).join("")}</table></div><p class="nota">${m.partidos_prueba} partidos de 2026-27 que no se usaron para ajustar. Menor es mejor.</p></details>`;
+}
 function pintar(){
  $("titulo").textContent=datos.jornada?new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"Partidos";
  estado();if(!document.activeElement?.matches?.('input,select'))juegos();registro();revisar();
@@ -407,7 +471,7 @@ function pintar(){
  const barras=(titulo,clave,nota)=>{const filas=[["Duela",t.duela],["Sin jugadores",t.sin_jug],["Elo",t.elo],["Siempre local",t.local]],max=Math.max(...filas.map(f=>f[1][clave]));
   return `<div class="panel"><h3>${titulo}</h3>${filas.map(([n,x],i)=>`<div class="comp"><div class="cab"><span>${n}</span><b>${x[clave]}${clave==="acierto"?"%":" pts"}</b></div><div class="riel"><i style="width:${100*x[clave]/max}%;background:var(${i?"--suave":"--acento"})"></i></div></div>`).join("")}<p class="rango">${nota}</p></div>`};
  const cal=t&&t.calibracion?`<div class="panel"><h3>¿Acierta lo que dice?</h3>${t.calibracion.map(([banda,n,dicho,real])=>`<div class="comp"><div class="cab"><span>Cuando dijo ${banda}% (${n} partidos)</span><b>ganó ${real}%</b></div><div class="riel"><i style="width:${dicho}%;background:var(--suave)"></i></div><div class="riel"><i style="width:${real}%;background:var(--acento)"></i></div></div>`).join("")}<p class="rango">Gris: lo que Duela dijo en promedio. Verde: lo que pasó. Mientras más parecidas, mejor.</p></div>`:"";
- $("rendimiento").innerHTML=contra+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
+ $("rendimiento").innerHTML=contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};
