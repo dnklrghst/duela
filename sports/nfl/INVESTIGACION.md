@@ -105,7 +105,25 @@ bastante mejor que contra el cierre, donde su error casi empata con el de la lí
    [MÍO] en 2015-2025 fue 50%.
 
 ## 7. Lo que no pude comprobar
-- Descarga de jugada por jugada, lesiones y plantillas de nflverse (bloqueada desde donde trabajé).
+- Descarga de lesiones y plantillas de nflverse (la de jugada por jugada ya se comprobó en la fase 2).
 - ESPN en vivo con el programa (bloqueada). Vi su formato con una copia guardada del 24 dic.
 - Open-Meteo, lesiones de ESPN para NFL y servicios de momios de pago o con clave.
 - Si Betway o Stake ofrecen momios descargables. Se asume que no: se capturan a mano.
+
+## 8. Lo que salió al construir el modelo (fase 3, 25 dic 2026)
+**[MÍO]** Ajustado con 2016-2022, examinado con 855 partidos de 2023-2025. Se repite con Modelo_NFL.cmd.
+
+| Error medio en puntos | Margen | Total |
+|---|---|---|
+| Local por N / promedio de liga | 11.11 | 10.70 |
+| Elo | 10.23 | — |
+| Modelo EPA | 10.28 | 10.45 |
+| Mezcla EPA+Elo | 10.22 | — |
+| Línea de cierre | 9.79 | 10.12 |
+
+- La [OPINIÓN] de la sección 4 (EPA como modelo principal) **no se confirmó para el margen**: no le gana al Elo.
+- En total sí mejora al promedio de liga, pero queda lejos del cierre.
+- Quitar las jugadas con el partido ya decidido no ayudó en 2016-2022.
+- Dos ajustes quedaron en el borde de lo que se probó (freno de 300 jugadas y defensa x4). No se ampliaron porque
+  ya se había mirado el examen.
+

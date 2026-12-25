@@ -106,3 +106,14 @@
 - sports/ tiene 7 copias idénticas de archivos de la raíz (EXPANSION.md, INFORME.md, LEEME_PRIMERO.txt,
   MANUAL.md, PROGRESO.md, Probar.cmd, actualizar.py). Propuesta: borrar solo esas. Falta permiso del usuario.
 
+
+## NFL fase 2 verificada (25 dic 2026)
+- Repetida con descarga real: 7,548 partidos y 571,553 jugadas; marcadores cuadran.
+
+## NFL fase 3: modelo de equipo (25 dic 2026)
+- sports/nfl/modelo.py, evaluar.py, parametros.json y Modelo_NFL.cmd. Ajuste 2016-2022, examen 2023-2025 (855).
+- Margen: Elo 10.23, modelo EPA 10.28, mezcla 10.22, cierre 9.79, local 11.11. No le gana al Elo: se usa Elo.
+- Total: modelo EPA 10.45, promedio de liga 10.70, cierre 10.12. Se usa el modelo EPA (peor que el cierre).
+- Probado: pruebas (59 NBA, 28 NFL) y examen con datos reales. NO probado en Windows.
+- Todavía no muestra pronósticos de la semana. No se tocó la NBA.
+- Sigue: fase 4 (quarterback y lesiones).

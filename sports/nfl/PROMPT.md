@@ -20,6 +20,8 @@
 - sports/nfl/recolector.py: partidos y líneas en datos/nfl.sqlite (tablas `partidos` y `lineas`).
 - sports/nfl/previas.py y ver.py: lesionados, QB y clima; Ver_NFL.cmd los muestra.
 - sports/nfl/comprobar.py: recalcula las cifras de la investigación.
+- sports/nfl/historial.py: historial en datos/nfl_historial.sqlite (Cargar_NFL.cmd).
+- sports/nfl/modelo.py, evaluar.py y parametros.json: modelo y examen (Modelo_NFL.cmd).
 
 ## Fase 1: confirmar el recolector y guardar lo que se pierde (URGENTE)
 **Estado: programada** (previas.py, ver.py, Ver_NFL.cmd). Falta confirmar lesionados y clima en vivo y completar una
@@ -37,26 +39,35 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 ## Fase 2: historial
 **Estado: hecha** (historial.py, Cargar_NFL.cmd). Base: datos/nfl_historial.sqlite (tablas `partidos`, `jugadas`,
 `cargas`); abreviaturas como ESPN.
-- Cargar games.csv (1999-hoy) y jugada por jugada desde 2015 a datos/nfl.sqlite, con un .cmd propio y reanudable.
-- Verificar primero las direcciones de descarga y las columnas (no se probaron).
+- Carga games.csv (1999-hoy) y jugada por jugada desde 2015, con un .cmd propio y reanudable.
+- Direcciones y columnas verificadas con descarga real el 25 dic 2026.
 - Pruebas: 32 equipos (unificar abreviaturas de equipos que cambiaron de ciudad), marcadores que cuadran entre
   games.csv y jugada por jugada, sin duplicados, correr dos veces no cambia nada.
 - Listo cuando: el conteo de partidos por temporada coincide con games.csv.
 
 ## Fase 3: referencias y modelo de equipo
-- Referencias: "local por N", Elo con margen y línea de cierre.
-- Modelo: EPA ofensivo y defensivo por jugada, ajustado por rival, más peso a lo reciente, localía estimada.
-  Filtrar jugadas sin sentido competitivo (marcador decidido, rodilla, spike).
-- Evaluación caminando en el tiempo: cada semana se predice solo con lo anterior. Ajuste 2016-2022, examen 2023-2025.
-- Pruebas: una prueba que falle si se usa cualquier dato con fecha igual o posterior al partido.
-- Listo cuando: informe con error de margen y total contra las 3 referencias, con intervalo. Si no gana al Elo,
-  se queda el Elo y se dice.
+**Estado: hecha** (25 dic 2026). No la rehagas.
+- Referencias: "local por N", Elo con margen, línea de cierre y, en total, promedio de liga.
+- Modelo: EPA por jugada (pase y carrera, sin rodillas ni spikes) ajustado por rival, con más peso a lo reciente;
+  localía de los 800 partidos previos. Quitar jugadas con el partido decidido se probó y no mejoraba.
+- Cada semana se proyecta solo con fechas anteriores (hay prueba). Ajuste 2016-2022, examen 2023-2025.
+- Resultado: **margen = Elo** (10.23; EPA 10.28; mezcla 10.22; cierre 9.79). **Total = modelo EPA** (10.45; liga
+  10.70; cierre 10.12).
+- `python -m sports.nfl.evaluar` repite el examen; con `--ajustar` vuelve a elegir ajustes (unos 10 minutos).
 
-## Fase 4: quarterback y lesiones
-- Valor de QB por EPA por jugada de pase, acercado al promedio con pocas jugadas; ajuste = titular esperado menos
-  el nivel de QB que ya está dentro del equipo.
-- Otras posiciones: peso por porcentaje de snaps. Empezar pequeño; activar solo si mejora en el examen.
-- Pruebas: cambiar de QB mueve el margen en la dirección correcta; novato sin jugadas recibe el valor base.
+## Fase 4: quarterback y lesiones (SIGUE)
+- La base del margen es el Elo de `modelo.elo`; la del total, `modelo.proyectar` (segundo valor).
+- Valor de QB por EPA por jugada de pase (`passer_player_id`), acercado al promedio con pocas jugadas; ajuste =
+  titular esperado menos el nivel de QB que ya está dentro del equipo. Solo con partidos anteriores.
+- En el pasado, `home_qb_id` de games.csv es quien SÍ jugó; el examen con eso es optimista. Dilo, y en vivo usa el QB
+  esperado que guarda previas.py.
+- Otras posiciones: no hay historial de lesiones ni snaps cargado; primero verificar que se pueda bajar. Empezar
+  pequeño.
+- 2023-2025 ya se miró una vez: elegir todo con 2016-2022, fijar la regla antes del examen y correrlo una sola vez.
+  La temporada 2026 sirve como segunda comprobación.
+- Regla: activar solo si el intervalo de la mejora en el examen es todo positivo.
+- Pruebas: cambiar de QB mueve el margen en la dirección correcta; novato sin jugadas recibe el valor base; no usa
+  datos del futuro.
 
 ## Fase 5: probabilidades
 - Distribución del margen y del total que respete los números clave (3, 7, 6, 10, 14) y la posibilidad de empate
@@ -81,5 +92,5 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
 
 ## Calendario
-La temporada regular 2026 está por terminar y quedan pocos partidos. Fases 1 y 2 ahora; 3 a 6 antes de
+La temporada regular 2026 está por terminar. Fases 1 a 3 hechas; 4 a 6 antes de
 septiembre de 2027; la ventaja no se podrá juzgar antes de finales de la temporada 2027.
