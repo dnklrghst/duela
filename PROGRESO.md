@@ -12,18 +12,22 @@
 ## Probado y NO incluido (no mejoraba)
 - Altitud y viaje: error de margen 11.170 vs 11.175 (IC90 de la mejora incluye cero). Días seguidos ya estaba.
 
-## Calibración de picks (datos públicos de ESPN, examen 2026-27, ajustado solo con 2025-26)
-- Puntos, banda 80%: antes decía 84% y salía 72%; ahora dice 83% y sale 80%.
-- forma 25 -> 12 y previo_min 100 -> 20. Puntos 90% sigue optimista (muy pocos casos).
+- Cambio de rotación: 3 partidos seguidos con 4+ min de diferencia usan el nivel nuevo (error de minutos en
+  esos casos 7.1 -> 5.6).
+- Marcador y picks unidos: la suma de puntos de los jugadores se acerca al marcador (ajuste_marcador 0.5).
+- Rendimiento: "Duela contra la casa" se llena solo con los partidos que se vayan proyectando.
+
+## Calibración de picks (datos públicos de ESPN, ajustado con 2025-26, examen 2026-27)
+- Puntos, banda 80%: antes decía 84% y salía 72%; en el examen dice 83.3% y sale 83.6%.
 
 ## Falta correr en la compu del usuario
-- Calibrar_picks.cmd (usa sus 3 temporadas; hasta entonces todo sale como "práctica").
+- Calibrar_picks.cmd (hasta entonces todo sale como "práctica").
 - Confirmar que el PDF oficial se lee en día de partidos.
 
 ## Pendiente (no hecho)
-- Entrenador/rotación: no se detectan cambios. Calidad de tiro y riesgo de paliza no entran al marcador.
-- Cuartos: aproximación normal, sin simulación. Marcador y picks se calculan por separado.
-- Dudosos: probabilidad fija (supuesto). Paliza, faltas, límite y tiros por bajas: supuestos en config.json.
-- Sin líneas históricas: no hay ventaja comprobada contra las casas.
-- Para la fase 5: capturar línea del partido a mano, mostrar efecto de equipo y estadísticas por equipo,
-  separar los picks de datos.json (crece unos 45 KB por partido).
+- Entrenadores: no hay dato; solo se nota por la rotación. Calidad de tiro y paliza no entran al marcador.
+- Cuartos: aproximación normal, sin simulación.
+- Dudosos, paliza, faltas, límite y tiros por bajas: supuestos en config.json.
+- Ventaja contra las casas: sin comprobar; hacen falta cientos de partidos en "Duela contra la casa".
+- Para la fase 5: capturar línea del partido a mano, efecto y estadísticas por equipo, separar los picks de
+  datos.json (crece unos 45 KB por partido).

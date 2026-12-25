@@ -166,7 +166,7 @@ def recorrer(juegos, p, desde_temp):
                 reps = [reparto({k: hist.esperados(k) for k in j["jug"][t]}) for t in (l, v)]
                 me, mj, tot = ajuste.base(l, v, *reps)
                 ult = previos[-300:]
-                filas.append({"temp": temp, "tj": ajuste.tot_jug[-1] + ajuste.valor_total(reps[0]) + ajuste.valor_total(reps[1]), "me": me, "mj": mj, "tot": tot,
+                filas.append({"temp": temp, "dia": j["dia"], "local": l, "visita": v, "tj": ajuste.tot_jug[-1] + ajuste.valor_total(reps[0]) + ajuste.valor_total(reps[1]), "me": me, "mj": mj, "tot": tot,
                               "bl": hist.seguidos(l, dia), "bv": hist.seguidos(v, dia),
                               "aus_l": ausentes_regulares(hist, ajuste, j, l, dia),
                               "aus_v": ausentes_regulares(hist, ajuste, j, v, dia),

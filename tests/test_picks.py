@@ -64,6 +64,29 @@ class Picks(unittest.TestCase):
         self.assertLess(vuelve.mean(), 0)
         self.assertGreater(falta.mean(), 0)
 
+    def test_cambio_de_rotacion(self):
+        cfg = picks.CFG
+        estable = np.array([30.0] * 20)
+        self.assertIsNone(picks.cambio_de_rol(estable, 30, cfg))
+        self.assertEqual(picks.cambio_de_rol(np.array([18.0] * 17 + [30, 31, 32]), 20, cfg), 31)
+        self.assertIsNone(picks.cambio_de_rol(np.array([18.0] * 17 + [30, 18, 32]), 20, cfg))
+
+    def test_los_puntos_se_acercan_al_marcador(self):
+        proy, hist = liga()
+        total = lambda x: sum(j["curvas"]["pts"]["m"] for j in x["jugadores"] if j["equipo"] == "BOS")
+        bajo = picks.partido(proy, hist, {}, "BOS", "NY", {}, 3, CFG, {}, puntos=(80, 80))
+        alto = picks.partido(proy, hist, {}, "BOS", "NY", {}, 3, CFG, {}, puntos=(140, 140))
+        self.assertGreater(total(alto), total(bajo) + 10)
+
+    def test_comparacion_contra_la_casa(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript(datos.ESQUEMA)
+        db.execute("INSERT INTO partidos(id,local,visita,pts_local,pts_visita,estado) VALUES('1','BOS','NY',110,100,'final')")
+        d = {"proyeccion": {"margen": 8, "total": 220}, "linea": {"detalle": "BOS -3.5", "total": 215}}
+        db.execute("INSERT INTO proyecciones VALUES('1','2026-12-01',?)", (json.dumps(d),))
+        x = datos.contra_mercado(db)
+        self.assertEqual((x["margen_duela"], x["margen_casa"], x["lado_bien"], x["total_duela"]), (2, 6.5, 1, 10))
+
     def test_aviso_de_jugador_en_dos_plantillas(self):
         db = sqlite3.connect(":memory:")
         db.execute("CREATE TABLE plantillas(equipo TEXT, id TEXT, nombre TEXT, posicion TEXT)")

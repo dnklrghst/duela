@@ -307,7 +307,8 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos, cfg_picks=None):
         fila["picks"] = None  # solo partidos sin empezar: no se muestran líneas vencidas
         if r and hist and p["estado"] == "pre":
             try:
-                x = picks.partido(proyector, hist, rivales, p["local"], p["visita"], fila["bajas"], r["margen"], cfg_picks)
+                x = picks.partido(proyector, hist, rivales, p["local"], p["visita"], fila["bajas"], r["margen"], cfg_picks,
+                                  puntos=(r["local"], r["visita"]))
                 fila["picks"] = x
                 db.execute("INSERT OR IGNORE INTO candidatos VALUES(?,?,?)",
                            (p["id"], ahora.isoformat(timespec="seconds"), json.dumps(x["lista"])))
@@ -369,6 +370,34 @@ def leer_lesiones(json_les):
             {"jugador": x["athlete"]["displayName"], "estado": x.get("status", "?"), "fuente": "ESPN"}
             for x in eq.get("injuries", [])]
     return salida
+
+
+def contra_mercado(db):
+    """Compara lo proyectado antes de cada partido ya terminado con la última línea que se vio entonces."""
+    dif_d, dif_c, tot_d, tot_c, gana, pierde = [], [], [], [], 0, 0
+    for pid, local, visita, pl, pv in db.execute(
+            "SELECT DISTINCT p.id,p.local,p.visita,p.pts_local,p.pts_visita FROM partidos p "
+            "JOIN proyecciones y ON y.partido=p.id WHERE p.estado='final'").fetchall():
+        texto = db.execute("SELECT datos FROM proyecciones WHERE partido=? ORDER BY creado DESC LIMIT 1",
+                           (pid,)).fetchone()[0]
+        d = json.loads(texto)
+        linea, r = d.get("linea"), d["proyeccion"]
+        casa, real = margen_mercado(linea, local, visita), pl - pv
+        if casa is not None:
+            dif_d.append(abs(r["margen"] - real))
+            dif_c.append(abs(casa - real))
+            if r["margen"] != casa and real != casa:
+                if (r["margen"] > casa) == (real > casa):
+                    gana += 1
+                else:
+                    pierde += 1
+        if linea and linea.get("total"):
+            tot_d.append(abs(r["total"] - pl - pv))
+            tot_c.append(abs(linea["total"] - pl - pv))
+    media = lambda x: round(sum(x) / len(x), 2) if x else None
+    return {"partidos": len(dif_d), "margen_duela": media(dif_d), "margen_casa": media(dif_c),
+            "totales": len(tot_d), "total_duela": media(tot_d), "total_casa": media(tot_c),
+            "lado_bien": gana, "lado_mal": pierde}
 
 
 def correcciones(raiz, lesiones):
@@ -490,12 +519,13 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
                  for t, n, q, c, a, pp in db.execute(
         "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>''), SUM(detalle=1) FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
+    mercado = contra_mercado(db)
     db.close()
     try:
         ruta = Path(__file__).parent / "parametros.json"
         prueba = json.loads(ruta.read_text(encoding="utf-8"))["prueba"]
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    return {"prueba": prueba, "mercado": mercado, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

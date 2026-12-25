@@ -43,6 +43,9 @@
   "oportunidad_min": 0.55,
   "rival_causa": 0.05,
   "historial_partidos": 20,
-  "historial_z": 2.0
+  "historial_z": 2.0,
+  "rol_partidos": 3,
+  "rol_dif": 4,
+  "ajuste_marcador": 0.5
  }
 }

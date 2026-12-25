@@ -11,9 +11,24 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 from core import util  # noqa: E402
 from sports.nba import datos, picks  # noqa: E402
+from sports.nba import modelo as m  # noqa: E402
+from sports.nba.proyeccion import PARAMETROS  # noqa: E402
 
 
-def medir(hist, cfg, desde=0.6, cada=3):
+def marcadores(db):
+    """{(día, equipo): puntos que el modelo habría proyectado usando solo el pasado}."""
+    juegos = m.cargar(db)
+    if not juegos:
+        return {}
+    sale = {}
+    for f in m.recorrer(juegos, PARAMETROS["modelo"], min(j["temp"] for j in juegos) + 1):
+        margen, total = m.predecir(f, PARAMETROS["mezcla"])
+        sale[(f["dia"].isoformat(), f["local"])] = (total + margen) / 2
+        sale[(f["dia"].isoformat(), f["visita"])] = (total - margen) / 2
+    return sale
+
+
+def medir(hist, cfg, desde=0.6, cada=3, objetivo=None):
     """{mercado: {banda: {casos, predicho, real}}}, con las bajas y el rival de cada fecha.
 
     Supone que antes del partido se sabía quién no iba a jugar. No incluye el riesgo de paliza."""
@@ -45,15 +60,26 @@ def medir(hist, cfg, desde=0.6, cada=3):
             prob = {j: float(j in presentes) for j in plantilla | (presentes & set(antes_de))}
             libres_min, libres_tiros, _, _, parte = picks.reparto_bajas(antes_de, eq, prob, ids, rng, n)
             uso = 1 + cfg["uso_por_baja"] * np.clip(libres_tiros / 88, 0, 0.4)
-            for j in presentes & set(antes_de):
+            activos = sorted(presentes & set(antes_de))
+
+            def jugar(j, factor):
+                previas = antes_de[j]
+                regreso = (date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days >= cfg["dias_regreso"]
+                return picks.mercados(picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso * factor,
+                                                    rivales.get(hist[j][len(previas)]["rival"]), regreso))
+
+            sims = {j: jugar(j, 1.0) for j in activos}
+            factor = picks.factor_marcador(sum(float(s["pts"].mean()) for s in sims.values()),
+                                           (objetivo or {}).get((dia, eq)), cfg)
+            if factor != 1:
+                sims = {j: jugar(j, factor) for j in activos}
+            for j in activos:
                 previas = antes_de[j]
                 real = hist[j][len(previas)]
                 if (len(previas) < cfg["min_partidos"] or len(previas) % cada
                         or np.mean([f["min"] for f in previas[-10:]]) < cfg["minutos_min"]):
                     continue
-                regreso = (date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days >= cfg["dias_regreso"]
-                sim = picks.mercados(picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso,
-                                                   rivales.get(real["rival"]), regreso))
+                sim = sims[j]
                 for k, partes in picks.MERCADOS.items():
                     antes = [sum(f[c] for c in partes) for f in previas]
                     if np.median(antes[-10:]) < 1:
@@ -71,9 +97,10 @@ def medir(hist, cfg, desde=0.6, cada=3):
 def main():
     cfg = dict(picks.CFG, **(util.cargar_config(RAIZ).get("picks") or {}))
     cfg["simulaciones"] = 2000  # menos que al proyectar, para que termine pronto
-    hist = picks.historial(datos.abrir(RAIZ), datos.hoy_nba(util.ahora_utc()))
+    db = datos.abrir(RAIZ)
+    hist = picks.historial(db, datos.hoy_nba(util.ahora_utc()))
     print("Calculando... la pantalla puede quedarse quieta varios minutos. No la cierres.", flush=True)
-    tabla = medir(hist, cfg)
+    tabla = medir(hist, cfg, objetivo=marcadores(db))
     if not tabla:
         print("No hay tiros por jugador. Ejecuta primero Cargar_historial.cmd.")
         return 1
