@@ -85,6 +85,14 @@
 - sports/nfl/INVESTIGACION.md y sports/nfl/PROMPT.md listos. Cifras propias: python -m sports.nfl.comprobar.
 - Sigue: fase 1 de PROMPT.md (revisar salida real en Windows; guardar lesiones, QB y pronóstico).
 
+## NFL fase 1 (25 dic 2026)
+- El recolector ya corrió en la compu del usuario sin avisos (ESPN y nflverse).
+- Nuevo: sports/nfl/previas.py guarda lesionados (ESPN), QB esperado (nflverse) y clima (Open-Meteo), sin poder
+  modificarse. Actualizar muestra solo un resumen; la lista está en Ver_NFL.cmd.
+- Probado con pruebas. NO probado en vivo: lesionados ni clima (falta ver la salida del usuario).
+- Falta para cerrar la fase: esa salida y una semana real con línea previa en todos los partidos.
+  Programar_tarea.cmd (cada 30 min) es opcional; lo decide el usuario.
+
 ## Orden de carpetas (propuesta, nada movido)
 - sports/ tiene 7 copias idénticas de archivos de la raíz (EXPANSION.md, INFORME.md, LEEME_PRIMERO.txt,
   MANUAL.md, PROGRESO.md, Probar.cmd, actualizar.py). Propuesta: borrar solo esas. Falta permiso del usuario.

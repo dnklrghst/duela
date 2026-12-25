@@ -251,24 +251,22 @@ def recolectar(raiz, consulta, ahora, bajar_csv=bajar_texto, hablar=util.hablar)
         if not filas:
             raise ValueError("el archivo no trae partidos cercanos")
         nuevas += guardar(db, filas, "nflverse", ahora)
+        try:  # el quarterback y el estadio nunca deben impedir guardar las líneas
+            from sports.nfl import previas
+            previas.guardar_sede_qb(db, filas, ahora)
+        except Exception as e:
+            errores.append("quarterbacks: " + str(e)[:100])
         respaldo_ok = True
     except Exception as e:
         errores.append("nflverse: " + str(e)[:100])
         respaldo_ok = False
 
     proximos = []
-    for fila in db.execute("SELECT id,inicio,visita,local FROM partidos WHERE estado='pre' ORDER BY inicio"):
-        inicio = fecha(fila[1])
+    for pid, texto in db.execute("SELECT id,inicio FROM partidos WHERE estado='pre'"):
+        inicio = fecha(texto)
         if inicio and ahora < inicio < ahora + timedelta(days=DIAS_ADELANTE):
-            proximos.append((inicio,) + fila)
-    con_linea = 0
-    for inicio, pid, _, visita, local in sorted(proximos):
-        l = db.execute("SELECT spread_local,total FROM lineas WHERE partido=? ORDER BY fuente<>'ESPN', visto DESC "
-                       "LIMIT 1", (pid,)).fetchone()
-        con_linea += bool(l)
-        texto = ("local %s, total %s" % ("?" if l[0] is None else "%+g" % l[0],
-                                          "?" if l[1] is None else "%g" % l[1])) if l else "sin línea todavía"
-        hablar("   %s  %s @ %s  (%s)" % (inicio.astimezone().strftime("%d/%m %H:%M"), visita, local, texto))
+            proximos.append((inicio, pid))
+    con_linea = sum(bool(db.execute("SELECT 1 FROM lineas WHERE partido=?", (x[1],)).fetchone()) for x in proximos)
     db.close()
     hablar("NFL: %d partidos próximos, %d con línea, %d líneas nuevas guardadas." % (len(proximos), con_linea, nuevas))
     for e in list(dict.fromkeys(errores))[:3]:
@@ -290,8 +288,11 @@ def principal(raiz=util.RAIZ):
     reloj.daemon = True
     reloj.start()
     try:
-        consulta = Consulta(Path(raiz) / "datos" / "cache_nfl", pausa=1.0, espera=10)
-        return recolectar(raiz, consulta, util.ahora_utc())
+        carpeta = Path(raiz) / "datos" / "cache_nfl"
+        codigo = recolectar(raiz, Consulta(carpeta, pausa=1.0, espera=10), util.ahora_utc())
+        from sports.nfl import previas  # primero las líneas; lo demás después
+        otro = previas.correr(raiz, Consulta(carpeta, pausa=0.5, espera=8), util.ahora_utc(), util.hablar)
+        return codigo or otro
     except Exception as e:
         util.hablar("NFL: FALLÓ (" + str(e)[:200] + "). La NBA sigue normal.")
         return 1

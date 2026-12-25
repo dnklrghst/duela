@@ -18,9 +18,12 @@
 
 ## Ya existe
 - sports/nfl/recolector.py: partidos y líneas en datos/nfl.sqlite (tablas `partidos` y `lineas`).
+- sports/nfl/previas.py y ver.py: lesionados, QB y clima; Ver_NFL.cmd los muestra.
 - sports/nfl/comprobar.py: recalcula las cifras de la investigación.
 
 ## Fase 1: confirmar el recolector y guardar lo que se pierde (URGENTE)
+**Estado: programada** (previas.py, ver.py, Ver_NFL.cmd). Falta confirmar lesionados y clima en vivo y completar una
+semana real; lee PROGRESO.md antes de rehacer nada.
 - Revisar con el usuario la salida real en Windows: ¿ESPN respondió?, ¿cuántas líneas?, comparar 3 partidos a ojo.
 - Guardar también, antes de cada partido y sin poder modificar: lesiones (ESPN; verificar la dirección),
   QB titular esperado y pronóstico de viento, lluvia y temperatura (Open-Meteo, solo estadios abiertos; tabla fija
