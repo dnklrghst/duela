@@ -60,6 +60,21 @@ class Proyector:
         except Exception:
             return None
 
+    def simulador(self, local, visita, sanos, prob, margen, total):
+        """Lo necesario para que la página recalcule al quitar o poner jugadores, con la misma fórmula."""
+        try:
+            aj = self.ajuste
+
+            def valor(v, j):
+                return round(float(v[aj.col[j]]), 4) if j in aj.col else 0
+
+            return {"cm": PARAMETROS["mezcla"]["margen"][4], "ct": PARAMETROS["mezcla"]["total"][2],
+                    "m": round(margen, 3), "t": round(total, 3), "sigma": round(PARAMETROS["mezcla"]["sigma"], 3),
+                    "eq": {t: [[self.plantillas[t][j], round(v, 2), valor(aj.jug, j), valor(aj.tot_jug, j), prob[t][j]]
+                               for j, v in sanos[t].items()] for t in (local, visita)}}
+        except Exception:  # el simulador nunca debe impedir la proyección
+            return None
+
     def partido(self, local, visita, bajas):
         """bajas: {equipo: [{"jugador","estado"}]}. Devuelve None si faltan plantillas."""
         sanos = {t: self.activos(t) for t in (local, visita)}
@@ -92,5 +107,6 @@ class Proyector:
                 "margen": round(margen, 1), "total": round(total, 1), "prob_local": round(100 * m.prob(margen, sigma)),
                 "margen_sin_bajas": round(margen_sano, 1), "total_sin_bajas": round(total_sano, 1),
                 "ausentes": ausentes,
+                "sim": self.simulador(local, visita, sanos, detalle, margen, total),
                 "quinteto": {t: [self.plantillas[t][j] for j in sorted(hoy[t], key=lambda k: -hoy[t][k])[:5]]
                              for t in (local, visita)}}

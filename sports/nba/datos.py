@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto, oficial, periodos, picks
+from sports.nba import contexto, equipos, oficial, periodos, picks
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -512,6 +512,12 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
         proyectar(db, partidos, partidos_pag, jornada, ahora, avisos, cfg.get("picks"))
+        try:  # las estadísticas nunca deben impedir la actualización
+            tabla = equipos.estadisticas(db, temporada_de(jornada), jornada)
+            for fila in partidos_pag:
+                fila["equipos"] = {fila[l]: tabla.get(fila[l]) for l in ("visita", "local")}
+        except Exception as e:
+            avisos.append("Sin estadísticas de equipo: " + str(e)[:100])
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
@@ -523,7 +529,8 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
     db.close()
     try:
         ruta = Path(__file__).parent / "parametros.json"
-        prueba = json.loads(ruta.read_text(encoding="utf-8"))["prueba"]
+        guardado = json.loads(ruta.read_text(encoding="utf-8"))
+        prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
     return {"prueba": prueba, "mercado": mercado, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),

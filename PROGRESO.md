@@ -29,7 +29,6 @@
 - Cuartos: aproximación normal, sin simulación.
 - Dudosos, paliza, faltas, límite y tiros por bajas: supuestos en config.json.
 - Ventaja contra las casas: sin comprobar; hacen falta cientos de partidos en "Duela contra la casa".
-- Fase 5: capturar línea del partido a mano (parte 3), estadísticas por equipo (parte 4), simulador (parte 5).
 
 ## Fase 5 (en curso, 24 dic 2026)
 - Parte 1 hecha: picks en docs/picks/ (uno por partido); datos.json ligero. Probado con pruebas y en navegador
@@ -37,3 +36,12 @@
 - Parte 2 hecha: diseño visual (marcador con colores de equipo, regla Duela/casa, barras por cuarto, mapa de
   color, tarjetas de picks) y pestaña Picks con "Todos los partidos". Probado en navegador a 390 y 870 px, claro y
   oscuro; no probado en un celular real.
+- Parte 3 hecha: línea del partido a mano (spread, total, ganador; momios Betway y Stake) guardada solo en el
+  navegador. Spread y total usan una estimación (error pasado x 1.2533); no está calibrada contra líneas.
+- Parte 4 hecha: estadísticas por equipo con lugar en la liga (sports/nba/equipos.py). Probado con una liga
+  inventada; falta verlo con los datos reales.
+- Parte 5 hecha: simulador en la página (misma fórmula que el modelo; comprobado contra Python con una liga
+  inventada). No cambia cuartos ni picks.
+- Calibración del ganador visible en Rendimiento. Impresión sin probar.
+
+**Fase 5 programada.** Falta: publicar y revisar con datos reales en el celular.

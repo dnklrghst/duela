@@ -5,7 +5,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import actualizar  # noqa: E402
+from sports.nba import equipos, modelo, proyeccion  # noqa: E402
+from test_cuartos import liga  # noqa: E402
 
 
 class SepararPicks(unittest.TestCase):
@@ -35,6 +38,38 @@ class SepararPicks(unittest.TestCase):
         actualizar.separar_picks(self.t, d)
         actualizar.separar_picks(self.t, d)  # así llega el último dato bueno
         self.assertTrue((self.t / "docs" / d["partidos"][0]["picks_archivo"]).exists())
+
+
+class Equipos(unittest.TestCase):
+    def test_estadisticas_y_lugar(self):
+        db, dia = liga(Path(tempfile.mkdtemp()), 0.0)
+        t = equipos.estadisticas(db, 2026, dia)
+        x = t["BOS"]
+        self.assertEqual(x["partidos"], x["ganados"] + x["perdidos"])
+        self.assertEqual(len(x["ultimos"]), 5)
+        self.assertEqual(sorted(e["lugar"]["pts"] for e in t.values()), list(range(1, 31)))
+        mejor = min(t, key=lambda e: t[e]["lugar"]["contra"])
+        self.assertEqual(t[mejor]["contra"], min(e["contra"] for e in t.values()))
+        self.assertEqual(equipos.estadisticas(db, 2030, dia), {})
+
+
+class Simulador(unittest.TestCase):
+    def test_quitar_un_jugador_da_lo_mismo_que_el_modelo(self):
+        db, dia = liga(Path(tempfile.mkdtemp()), 0.0)
+        pr = proyeccion.Proyector(db, dia)
+        r = pr.partido("BOS", "NY", {})
+        fuera = r["sim"]["eq"]["BOS"][0][0]
+        real = pr.partido("BOS", "NY", {"BOS": [{"jugador": fuera, "estado": "Out"}]})
+        s = r["sim"]
+
+        def valores(e, sin=None):  # la misma cuenta que hace la página
+            minutos = {n: m * (0 if n == sin else p) for n, m, _, _, p in s["eq"][e]}
+            rep = modelo.reparto({n: v for n, v in minutos.items() if v > 0})
+            return [sum(rep.get(j[0], 0) * j[i] for j in s["eq"][e]) for i in (2, 3)]
+
+        a, b = valores("BOS"), valores("BOS", fuera)
+        self.assertAlmostEqual(s["m"] + s["cm"] * (b[0] - a[0]), real["margen"], delta=0.11)
+        self.assertAlmostEqual(s["t"] + s["ct"] * (b[1] - a[1]), real["total"], delta=0.11)
 
 
 if __name__ == "__main__":
