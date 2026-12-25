@@ -70,3 +70,6 @@
 - Sin líneas automáticas de jugador, cuartos ni equipo: solo se miden con "Mi registro".
 - No hay ninguna ventaja validada todavía. Sigue: juntar partidos; después fase 7 (cierre).
 
+## Fase 7: cierre (25 dic 2026)
+- MANUAL.md, EXPANSION.md, INFORME.md y Probar.cmd. Opcionales no hechos: Telegram y árbitros.
+- Plan NBA completo en programación. Falta uso real: corregir lo que salga y juntar partidos.

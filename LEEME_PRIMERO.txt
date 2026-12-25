@@ -1,18 +1,6 @@
 DUELA NBA
 
-=== CADA VEZ QUE QUIERAS ACTUALIZAR ===
-Doble clic en Actualizar.cmd. Al final debe decir LISTO.
+Doble clic en Actualizar.cmd (en la mañana y antes del primer partido).
 Tu página: https://dnklrghst.github.io/duela/
-No hay nada programado: solo se actualiza cuando tú lo ejecutas.
 
-=== DESPUÉS DE CAMBIOS EN LOS PICKS (o una vez al mes) ===
-Calibrar_picks.cmd y luego Actualizar.cmd.
-
-=== OTROS ===
-Cargar_historial.cmd : baja partidos viejos (solo si faltan datos).
-Calibrar_cuartos.cmd : vuelve a medir los cuartos.
-correcciones.csv     : bajas que quieras poner a mano (equipo,jugador,estado).
-
-=== SI ALGO FALLA ===
-Copia todo el texto de la ventana negra y mándalo.
-Si la ventana parece congelada, presiona Enter (un clic dentro la pausa).
+Todo lo demás y qué hacer si falla: MANUAL.md (ábrelo con el Bloc de notas).
