@@ -15,6 +15,36 @@ def clave(nombre):
     return " ".join(partes)
 
 
+# Corrección cuando falta un anotador: el modelo lo pesaba poco. Se ajustó con 2025-26 y se probó con 2026-27
+# (mejoran puntos de equipo y total; el margen queda igual dentro del ruido).
+ESTRELLA = {"pts": 20, "min": 28, "partidos": 15, "minimo_partidos": 10, "dias": 21,
+            "margen": 0.93, "puntos": 1.12}
+
+
+def anotadores(db, hist, dia):
+    """Jugadores que hoy cuentan como anotador principal, mirando solo partidos anteriores a `dia`."""
+    ultimos = {}
+    for jid, pts, mins in db.execute(
+            "SELECT j.id,j.pts,j.min FROM jugadores j JOIN partidos p ON p.id=j.partido "
+            "WHERE j.min>0 AND p.estado='final' AND p.tipo IN (2,3,5) AND p.aviso='' AND p.dia<? ORDER BY p.dia,p.id",
+            (dia.isoformat(),)):
+        ultimos.setdefault(jid, []).append((pts, mins))
+    salida = set()
+    for jid, filas in ultimos.items():
+        filas, u = filas[-ESTRELLA["partidos"]:], hist.ultimo.get(jid)
+        if (u and (dia - u[1]).days <= ESTRELLA["dias"] and len(filas) >= ESTRELLA["minimo_partidos"]
+                and sum(f[0] for f in filas) / len(filas) >= ESTRELLA["pts"]
+                and sum(f[1] for f in filas) / len(filas) >= ESTRELLA["min"]):
+            salida.add(jid)
+    return salida
+
+
+def corregir(margen, total, falta_local, falta_visita):
+    """falta_*: anotadores principales ausentes (un dudoso cuenta por la probabilidad de no jugar)."""
+    a, b = ESTRELLA["margen"], ESTRELLA["puntos"]
+    return margen - a * (falta_local - falta_visita), total - (2 * b - a) * (falta_local + falta_visita)
+
+
 class Proyector:
     def __init__(self, db, dia):
         juegos = [j for j in m.cargar(db) if j["dia"] < dia]
@@ -25,6 +55,7 @@ class Proyector:
             self.hist.agregar(j)
         self.ajuste = m.Ajuste(juegos, self.hist, dia, PARAMETROS["modelo"])
         self.dia = dia
+        self.anotadores = anotadores(db, self.hist, dia)
         self.plantillas = {}
         for eq, jid, nombre in db.execute("SELECT equipo,id,nombre FROM plantillas"):
             self.plantillas.setdefault(eq, {})[jid] = nombre
@@ -70,7 +101,8 @@ class Proyector:
 
             return {"cm": PARAMETROS["mezcla"]["margen"][4], "ct": PARAMETROS["mezcla"]["total"][2],
                     "m": round(margen, 3), "t": round(total, 3), "sigma": round(PARAMETROS["mezcla"]["sigma"], 3),
-                    "eq": {t: [[self.plantillas[t][j], round(v, 2), valor(aj.jug, j), valor(aj.tot_jug, j), prob[t][j]]
+                    "am": ESTRELLA["margen"], "ap": ESTRELLA["puntos"],
+                    "eq": {t: [[self.plantillas[t][j], round(v, 2), valor(aj.jug, j), valor(aj.tot_jug, j), prob[t][j], int(j in getattr(self, "anotadores", ()))]
                                for j, v in sanos[t].items()] for t in (local, visita)}}
         except Exception:  # el simulador nunca debe impedir la proyección
             return None
@@ -88,6 +120,9 @@ class Proyector:
             detalle[t] = prob
         rep = {t: m.reparto(sanos[t]) for t in sanos}
         margen, total = self.numeros(local, visita, hoy[local], hoy[visita])
+        estrellas = getattr(self, "anotadores", set())
+        falta = [sum(1 - p for j, p in detalle[t].items() if j in estrellas) for t in (local, visita)]
+        margen, total = corregir(margen, total, *falta)
         margen_sano, total_sano = self.numeros(local, visita, rep[local], rep[visita])
         ausentes = {}
         for t in (local, visita):
@@ -98,7 +133,7 @@ class Proyector:
                     continue
                 sin = dict(rep, **{t: m.reparto({k: v for k, v in sanos[t].items() if k != j})})
                 mm, _ = self.numeros(local, visita, sin[local], sin[visita])
-                lista.append({"jugador": self.plantillas[t][j], "puntos": round((1 - p) * signo * (mm - margen_sano), 1),
+                lista.append({"jugador": self.plantillas[t][j], "puntos": round((1 - p) * (signo * (mm - margen_sano) - (ESTRELLA["margen"] if j in estrellas else 0)), 1),
                               "prob": p})
             ausentes[t] = sorted(lista, key=lambda x: x["puntos"])
         sigma = PARAMETROS["mezcla"]["sigma"]

@@ -434,7 +434,9 @@ function reparto(l){ // los 11 con más minutos se reparten los cinco puestos (i
 function simular(s,v,h){
  const val=(e,cambiado)=>reparto(s.eq[e].map(([n,min,vm,vt,prob])=>[n,min*(cambiado&&(e+n) in cambios?cambios[e+n]:prob),vm,vt]));
  const l0=val(h),l1=val(h,true),v0=val(v),v1=val(v,true);
- const m=s.m+s.cm*((l1[0]-l0[0])-(v1[0]-v0[0])),t=s.t+s.ct*((l1[1]-l0[1])+(v1[1]-v0[1]));
+ // anotadores principales que faltan de más (o de menos) respecto a como está hoy
+ const falta=e=>s.eq[e].reduce((a,[n,,,,prob,est])=>a+((e+n) in cambios&&est?prob-cambios[e+n]:0),0),fl=falta(h),fv=falta(v),am=s.am||0,ap=s.ap||0;
+ const m=s.m+s.cm*((l1[0]-l0[0])-(v1[0]-v0[0]))-am*(fl-fv),t=s.t+s.ct*((l1[1]-l0[1])+(v1[1]-v0[1]))-(2*ap-am)*(fl+fv);
  return{local:(t+m)/2,visita:(t-m)/2,margen:m,total:t,prob:Math.round(100*acum(0,-m,s.sigma))};
 }
 function vistaSim(){

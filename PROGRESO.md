@@ -54,3 +54,9 @@
 - Pendiente: no descuenta bajas (salvo puntos); probabilidades no probadas contra líneas reales.
   Falta publicar y revisar en el celular.
 
+## Estrellas fuera (24 dic 2026, corrige lo dicho en fase 2)
+- La prueba anterior elegía "estrellas" según el propio modelo y no veía a las subestimadas. Definidas por sus
+  puntos (20+ y 28+ min): sin ellas el equipo anotaba 1.6 puntos menos de lo proyectado (617 casos).
+- Corrección en proyeccion.py (ajustada con 2025-26, examen 2026-27, 160 partidos): error de total baja 0.26 y de
+  puntos por equipo 0.15; margen sin cambio medible (-0.05). Calibrar_estrellas no la toma en cuenta: no usar --aplicar.
+

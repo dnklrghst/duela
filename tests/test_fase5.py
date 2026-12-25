@@ -63,13 +63,30 @@ class Simulador(unittest.TestCase):
         s = r["sim"]
 
         def valores(e, sin=None):  # la misma cuenta que hace la página
-            minutos = {n: m * (0 if n == sin else p) for n, m, _, _, p in s["eq"][e]}
+            minutos = {n: m * (0 if n == sin else p) for n, m, _, _, p, _ in s["eq"][e]}
             rep = modelo.reparto({n: v for n, v in minutos.items() if v > 0})
             return [sum(rep.get(j[0], 0) * j[i] for j in s["eq"][e]) for i in (2, 3)]
 
         a, b = valores("BOS"), valores("BOS", fuera)
         self.assertAlmostEqual(s["m"] + s["cm"] * (b[0] - a[0]), real["margen"], delta=0.11)
         self.assertAlmostEqual(s["t"] + s["ct"] * (b[1] - a[1]), real["total"], delta=0.11)
+
+
+class Anotadores(unittest.TestCase):
+    def test_faltar_un_anotador_baja_los_puntos_de_su_equipo(self):
+        margen, total = proyeccion.corregir(0, 220, 1, 0)
+        local, visita = (total + margen) / 2, (total - margen) / 2
+        self.assertAlmostEqual(local, 110 - 1.12)
+        self.assertAlmostEqual(visita, 110 + 0.93 - 1.12)
+
+    def test_solo_cuenta_quien_anota_y_juega_mucho(self):
+        db, dia = liga(Path(tempfile.mkdtemp()), 0.0)
+        pr = proyeccion.Proyector(db, dia)
+        jid = next(iter(pr.activos("BOS")))
+        db.execute("UPDATE jugadores SET pts=30, min=34 WHERE id=?", (jid,))
+        self.assertIn(jid, proyeccion.anotadores(db, pr.hist, dia))
+        db.execute("UPDATE jugadores SET pts=8 WHERE id=?", (jid,))
+        self.assertNotIn(jid, proyeccion.anotadores(db, pr.hist, dia))
 
 
 if __name__ == "__main__":
