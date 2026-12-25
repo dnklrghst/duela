@@ -60,3 +60,13 @@
 - Corrección en proyeccion.py (ajustada con 2025-26, examen 2026-27, 160 partidos): error de total baja 0.26 y de
   puntos por equipo 0.15; margen sin cambio medible (-0.05). Calibrar_estrellas no la toma en cuenta: no usar --aplicar.
 
+## Fase 6: medir la ventaja (25 dic 2026)
+- sports/nba/ventaja.py: foto de cada proyección antes del partido (no se puede modificar ni borrar), apertura,
+  publicación y cierre; movimiento de la línea; aciertos por situación con compuerta (200 casos y prueba fuera de
+  muestra); "Qué cambió"; autopsia. Rendimiento y "Mi registro" por tipo.
+- Probado con pruebas y con un partido simulado; falta verlo con partidos reales.
+- Cierre = última línea vista antes del partido: depende de cuándo se ejecute Actualizar.
+- Los datos viven en datos/nba.sqlite (no se sube a GitHub): si se borra, se pierde la medición.
+- Sin líneas automáticas de jugador, cuartos ni equipo: solo se miden con "Mi registro".
+- No hay ninguna ventaja validada todavía. Sigue: juntar partidos; después fase 7 (cierre).
+

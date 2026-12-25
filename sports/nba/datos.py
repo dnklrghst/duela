@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto, equipos, estimado, oficial, periodos, picks
+from sports.nba import contexto, equipos, estimado, oficial, periodos, picks, ventaja
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -532,6 +532,14 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
                 fila["estimado"] = calculo.partido(fila["local"], fila["visita"])
         except Exception as e:
             avisos.append("Sin estimado de equipos: " + str(e)[:100])
+        try:  # medir la ventaja nunca detiene la actualización
+            db.executescript(ventaja.ESQUEMA)
+            ventaja.guardar(db, partidos, partidos_pag, ahora, margen_mercado)
+            for p, fila in zip(partidos, partidos_pag):
+                if p.get("estado") == "pre" and p.get("id"):
+                    fila["cambios"] = ventaja.cambios(db, p["id"])
+        except Exception as e:
+            avisos.append("No se pudo guardar el registro de la proyección: " + str(e)[:100])
     if lesiones is None:
         avisos.append("Sin reporte de lesiones: las bajas pueden estar incompletas.")
 
@@ -540,6 +548,12 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         "SELECT temporada, COUNT(*), SUM(cuartos_local<>''), SUM(caja), SUM(aviso<>''), SUM(detalle=1) FROM partidos "
         "WHERE estado='final' AND tipo IN (2,3,5) GROUP BY temporada ORDER BY temporada DESC")]
     mercado = contra_mercado(db)
+    try:
+        db.executescript(ventaja.ESQUEMA)
+        medicion = dict(ventaja.medir(db), autopsia=ventaja.autopsia(db))
+    except Exception as e:
+        medicion = None
+        avisos.append("Sin medición de ventaja: " + str(e)[:100])
     try:
         modelo_equipo = estimado.resumen_para_pagina()
     except (OSError, ValueError, KeyError):
@@ -551,6 +565,6 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

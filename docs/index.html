@@ -134,6 +134,7 @@ nav button{font-size:.72rem}
 .est>span{text-align:center;font-size:.84rem;color:var(--suave)}.est>div:last-child{text-align:right}.est b{font-size:1.3rem;font-weight:600;opacity:.6}.est .may b{font-weight:900;opacity:1}
 .est small{display:block;font-size:.68rem;color:var(--suave);line-height:1.2}.est.cabe{border-top:0}
 .lin .ver b.aviso{color:var(--aviso)}.lin .ver b.mal{color:var(--mal)}
+table.vent td,table.vent th{white-space:normal;font-size:.8rem;padding:7px 3px}
 #eqadd,.lin button[data-eqanota],.lin button[data-eqborra]{color:var(--texto);border:1px solid var(--linea);border-radius:10px;background:var(--panel2)}#eqadd{padding:8px 14px;font-weight:700}
 </style>
 </head>
@@ -327,13 +328,31 @@ document.addEventListener("click",e=>{
   guardar([...leer(),{fecha:datos.jornada,jugador:a.quien==="total"?p.visita+" @ "+p.local:p[a.quien],mercado:nomEst(a.mer),lado:r.lado.toLowerCase(),linea:a.linea,casa:a.casa,momio:r.momio,p:+r.p.toFixed(3),monto:1,resultado:"pendiente"}]);
   registro();e.target.textContent="Anotado ✓";delete e.target.dataset.eqanota}
 });
+function queCambio(p){
+ const c=p.cambios;if(!c||p.estado!=="pre")return "";
+ const v=p.visita,h=p.local,fav=m=>m==null?"sin línea":Math.abs(m)<.05?"parejo":(m>0?h:v)+" -"+n1(Math.abs(m));
+ const par=(t,a,f)=>f(a[0])===f(a[1])?"":`<p>${t}: ${esc(f(a[0]))} → <b>${esc(f(a[1]))}</b></p>`;
+ const tot=x=>x==null?"sin línea":n1(x);
+ return `<div class="panel"><h3>Qué cambió</h3><p class="rango">Detectado ${hace((Date.now()-new Date(c.cuando))/60000)}</p>${c.bajas.map(b=>`<p>${badge(b.equipo)} ${esc(b.jugador)}: ${esc(b.antes||"sin reporte")} → <b>${esc(b.ahora||"sin reporte")}</b></p>`).join("")}${par("Duela",c.margen,fav)}${par("Total Duela",c.total,tot)}${par("Casa",c.casa,fav)}${par("Total casa",c.casa_total,tot)}</div>`;
+}
+function panelVentaja(){
+ const m=datos.ventaja;if(!m)return "";
+ const mv=m.movimiento,n=mv.hacia+mv.contra+mv.igual,cl={"validada":"ok","en sombra":"aviso","no pasa":"mal"};
+ const tabla=m.situaciones.length?`<div class="scroll"><table class="vent"><tr><th>Situación</th><th>Acertó</th><th>Estado</th></tr>${m.situaciones.map(s=>`<tr><td>${esc(s.mercado)} · ${esc(s.grupo)}</td><td>${s.ganadas}/${s.n}</td><td><b class="${cl[s.estado]}">${s.estado}</b></td></tr>`).join("")}</table></div>`:"<p>Todavía no hay partidos terminados con foto y línea.</p>";
+ return `<div class="panel"><h3>¿Hay ventaja?</h3><p>${m.situaciones.some(s=>s.estado==="validada")?"Hay al menos una situación validada (marcada abajo).":"<b>Todavía no hay ninguna ventaja comprobada.</b>"}</p>${n?`<p>La línea se movió hacia Duela ${mv.hacia} veces, en contra ${mv.contra} y no se movió ${mv.igual}.</p>`:""}${tabla}<p class="nota">Una situación solo se valida con ${m.minimo} casos o más y si aguanta en partidos fuera de muestra. “En sombra” significa que aún no se sabe: no apuestes por eso.</p></div>`
+ +`<details><summary>Autopsia de los últimos partidos (${m.autopsia.length})</summary>${m.autopsia.map(a=>`<div class="lin"><div class="cab"><b>${esc(a.visita)} ${a.marcador[0]} – ${a.marcador[1]} ${esc(a.local)}</b><span>${esc(a.dia)}</span></div><p class="rango">Falló el margen por ${n1(Math.abs(a.error))} y el total por ${n1(Math.abs(a.error_total))}</p><ul>${a.causas.map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`).join("")||"<p>Aún no hay partidos.</p>"}<p class="nota">Son pistas de lo que pasó distinto, no una causa demostrada.</p></details>`;
+}
+function porTipo(r){
+ const t={};r.filter(a=>a.resultado==="ganada"||a.resultado==="perdida").forEach(a=>{const k=MER[a.mercado]||a.mercado,x=t[k]||(t[k]={n:0,g:0,ap:0,neto:0});x.n++;x.ap+=a.monto;if(a.resultado==="ganada"){x.g++;x.neto+=a.monto*(a.momio-1)}else x.neto-=a.monto});
+ const k=Object.keys(t);return k.length?`<div class="scroll"><table><tr><th>Tipo</th><th>Ganadas</th><th>Retorno</th></tr>${k.map(n=>`<tr><td>${esc(n)}</td><td>${t[n].g}/${t[n].n}</td><td>${t[n].ap?(100*t[n].neto/t[n].ap).toFixed(0)+"%":"—"}</td></tr>`).join("")}</table></div>`:"";
+}
 function tarjeta(p){
  const q=p.duela,v=p.visita,h=p.local,des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas"):""};
  const lado=(e,rol,pts)=>`<div>${badge(e,"g")}<div class="nombre">${esc(eq(e)[0])}</div>${q?`<div class="pts">${n1(pts)}</div><div class="rango">${Math.round(pts-11)}–${Math.round(pts+11)}</div>`:""}<div class="rango">${rol}</div></div>`;
  let s=`<div class="panel hero" style="--ev:${eq(v)[1]};--el:${eq(h)[1]}"><div class="meta"><span>${esc(hora(p))}${p.estado==="pre"?" CDMX":""}</span><span>${q?"Estimación":"Sin proyección"}</span></div><div class="marcador">${lado(v,"Visita",q&&q.visita)}<div class="centro">${q?`TOTAL<b>${n1(q.total)}</b>${Math.abs(q.margen)<.05?"Parejo":esc(q.margen>0?h:v)+" -"+n1(Math.abs(q.margen))}`:"VS"}</div>${lado(h,"Local",q&&q.local)}</div>`;
  if(q)s+=`<div class="gana"><span style="width:${100-q.prob_local}%">${100-q.prob_local}%</span><span style="width:${q.prob_local}%">${q.prob_local}%</span></div><div class="sub"><span>${esc(des(v))}</span><span>probabilidad de ganar</span><span>${esc(des(h))}</span></div>`;
  s+="</div>";
- if(q)s+=`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
+ if(q)s+=queCambio(p)+`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)s+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
  if(q&&q.quinteto)s+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
@@ -388,7 +407,7 @@ function revisar(){
 }
 function registro(){
  const r=leer(),hechas=r.filter(a=>a.resultado!=="pendiente"),apostado=hechas.reduce((s,a)=>s+a.monto,0),neto=hechas.reduce((s,a)=>s+a.monto*(a.resultado==="ganada"?a.momio-1:a.resultado==="perdida"?-1:0),0);
- $("registro").innerHTML=`<h3>Mi registro</h3><p class="nota">Solo se guarda en este navegador.${apostado?` Retorno real: ${(100*neto/apostado).toFixed(1)}% en ${hechas.length} apuestas.`:""}</p>${r.map((a,i)=>`<p>${esc(a.fecha)} · ${esc(a.jugador)} ${esc(a.lado)} ${esc(a.linea)} ${esc(MER[a.mercado]||a.mercado)} @ ${esc(a.momio)} ${esc(a.casa)}<br><input data-m="${i}" type="number" min="0" step="any" value="${+a.monto}" aria-label="Monto"> <select data-r="${i}">${["pendiente","ganada","perdida","nula"].map(o=>`<option${o===a.resultado?" selected":""}>${o}</option>`).join("")}</select></p>`).join("")||"<p>Sin anotaciones.</p>"}${r.length?'<button id="exp">Exportar</button>':""}`;
+ $("registro").innerHTML=`<h3>Mi registro</h3><p class="nota">Solo se guarda en este navegador.${apostado?` Retorno real: ${(100*neto/apostado).toFixed(1)}% en ${hechas.length} apuestas.`:""}</p>${porTipo(r)}${r.map((a,i)=>`<p>${esc(a.fecha)} · ${esc(a.jugador)} ${esc(a.lado)} ${esc(a.linea)} ${esc(MER[a.mercado]||a.mercado)} @ ${esc(a.momio)} ${esc(a.casa)}<br><input data-m="${i}" type="number" min="0" step="any" value="${+a.monto}" aria-label="Monto"> <select data-r="${i}">${["pendiente","ganada","perdida","nula"].map(o=>`<option${o===a.resultado?" selected":""}>${o}</option>`).join("")}</select></p>`).join("")||"<p>Sin anotaciones.</p>"}${r.length?'<button id="exp">Exportar</button>':""}`;
 }
 document.addEventListener("input",e=>{
  const d=e.target.dataset||{},p=datos&&(datos.partidos||[])[elegido];if(!p||(d.l==null&&d.mm==null))return;
@@ -473,7 +492,7 @@ function pintar(){
  const barras=(titulo,clave,nota)=>{const filas=[["Duela",t.duela],["Sin jugadores",t.sin_jug],["Elo",t.elo],["Siempre local",t.local]],max=Math.max(...filas.map(f=>f[1][clave]));
   return `<div class="panel"><h3>${titulo}</h3>${filas.map(([n,x],i)=>`<div class="comp"><div class="cab"><span>${n}</span><b>${x[clave]}${clave==="acierto"?"%":" pts"}</b></div><div class="riel"><i style="width:${100*x[clave]/max}%;background:var(${i?"--suave":"--acento"})"></i></div></div>`).join("")}<p class="rango">${nota}</p></div>`};
  const cal=t&&t.calibracion?`<div class="panel"><h3>¿Acierta lo que dice?</h3>${t.calibracion.map(([banda,n,dicho,real])=>`<div class="comp"><div class="cab"><span>Cuando dijo ${banda}% (${n} partidos)</span><b>ganó ${real}%</b></div><div class="riel"><i style="width:${dicho}%;background:var(--suave)"></i></div><div class="riel"><i style="width:${real}%;background:var(--acento)"></i></div></div>`).join("")}<p class="rango">Gris: lo que Duela dijo en promedio. Verde: lo que pasó. Mientras más parecidas, mejor.</p></div>`:"";
- $("rendimiento").innerHTML=contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
+ $("rendimiento").innerHTML=panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};
