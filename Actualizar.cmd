@@ -12,8 +12,15 @@ if not defined PY (
   exit /b 1
 )
 %PY% -c "import pypdf, numpy" >nul 2>&1 || %PY% -m pip install --quiet pypdf numpy
+%PY% -m sports.nfl.recolector
+set "NFL=%errorlevel%"
+echo.
 %PY% actualizar.py %*
 set "COD=%errorlevel%"
+if not "%NFL%"=="0" (
+  echo.
+  echo AVISO NFL: no se guardo todo. Sube en esta ventana, copia las lineas que empiezan con NFL y mandalas.
+)
 if not "%COD%"=="0" (
   echo.
   echo Algo fallo. Copia todo el texto de esta ventana y mandalo para revisarlo.

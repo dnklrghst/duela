@@ -1,0 +1,111 @@
+# NFL: cómo se analiza (investigación del 25 dic 2026)
+
+Cómo leer las etiquetas:
+- **[MÍO]** lo calculé con el archivo público de partidos. Se repite con `python -m sports.nfl.comprobar`.
+- **[ESTUDIO]** trabajo académico. Leí resúmenes y extractos, no los artículos completos.
+- **[WEB]** página o blog; no lo verifiqué.
+- **[OPINIÓN]** mi recomendación. No está probada.
+
+## En resumen
+1. La línea de cierre es muy difícil de vencer. No hay ninguna ventaja demostrada para Duela en NFL.
+2. Lo primero es guardar líneas, bajas y pronóstico antes de cada partido: después ya no se recuperan.
+3. El quarterback titular es el dato que más puede mover una línea.
+4. Con unos 16 partidos por semana, comprobar algo tarda como mínimo una temporada.
+
+## 1. Datos gratuitos
+| Qué | Dónde | Notas |
+|---|---|---|
+| Partidos, resultados, líneas, descanso, techo, viento, QB, entrenador (1999-hoy) | [games.csv de nflverse](https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv) | [MÍO] descargado y usado. La línea no trae hora ni casa. |
+| Jugada por jugada con EPA, estadísticas de jugador y equipo | [nflverse-data](https://github.com/nflverse/nflverse-data/releases) | Se actualiza al terminar cada bloque de partidos ([calendario](https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html)). No la descargué. |
+| Lesiones, plantillas, orden de suplentes, snaps | el mismo | Lesiones y plantillas: diario. Snaps: varias veces al día. La participación por jugada NO sale durante la temporada. |
+| Marcador, líneas con apertura | ESPN `scoreboard?dates=AAAAMMDD` | No es un servicio oficial: puede cambiar sin aviso. Trae DraftKings. |
+| Pronóstico del clima | [Open-Meteo](https://open-meteo.com/) | Gratis solo para uso no comercial. Sin clave. No probado aquí. |
+
+Avisos:
+- [WEB] El archivo de lesiones de nflverse [puede atrasarse](https://github.com/lilseancoc-png/stonks/pull/808), los de 2025 y 2026
+  [ya no traen fecha](https://github.com/JustinGOrefice/SportsTools/pull/151) y los de 2025
+  [tardaron más de un año en aparecer](https://github.com/nflverse/nflreadpy/issues/17). No depender solo de él.
+- EPA = puntos esperados que suma cada jugada según down, distancia y posición. Es la base de casi todo análisis actual.
+
+## 2. Reporte de lesiones
+- [WEB] Para un partido de domingo, los equipos reportan [miércoles, jueves y viernes](https://www.webmd.com/fitness-exercise/sports-medicine/nfl-injury-report-explainer);
+  el viernes dan el estado (fuera, dudoso, cuestionable).
+- [WEB] La lista de inactivos sale [90 minutos antes](https://legionreport.com/nfl-inactive-list-explained/). Es la foto más importante del día.
+
+## 3. Qué factores pesan
+
+### Quarterback
+- [WEB] Casas de apuestas encuestadas valoran a los mejores QB en
+  [cerca de 7 puntos sobre su suplente](https://sports.yahoo.com/nfl/betting/article/oddsmakers-rank-all-32-nfl-starting-qbs-by-point-spread-value-how-valuable-is-lamar-jackson-to-the-spread-150837453.html);
+  en muchos equipos la diferencia es bastante menor. Es opinión de expertos, no medición.
+- [OPINIÓN] Medirlo con EPA por jugada de pase, acercando al promedio a quien tiene pocas jugadas.
+
+### Eficiencia
+- [WEB] La ofensiva se repite más que la defensa: [fiabilidad de temporada .78 contra .52](https://nflanalytic.com/explainer-nfl-predictive-analytics.html).
+  Balones sueltos recuperados, goles de campo y récord en juegos cerrados son casi suerte (misma fuente).
+- [OPINIÓN] Ajustar por rival y dar más peso a lo reciente.
+
+### Localía
+- [MÍO] Margen medio del local (sin sedes neutrales): 2015: 1.5 · 2016-18: 2.3 a 3.1 · 2019-20: casi 0 ·
+  2021-25: 1.8 a 3.0 · 2026: 1.1. Cambia mucho de un año a otro.
+- [ESTUDIO] Benz, Bliss y López estimaron [1.73 puntos en 2023](https://edgeinducedcohesion.blog/2026/11/24/home-ground-and-the-second-half-ball-measuring-two-structural-advantages-in-american-football/)
+  (cita tomada de un blog que resume el estudio).
+- [OPINIÓN] No fijar 3 puntos. Estimarla con las últimas temporadas y empezar cerca de 2.
+
+### Descanso
+- [ESTUDIO] La ventaja de venir de semana libre [casi desapareció desde 2011](https://arxiv.org/abs/2408.10867) (López y Bliss).
+- [MÍO] 2011-2025: cuando un equipo tuvo 3 o más días extra de descanso, el resultado quedó en promedio a menos de 0.2 puntos de la línea.
+  La línea ya lo considera.
+
+### Clima
+- [MÍO] Al aire libre 2015-2025, con viento de 10-19 mph las bajas salieron 58-59% (633 partidos) contra la línea de cierre.
+  **Cuidado:** es el viento medido el día del partido, no el pronóstico que se conocía antes; además con 20+ mph
+  (49 partidos) no hubo nada (50%). Es una pista para probar, no una ventaja.
+- [ESTUDIO] Borghesi (1984-2004) halló que el mercado
+  [no descontaba bien el mal clima](https://www.researchgate.net/publication/24071150_Weather_Biases_in_the_NFL_Totals_Market);
+  [Paul (2017)](https://journals.sagepub.com/doi/full/10.1177/155862351701200102) halló que el viento baja los puntos,
+  pero sin efecto significativo al apostar totales. Se contradicen.
+
+## 4. Modelos
+| Modelo | Para qué | Juicio |
+|---|---|---|
+| Elo con margen | Referencia mínima | [MÍO] Error de margen 10.17 (cierre 9.81; "local por 2" 10.97) |
+| Elo + ajuste de QB | Mejora barata | [WEB] Método de [FiveThirtyEight/nfelo](https://towardsdatascience.com/improving-a-famous-nfl-prediction-model-1295a7022859) |
+| Regresión con EPA ofensivo y defensivo ajustado por rival | Modelo principal | [OPINIÓN] El mejor balance entre simple y útil |
+| Modelo de estados (la fuerza cambia en el tiempo) | Más fino | [ESTUDIO] Lo usan [López y colegas](https://arxiv.org/abs/2408.10867) (Glickman-Stern) |
+| Simulación jugada por jugada o redes neuronales | — | [OPINIÓN] No al inicio: pocos partidos, fácil engañarse |
+
+[MÍO] El Elo sencillo contra el spread: 50.6% en 2953 partidos; 51.3% cuando se separa 3+ puntos; 52.6% con 6+
+(solo 211 casos, puede ser azar). Con momio 1.91 hace falta 52.4% para no perder.
+
+[WEB] nfelo publica [su desempeño](https://www.nfeloapp.com/games/nfl-model-performance/): contra la apertura le va
+bastante mejor que contra el cierre, donde su error casi empata con el de la línea. Son cifras del propio autor.
+
+## 5. Mercados
+- **Spread, total, ganador:** empezar aquí.
+- **Números clave.** [MÍO] 2015-2025: 14.8% de los partidos terminan por 3 y 8.7% por 7; luego 6 (6.9%),
+  14 (5.2%) y 10 (4.8%). Medio punto alrededor del 3 vale mucho. No usar una curva normal sin corregir esto.
+- **Precisión del cierre.** [MÍO] Error medio 9.8 puntos en margen y 10.4 en total (desviación 12.7 y 13.2), sin sesgo
+  apreciable. Un resultado lejos de la línea es normal.
+- **Eficiencia.** [ESTUDIO] Spinosa: [eficiente en conjunto 1992-2012](https://scholarship.claremont.edu/cgi/viewcontent.cgi?article=2102&context=cmc_theses).
+  Shank encontró [ineficiencias en ciertos subgrupos](https://link.springer.com/article/10.1007/s12197-018-9431-4).
+  [Levitt](https://www.nber.org/papers/w9422) sostiene que las casas predicen mejor que los apostadores y aprovechan sus sesgos.
+- **Props de jugador, cuartos, mitades.** [OPINIÓN] Dejarlos para después: sin historial gratuito de líneas no se
+  puede medir nada. No encontré evidencia seria de que sean más fáciles.
+
+## 6. Errores que hay que evitar
+1. Usar información que no existía antes del partido (viento medido, QB que jugó, línea de cierre como dato de entrada).
+2. Buscar tendencias ("locales no favoritos en diciembre") hasta que una sale bien. Con pocos partidos siempre sale alguna.
+3. Juzgar con pocas semanas. Acertar 55% en 50 partidos no dice nada.
+4. Ajustar y examinar con las mismas temporadas.
+5. Tratar la línea de nflverse como si fuera la que había el martes: no trae hora.
+6. Ignorar empates de spread ("push") y el precio del momio.
+7. No considerar semanas finales: equipos ya clasificados o eliminados descansan titulares.
+8. Creer porcentajes de blogs de apuestas. Ejemplo: varios afirman que con 20+ mph las bajas salen mucho;
+   [MÍO] en 2015-2025 fue 50%.
+
+## 7. Lo que no pude comprobar
+- Descarga de jugada por jugada, lesiones y plantillas de nflverse (bloqueada desde donde trabajé).
+- ESPN en vivo con el programa (bloqueada). Vi su formato con una copia guardada del 24 dic.
+- Open-Meteo, lesiones de ESPN para NFL y servicios de momios de pago o con clave.
+- Si Betway o Stake ofrecen momios descargables. Se asume que no: se capturan a mano.

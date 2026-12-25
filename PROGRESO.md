@@ -73,3 +73,19 @@
 ## Fase 7: cierre (25 dic 2026)
 - MANUAL.md, EXPANSION.md, INFORME.md y Probar.cmd. Opcionales no hechos: Telegram y árbitros.
 - Plan NBA completo en programación. Falta uso real: corregir lo que salga y juntar partidos.
+
+## NFL paso 1: recolector (25 dic 2026)
+- sports/nfl/recolector.py: guarda partidos y líneas antes de empezar en datos/nfl.sqlite (no se modifican ni
+  borran). Fuentes: ESPN y, de respaldo, nflverse (GitHub). Lo llama Actualizar.cmd antes de la NBA y aparte: si
+  falla, la NBA sigue. Pruebas: sports/nfl/tests (Probar.cmd las corre; no bloquean la NBA).
+- Probado: pruebas y nflverse con datos reales. NO probado: ESPN en vivo (bloqueada donde se programó) ni en Windows.
+- No se tocó código de la NBA.
+
+## NFL pasos 2 y 3: investigación y plan (25 dic 2026)
+- sports/nfl/INVESTIGACION.md y sports/nfl/PROMPT.md listos. Cifras propias: python -m sports.nfl.comprobar.
+- Sigue: fase 1 de PROMPT.md (revisar salida real en Windows; guardar lesiones, QB y pronóstico).
+
+## Orden de carpetas (propuesta, nada movido)
+- sports/ tiene 7 copias idénticas de archivos de la raíz (EXPANSION.md, INFORME.md, LEEME_PRIMERO.txt,
+  MANUAL.md, PROGRESO.md, Probar.cmd, actualizar.py). Propuesta: borrar solo esas. Falta permiso del usuario.
+
