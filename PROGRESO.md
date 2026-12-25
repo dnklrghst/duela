@@ -29,5 +29,11 @@
 - Cuartos: aproximación normal, sin simulación.
 - Dudosos, paliza, faltas, límite y tiros por bajas: supuestos en config.json.
 - Ventaja contra las casas: sin comprobar; hacen falta cientos de partidos en "Duela contra la casa".
-- Para la fase 5: capturar línea del partido a mano, efecto y estadísticas por equipo, separar los picks de
-  datos.json (crece unos 45 KB por partido).
+- Fase 5: capturar línea del partido a mano (parte 3), estadísticas por equipo (parte 4), simulador (parte 5).
+
+## Fase 5 (en curso, 24 dic 2026)
+- Parte 1 hecha: picks en docs/picks/ (uno por partido); datos.json ligero. Probado con pruebas y en navegador
+  con datos reales; falta una publicación real.
+- Parte 2 hecha: diseño visual (marcador con colores de equipo, regla Duela/casa, barras por cuarto, mapa de
+  color, tarjetas de picks) y pestaña Picks con "Todos los partidos". Probado en navegador a 390 y 870 px, claro y
+  oscuro; no probado en un celular real.

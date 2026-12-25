@@ -77,10 +77,13 @@ def publicar(raiz, mensaje, rama="main", archivo_generado="docs/datos.json", hab
         r = git(["pull", "--rebase", "origin", rama], raiz)
         if r.returncode != 0:
             pendientes = conflictos(raiz)
-            if pendientes == [archivo_generado]:
-                hablar("   Otra copia publicó antes; conservo el archivo generado más nuevo.")
-                _ok(git(["checkout", "--theirs", archivo_generado], raiz), "resolver conflicto")
-                _ok(git(["add", archivo_generado], raiz), "resolver conflicto")
+            if pendientes and all(x == archivo_generado or x.startswith("docs/picks/") for x in pendientes):
+                hablar("   Otra copia publicó antes; conservo los archivos generados más nuevos.")
+                for x in pendientes:
+                    if git(["checkout", "--theirs", x], raiz).returncode == 0:
+                        _ok(git(["add", x], raiz), "resolver conflicto")
+                    else:  # aquí ya se había borrado ese archivo
+                        _ok(git(["rm", "-q", "--ignore-unmatch", x], raiz), "resolver conflicto")
                 _ok(git(["rebase", "--continue"], raiz), "continuar rebase")
             else:
                 git(["rebase", "--abort"], raiz)

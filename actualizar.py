@@ -12,6 +12,25 @@ RAIZ = Path(__file__).resolve().parent
 VERSION_FASE = 2
 
 
+def separar_picks(raiz, datos):
+    """Guarda los picks de cada partido en docs/picks/ para que datos.json quede ligero."""
+    carpeta = raiz / "docs" / "picks"
+    partidos = datos.get("partidos") or []
+    for p in partidos:
+        x = p.pop("picks", None)
+        if x is None:
+            if p.get("estado") != "pre":
+                p.pop("picks_archivo", None)  # no se muestran líneas vencidas
+            continue
+        nombre = "%s-%s-%s.json" % (datos.get("jornada"), p["visita"], p["local"])
+        util.guardar_json(carpeta / nombre, x)
+        p["picks_archivo"] = "picks/" + nombre
+    usados = {p["picks_archivo"].split("/")[-1] for p in partidos if p.get("picks_archivo")}
+    for viejo in carpeta.glob("*.json"):
+        if viejo.name not in usados:
+            viejo.unlink()
+
+
 def generar_datos(raiz):
     """Arma docs/datos.json.
     Si algo fallara, docs/datos.json no se toca y la página sigue mostrando el último dato bueno."""
@@ -29,6 +48,7 @@ def generar_datos(raiz):
     if not cfg.get("sin_red"):
         consulta = Consulta(raiz / "datos" / "cache", cfg.get("pausa_s", 2), cfg.get("espera_s", 12))
         datos.update(nba.actualizar(raiz, consulta, cfg, util.ahora_utc(), previo, util.hablar))
+    separar_picks(raiz, datos)
     util.guardar_json(ruta, datos)
     return datos
 
