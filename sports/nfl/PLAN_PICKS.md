@@ -10,7 +10,11 @@ carrera + recepción. Además (P6): puntos por equipo, primera mitad y cuartos.
 No hay historial gratuito de líneas de jugador: se puede probar si Duela proyecta bien y si sus probabilidades
 aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas de casas.
 
-## P1. Datos de jugador. Estado: pendiente
+## P1. Datos de jugador. Estado: HECHA (25 dic 2026), no la rehagas
+- jugadores.py, tabla `jugadores` (2016-hoy). Columnas de nflverse; solo ofensiva o quien anotó.
+- Para P2: anotador = rushing+receiving+special_teams+def+fumble_recovery TDs (passing_tds no). `snaps` (ajustes.py)
+  identifica por nombre y `jugadores` por player_id: unir por temporada, semana, equipo y nombre, y medir cuántos no
+  cruzan. Quien jugó sin tocar el balón no siempre aparece: revisar con snaps.
 - nflverse: releases/download/stats_player/stats_player_week_AAAA.csv.gz (comprobado con 2025: player_id, team,
   opponent_team, attempts, completions, passing_yards, carries, rushing_yards, targets, receptions, receiving_yards, rushing_tds, receiving_tds, passing_tds, passing_interceptions).
 - Guardar 2016-hoy en datos/nfl_historial.sqlite; Cargar_NFL.cmd la baja. Snaps y lesiones ya los baja ajustes.py.

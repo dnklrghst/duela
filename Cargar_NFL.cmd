@@ -13,4 +13,5 @@ if not defined PY (
 )
 %PY% -m sports.nfl.historial
 %PY% -m sports.nfl.ajustes
+%PY% -m sports.nfl.jugadores
 pause

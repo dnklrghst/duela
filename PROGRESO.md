@@ -167,4 +167,10 @@
 - Probado: pruebas y un caso inventado en navegador (390 px). NO probado: Windows ni con la base real del usuario.
 
 ## NFL picks de jugador
-- Plan en sports/nfl/PLAN_PICKS.md (P1 a P6; P6 = puntos por equipo, mitades y cuartos). Nada programado todavía. Sigue: P1.
+- Plan en sports/nfl/PLAN_PICKS.md (P1 a P6; P6 = puntos por equipo, mitades y cuartos). Nada programado todavía.
+
+## NFL picks P1: datos de jugador (25 dic 2026)
+- sports/nfl/jugadores.py (tabla `jugadores` en datos/nfl_historial.sqlite); Cargar_NFL.cmd lo corre al final.
+- Probado con descarga real: 2016-2026, 66,643 registros; pases completos = recepciones en 5,972 de 5,972
+  equipos-partido; faltan 2 partidos recientes. NO probado en Windows.
+- Sigue: P2 (proyecciones).
