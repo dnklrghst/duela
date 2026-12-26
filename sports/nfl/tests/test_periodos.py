@@ -40,6 +40,7 @@ class Cuentas(unittest.TestCase):
                 for i in (0, 1):
                     self.assertAlmostEqual(sum(x[q][i] for q in ("c1", "c2", "c3", "c4")), x["p"][i], delta=0.02)
                     self.assertAlmostEqual(x["c1"][i] + x["c2"][i], x["m1"][i], delta=0.02)
+                    self.assertAlmostEqual(x["c3"][i] + x["c4"][i], x["m2"][i], delta=0.02)
 
     def test_empates_y_marcadores_tipicos(self):
         cuarto = pe.marginales(pe.todos(0, 44, "linea", PAR["prob"], PARP)["c1"])

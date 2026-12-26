@@ -153,6 +153,7 @@ html{scrollbar-color:var(--linea) var(--fondo)}.tira,.scroll{scrollbar-color:aut
 .tres-barra{display:flex;gap:3px;height:10px;border-radius:99px;overflow:hidden;margin-bottom:8px}
 .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.tres div{background:var(--panel2);border-top:3px solid;border-radius:12px;padding:8px 4px}
 .tres b{display:block;font-size:1.35rem}.tres small{display:block;color:var(--suave);font-size:.75rem}
+#nfl .mitades{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .arriba.dos{grid-template-columns:1fr 1fr}.arriba [hidden]{display:none}#nfl label select{width:100%}#nfl td small{color:var(--suave)}
 /* pestaña NFL (nfl.js): al abrirla se ocultan las partes de la NBA */
 main.en-nfl>nav,main.en-nfl>#cabeza,main.en-nfl>section{display:none}
@@ -544,6 +545,6 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
-<script src="nfl.js?v=5"></script>
+<script src="nfl.js?v=6"></script>
 </body>
 </html>

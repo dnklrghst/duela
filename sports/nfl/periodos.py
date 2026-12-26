@@ -19,8 +19,9 @@ from sports.nfl import ajustes, historial, modelo as m, probabilidades as pr
 
 PARAMETROS = Path(__file__).with_name("parametros_periodos.json")
 INFORME = Path(__file__).with_name("INFORME_PERIODOS.md")
-PERIODOS = ("m1", "c1", "c2", "c3", "c4")
-NOMBRES = {"p": "Partido (puntos por equipo)", "m1": "1ª mitad", "c1": "1er cuarto", "c2": "2º cuarto",
+PERIODOS = ("m1", "m2", "c1", "c2", "c3", "c4")
+CUARTOS = PERIODOS[2:]
+NOMBRES = {"p": "Partido (puntos por equipo)", "m1": "1ª mitad", "m2": "2ª mitad (sin tiempo extra)", "c1": "1er cuarto", "c2": "2º cuarto",
            "c3": "3er cuarto", "c4": "4º cuarto"}
 FUENTES = ("linea", "duela")
 MAXIMO_EQUIPO, MAXIMO_PERIODO = 75, 56
@@ -195,7 +196,8 @@ def casos(db, par, temporadas):
             "centros": {"linea": (p["spread_line"], p["total_line"]),
                         "duela": (ajustes.margen(elo[g], var[g], par["bajas"]["coef"]),
                                   m.proyectar(car[g], par["coef"])[1])},
-            "real": {"p": (p["home_score"], p["away_score"]), "m1": (h1 + h2, a1 + a2), "c1": (h1, a1),
+            "real": {"p": (p["home_score"], p["away_score"]), "m1": (h1 + h2, a1 + a2),
+                     "m2": (h3 + h4, a3 + a4), "c1": (h1, a1),
                      "c2": (h2, a2), "c3": (h3, a3), "c4": (h4, a4)}})
     return salida
 
@@ -241,10 +243,11 @@ def ajustar(lista, prob):
         # los cuatro cuartos suman exactamente el partido (el tiempo extra, rarísimo, queda repartido)
         coef = par["coef"][fuente]
         for i in (0, 1):
-            suma = sum(coef[q][i] for q in PERIODOS[1:])
-            for q in PERIODOS[1:]:
+            suma = sum(coef[q][i] for q in CUARTOS)
+            for q in CUARTOS:
                 coef[q][i] /= suma
             coef["m1"][i] = coef["c1"][i] + coef["c2"][i]
+            coef["m2"][i] = coef["c3"][i] + coef["c4"][i]
         coef.update({q: [round(x, 5) for x in coef[q]] for q in PERIODOS})
     return par
 

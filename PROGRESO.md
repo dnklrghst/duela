@@ -206,5 +206,7 @@
 - Examen 2023-2025 en sports/nfl/INFORME_PERIODOS.md: mejor que el promedio de liga salvo el 4º cuarto (mejora no
   concluyente). Varios mercados "sin calibrar". Sin líneas de periodos: todo práctica.
 - Interfaz: pestañas NFL con iconos como las de NBA y barra de desplazamiento del color de la página (también NBA).
+- Después (26 dic): 2ª mitad, pestaña NFL > Rendimiento (junta ventaja, picks y examen 2023-2025; las cifras del
+  examen están fijas en docs/nfl.js) y anotadores con "Paga bien desde".
 - Probado: descarga real 2015-2026, pruebas (63 NBA, 81 NFL), navegador a 360, 390 y 895 px. NO probado: Windows,
   celular real, página publicada, ESPN en vivo ni periodos contra partidos nuevos (no se guardan fotos de P6).
