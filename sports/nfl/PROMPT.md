@@ -91,7 +91,8 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 - Falta uso real: juntar partidos. No agregar situaciones a mirar los resultados (con muchas, alguna pasa por suerte).
 
 ## Después (solo si lo anterior funciona)
-Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
+Picks de jugador: plan por fases en sports/nfl/PLAN_PICKS.md (pedido por el usuario el 25 dic 2026; las
+proyecciones se pueden probar sin líneas, la ventaja no). Mitades y cuartos requieren líneas propias guardadas.
 
 ## Calendario
 La temporada regular 2026 está por terminar. Fases 2 a 7 hechas (a la 1 le falta una

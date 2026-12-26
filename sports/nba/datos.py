@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import contexto, equipos, estimado, oficial, periodos, picks, ventaja
+from sports.nba import aprendizaje, contexto, equipos, estimado, oficial, periodos, picks, ventaja
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -291,6 +291,13 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos, cfg_picks=None):
                 avisos.append("Sin picks: faltan los tiros por jugador; ejecuta Cargar_historial.cmd.")
         except Exception as e:
             avisos.append("Sin picks: " + str(e)[:100])
+    ajustes = {}
+    if hist:
+        try:  # aprender de los picks pasados tampoco detiene nada
+            db.executescript(aprendizaje.ESQUEMA)
+            ajustes = aprendizaje.activas(db)
+        except Exception as e:
+            avisos.append("Sin correcciones de picks: " + str(e)[:100])
     for p, fila in zip(partidos, pagina):
         r = None
         if proyector and p["estado"] == "pre":
@@ -311,10 +318,11 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos, cfg_picks=None):
         if r and hist and p["estado"] == "pre":
             try:
                 x = picks.partido(proyector, hist, rivales, p["local"], p["visita"], fila["bajas"], r["margen"], cfg_picks,
-                                  puntos=(r["local"], r["visita"]))
+                                  puntos=(r["local"], r["visita"]), ajustes=ajustes)
                 fila["picks"] = x
                 db.execute("INSERT OR IGNORE INTO candidatos VALUES(?,?,?)",
                            (p["id"], ahora.isoformat(timespec="seconds"), json.dumps(x["lista"])))
+                aprendizaje.guardar_proyeccion(db, p["id"], ahora.isoformat(timespec="seconds"), x["jugadores"])
             except Exception as e:
                 avisos.append("Sin picks para %s @ %s: %s" % (p["visita"], p["local"], str(e)[:80]))
         fila["mercado_margen"] = margen_mercado(fila["linea"], p["local"], p["visita"])
@@ -555,6 +563,12 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         medicion = None
         avisos.append("Sin medición de ventaja: " + str(e)[:100])
     try:
+        db.executescript(aprendizaje.ESQUEMA)
+        calificados = aprendizaje.resumen(db)
+    except Exception as e:
+        calificados = None
+        avisos.append("Sin calificación de picks: " + str(e)[:100])
+    try:
         modelo_equipo = estimado.resumen_para_pagina()
     except (OSError, ValueError, KeyError):
         modelo_equipo = None
@@ -565,6 +579,6 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

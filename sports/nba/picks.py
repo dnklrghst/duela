@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
+from sports.nba import aprendizaje
 from sports.nba import modelo as m
 
 # config.json -> "picks" los reemplaza. forma y previo_min se eligieron con 2025-26 y se probaron con 2026-27;
@@ -208,7 +209,7 @@ def calidad(n, mins, desv):
     return "A", "muestra amplia y minutos estables"
 
 
-def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=None, puntos=None):
+def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=None, puntos=None, ajustes=None):
     """Picks de un partido. `proy` es el Proyector (plantillas e historial de minutos).
 
     puntos = (local, visita) del marcador proyectado."""
@@ -300,6 +301,9 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                     motivo_k = "rival permite %+.0f%%" % (100 * (por_rival[0][1] - 1))
                 for cd in candidatos(x, previos, cfg):
                     p = cd["p"]
+                    d = (ajustes or {}).get(k)  # corrección aprendida de picks ya calificados
+                    if d:
+                        p = aprendizaje.ajustar(p, d)
                     mo = momio_minimo(p, cfg)
                     seccion = "alta" if cfg["alta_min"] <= p <= cfg["alta_max"] else "oportunidad" if mo > 1.30 else None
                     if not seccion or (seccion == "alta" and q == "C"):
@@ -314,7 +318,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                     tiros = necesita * float(sim["tiros"].mean() / sim["min"].mean())
                     lista.append(dict(cd, historial=[k_h, n_h], contradice=contra, necesita_min=round(necesita),
                                       necesita_tiros=round(tiros) if {"pts", "tri"} & set(MERCADOS[k]) else None,
-                                      p=round(p, 3), jugador=nombre, equipo=eq, mercado=k, momio_min=mo,
+                                      p=round(p, 3), p_modelo=round(cd["p"], 3), jugador=nombre, equipo=eq, mercado=k, momio_min=mo,
                                       seccion=seccion, calidad=q, razon=razon, causa=motivo_k, preliminar=prelim,
                                       calibrado=calibrada(cal, k, p, cfg)))
             if curvas:

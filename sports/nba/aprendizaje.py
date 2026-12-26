@@ -1,0 +1,172 @@
+"""Califica los picks que Duela recomendó y, con evidencia suficiente, corrige sus probabilidades.
+
+De cada partido terminado cuenta la última lista de picks guardada antes de empezar (no se puede modificar ni
+borrar). La corrección por mercado solo se activa con 200 casos, 15 fechas y si, probada en fechas posteriores a
+las usadas para ajustarla, mejora con intervalo que no incluye cero. No demuestra ventaja contra las casas.
+"""
+import json
+import random
+from datetime import datetime
+from math import exp, log
+
+from sports.nba.proyeccion import clave
+
+MINIMO_CASOS = 200
+MINIMO_DIAS = 15
+FRENO = 15.0   # acerca la corrección a cero cuando hay pocos casos
+TOPE = 0.5     # nunca mueve más de esto (en log-momios; ~12 puntos al 50%)
+PARTES = {"pts": ("pts",), "reb": ("reb",), "ast": ("ast",), "tri": ("tri",), "pra": ("pts", "reb", "ast"),
+          "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS proy_jugadores(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
+CREATE TRIGGER IF NOT EXISTS candidatos_fijos BEFORE UPDATE ON candidatos BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS candidatos_completos BEFORE DELETE ON candidatos BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+CREATE TRIGGER IF NOT EXISTS proy_fijas BEFORE UPDATE ON proy_jugadores BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS proy_completas BEFORE DELETE ON proy_jugadores BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+"""
+
+
+def guardar_proyeccion(db, pid, cuando, jugadores):
+    """Lo proyectado para cada jugador, para medir después cuánto falla."""
+    filas = [[j["equipo"], j["jugador"], j["min"]] + [(j["curvas"].get(k) or {}).get("m") for k in ("pts", "reb", "ast")]
+             for j in jugadores]
+    db.execute("INSERT OR IGNORE INTO proy_jugadores VALUES(?,?,?)", (pid, cuando, json.dumps(filas)))
+
+
+def _fecha(texto):
+    return datetime.fromisoformat(str(texto).replace("Z", "+00:00"))
+
+
+def _ultima_antes(db, tabla, pid, inicio):
+    for creado, datos in db.execute("SELECT creado,datos FROM %s WHERE partido=? ORDER BY creado DESC" % tabla, (pid,)):
+        try:
+            if _fecha(creado) < _fecha(inicio):
+                return json.loads(datos)
+        except (ValueError, TypeError):
+            continue
+    return None
+
+
+def _caja(db, pid):
+    return {(eq, clave(n)): {"min": mn, "pts": p, "reb": r, "ast": a, "tri": t} for eq, n, mn, p, r, a, t in
+            db.execute("SELECT equipo,nombre,min,pts,reb,ast,triples FROM jugadores WHERE partido=?", (pid,))}
+
+
+def _finales(db):
+    return db.execute("SELECT id,dia,inicio,local,visita FROM partidos WHERE estado='final' AND caja=1 AND aviso='' "
+                      "AND (id IN (SELECT partido FROM candidatos) OR id IN (SELECT partido FROM proy_jugadores)) "
+                      "ORDER BY dia,id").fetchall()
+
+
+def calificar(db):
+    """(picks calificados en orden de fecha, cuántos quedaron anulados porque el jugador no jugó)."""
+    salida, anulados = [], 0
+    for pid, dia, inicio, local, visita in _finales(db):
+        lista = _ultima_antes(db, "candidatos", pid, inicio)
+        if not lista:
+            continue
+        caja = _caja(db, pid)
+        for c in lista:
+            j = caja.get((c["equipo"], clave(c["jugador"])))
+            if not j or not j["min"]:
+                anulados += 1
+                continue
+            real = sum(j[s] for s in PARTES[c["mercado"]])
+            if real == c["linea"]:
+                anulados += 1
+                continue
+            salida.append({"dia": dia, "partido": "%s @ %s" % (visita, local), "jugador": c["jugador"],
+                           "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "real": real,
+                           "p": c["p"], "p_modelo": c.get("p_modelo", c["p"]), "seccion": c["seccion"],
+                           "calidad": c["calidad"], "gano": int((real > c["linea"]) == (c["lado"] == "más"))})
+    return salida, anulados
+
+
+def ajustar(p, d):
+    p = min(max(p, 1e-4), 1 - 1e-4)
+    return 1 / (1 + exp(-(log(p / (1 - p)) + d)))
+
+
+def _desplazamiento(casos):
+    """Corrección que mejor explica los aciertos (Newton), acercada a cero."""
+    d = 0.0
+    for _ in range(20):
+        q = [(ajustar(c["p_modelo"], d), c["gano"]) for c in casos]
+        d += (sum(g - p for p, g in q) - FRENO * d) / (sum(p * (1 - p) for p, _ in q) + FRENO)
+        d = max(-TOPE, min(TOPE, d))
+    return d
+
+
+def _perdida(c, d):
+    p = ajustar(c["p_modelo"], d)
+    return -log(p if c["gano"] else 1 - p)
+
+
+def _mejora_fuera_de_muestra(casos, dias):
+    """Extremo bajo (90%) de la mejora en la segunda mitad de las fechas, usando solo fechas anteriores."""
+    por_dia = {d: [c for c in casos if c["dia"] == d] for d in dias}
+    antes = [c for d in dias[:len(dias) // 2] for c in por_dia[d]]
+    bloques = []
+    for dia in dias[len(dias) // 2:]:
+        d = _desplazamiento(antes)
+        hoy = por_dia[dia]
+        bloques.append((sum(_perdida(c, 0) - _perdida(c, d) for c in hoy), len(hoy)))
+        antes += hoy
+    azar = random.Random(1)
+    muestras = []
+    for _ in range(1000):
+        s = azar.choices(bloques, k=len(bloques))
+        muestras.append(sum(x for x, _ in s) / max(sum(n for _, n in s), 1))
+    return sorted(muestras)[50]
+
+
+def correcciones(calificados):
+    """{mercado: {casos, fechas, activa, d}}"""
+    salida = {}
+    for mercado in PARTES:
+        casos = [c for c in calificados if c["mercado"] == mercado]
+        if not casos:
+            continue
+        dias = sorted({c["dia"] for c in casos})
+        x = {"casos": len(casos), "fechas": len(dias), "activa": False, "d": 0.0}
+        if len(casos) >= MINIMO_CASOS and len(dias) >= MINIMO_DIAS and _mejora_fuera_de_muestra(casos, dias) > 0:
+            x["activa"], x["d"] = True, round(_desplazamiento(casos), 3)
+        salida[mercado] = x
+    return salida
+
+
+def activas(db):
+    return {m: x["d"] for m, x in correcciones(calificar(db)[0]).items() if x["activa"]}
+
+
+def _grupo(casos):
+    n = len(casos)
+    return {"n": n, "ganados": sum(c["gano"] for c in casos),
+            "dicho": round(100 * sum(c["p"] for c in casos) / n) if n else None}
+
+
+def error_jugadores(db):
+    """Cuánto falla la proyección de minutos, puntos, rebotes y asistencias de quienes sí jugaron."""
+    dif = {k: [] for k in ("min", "pts", "reb", "ast")}
+    for pid, _, inicio, _, _ in _finales(db):
+        caja = _caja(db, pid)
+        for fila in _ultima_antes(db, "proy_jugadores", pid, inicio) or []:
+            j = caja.get((fila[0], clave(fila[1])))
+            if not j or not j["min"]:
+                continue
+            for k, v in zip(dif, fila[2:]):
+                if v is not None:
+                    dif[k].append(j[k] - v)
+    return {k: {"n": len(v), "error": round(sum(map(abs, v)) / len(v), 1), "sesgo": round(sum(v) / len(v), 1)}
+            for k, v in dif.items() if v}
+
+
+def resumen(db):
+    casos, anulados = calificar(db)
+    por = lambda campo: {v: _grupo([c for c in casos if c[campo] == v]) for v in sorted({c[campo] for c in casos})}
+    return {"total": _grupo(casos), "anulados": anulados, "mercado": por("mercado"), "seccion": por("seccion"),
+            "correcciones": correcciones(casos), "minimo": MINIMO_CASOS, "minimo_fechas": MINIMO_DIAS,
+            "jugadores": error_jugadores(db),
+            "ultimos": [{k: c[k] for k in ("dia", "partido", "jugador", "mercado", "lado", "linea", "real", "gano")}
+                        for c in casos[-40:]][::-1]}

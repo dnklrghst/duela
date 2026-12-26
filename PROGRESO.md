@@ -159,3 +159,12 @@
 - Probado: pruebas (59 NBA, 56 NFL), datos reales de nflverse y resultados inventados en el navegador (390 px); NBA
   idéntica. NO probado: Windows, celular real, ESPN en vivo ni partidos terminados de verdad.
 - No hay ninguna ventaja validada. Para tener línea de cierre: correr Actualizar.cmd en las 3 h previas.
+
+## NBA: calificar los picks (25 dic 2026)
+- sports/nba/aprendizaje.py: cada pick recomendado se califica con la caja del partido; error de minutos, puntos,
+  rebotes y asistencias; pestaña Rendimiento. Picks guardados ya no se pueden modificar ni borrar.
+- Corrección de probabilidades por mercado: solo con 200 casos, 15 fechas y mejora fuera de muestra.
+- Probado: pruebas y un caso inventado en navegador (390 px). NO probado: Windows ni con la base real del usuario.
+
+## NFL picks de jugador
+- Plan en sports/nfl/PLAN_PICKS.md (P1 a P5). Nada programado todavía. Sigue: P1.
