@@ -171,3 +171,10 @@ Márgenes de líneas alternas: https://statz.ai/nfl/betting/alternate-lines-and-
 - Contra la línea de cierre acertó 47.5% en 2023-2025 y 55.5% en 2026: **no hay ventaja demostrada**.
 - Salvedades: se usa el QB que sí inició (algo optimista); 2023-2025 ya se había mirado; el "freno" elegido quedó en
   el borde de lo probado.
+
+## 12. Probabilidades por línea (fase 5, 25 dic 2026)
+**[MÍO]** Campana ajustada con 2016-2022 y corregida por números clave (ganar por 3 sale 2.6 veces más de lo que
+daría una campana; por 7, 1.7). Revisión en 2023-2025 (855 partidos), líneas principal y a ±3.5 y ±7:
+- La diferencia entre lo predicho y lo ocurrido fue de 4 puntos porcentuales o menos.
+- Tiende a quedarse corta al predecir líneas 7 puntos por debajo (71% predicho, 75% ocurrido, margen desde la línea).
+- Empate con línea de 3: 8.2% predicho, 10.6% ocurrido (123 partidos). Con línea de 7: 5.4% contra 4.5% (44).

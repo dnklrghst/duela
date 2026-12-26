@@ -23,6 +23,7 @@
 - sports/nfl/historial.py: historial en datos/nfl_historial.sqlite (Cargar_NFL.cmd).
 - sports/nfl/modelo.py, evaluar.py y parametros.json: modelo y examen (Modelo_NFL.cmd).
 - sports/nfl/ajustes.py: quarterback y lesiones.
+- sports/nfl/probabilidades.py, vivo.py, lineas.py: momio justo (Lineas_NFL.cmd).
 - El usuario pidió no nombrar ninguna casa de apuestas en la página ni comparar entre ellas.
 
 ## Fase 1: confirmar el recolector y guardar lo que se pierde (URGENTE)
@@ -68,16 +69,16 @@ semana real; lee PROGRESO.md antes de rehacer nada.
   al identificador de nflverse y avisa de lo que no se reconozca.
 - El total para el candidato sin activar (INVESTIGACION.md, sección 9) se revisa al cerrar 2026.
 
-## Fase 5: probabilidades (SIGUE)
-- Primero conecta el ajuste de la fase 4 a los partidos por jugarse.
-- Incluir líneas alternas: probabilidad y momio justo por línea (tabla base en INVESTIGACION.md, sección 10),
-  comparado con el momio que escriba el usuario. Sin ventaja demostrada, decirlo en la pantalla.
-- Distribución del margen y del total que respete los números clave (3, 7, 6, 10, 14) y la posibilidad de empate
-  con la línea (push). Calculada con historial desde 2015.
-- Clima en totales: probar con el pronóstico guardado, no con el viento medido. Queda apagado hasta tener casos.
-- Pruebas: probabilidades suman 1; push solo en líneas enteras; calibración en 2023-2025.
+## Fase 5: probabilidades
+**Estado: hecha** (25 dic 2026). No la rehagas.
+- probabilidades.py (campana con números clave; parametros.json clave "prob"), vivo.py (aplica Elo + QB + bajas a los
+  partidos por jugarse) y lineas.py (Lineas_NFL.cmd: momio justo según la línea y según Duela). No guarda nada.
+- Revisión 2023-2025: `python -m sports.nfl.probabilidades` (INVESTIGACION.md, sección 12).
+- Falta: ver una corrida real en Windows con ESPN (lesionados en vivo). Clima: sigue apagado.
 
-## Fase 6: página
+## Fase 6: página (SIGUE)
+- Reutiliza vivo.proyectar y las funciones de lineas.py; la página no debe recalcular el modelo.
+- Muestra los quarterbacks supuestos y los avisos de cada partido.
 - Pestaña NFL que lee docs/nfl.json (archivo aparte; no tocar datos.json de la NBA). Separar partidos por semana.
 - Captura manual de un momio (sin nombrar ninguna casa), guardada solo en el navegador.
 - Publicación: la NFL escribe su archivo antes de que actualizar.py haga `git add`. Si publica la NFL y falla,
@@ -94,5 +95,5 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
 
 ## Calendario
-La temporada regular 2026 está por terminar. Fases 1 a 4 hechas; 5 y 6 antes de
+La temporada regular 2026 está por terminar. Fases 1 a 5 hechas; la 6 antes de
 septiembre de 2027; la ventaja no se podrá juzgar antes de finales de la temporada 2027.

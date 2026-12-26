@@ -132,3 +132,10 @@
 - Margen 2023-2025: 10.08 contra 10.23 del Elo, cierre 9.79. Activado. Total: sin cambio. Sin ventaja contra la línea.
 - Probado: descarga real, examen, pruebas (59 NBA, 34 NFL). NO probado en Windows.
 - Pendiente: aplicarlo a partidos por jugarse (ESPN y previas.py). Sigue: fase 5.
+
+## NFL fase 5: probabilidades (25 dic 2026)
+- Lineas_NFL.cmd: partidos por jugarse con QB y lesionados, momio justo de líneas principales y alternas, y si un
+  momio paga lo justo. Archivos: sports/nfl/probabilidades.py, vivo.py, lineas.py.
+- Probado: pruebas (59 NBA, 44 NFL), 15 partidos reales con líneas de nflverse. NO probado: Windows ni lesionados
+  de ESPN en vivo (bloqueada donde se programó).
+- Sin ventaja demostrada. Sigue: fase 6 (pestaña NFL en la página).

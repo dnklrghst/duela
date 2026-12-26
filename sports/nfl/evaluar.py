@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from core import util
-from sports.nfl import ajustes, historial, modelo as m
+from sports.nfl import ajustes, historial, modelo as m, probabilidades
 
 AJUSTE = range(2016, 2023)
 EXAMEN = range(2023, 2026)
@@ -66,7 +66,10 @@ def ajustar(partidos, db, hablar):
          for p in base]))
     hablar("Ajustando quarterback y lesiones...")
     bajas = ajustes.ajustar(partidos, ajustes.datos(db), e, AJUSTE, hablar)
-    return {"modelo": mejor[1], "coef": mejor[2], "elo": mejor_elo, "peso_modelo": peso, "bajas": bajas}
+    par = {"modelo": mejor[1], "coef": mejor[2], "elo": mejor_elo, "peso_modelo": peso, "bajas": bajas}
+    hablar("Ajustando probabilidades...")
+    par["prob"] = probabilidades.ajustar(db, par)
+    return par
 
 
 def intervalo(partidos, diferencias, veces=4000):
