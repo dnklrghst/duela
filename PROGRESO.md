@@ -234,3 +234,10 @@
 - Poisson corregido por diferencia de goles. 26 de 40 mercados activos; total del partido apagado.
 - H1: el usuario da por buenas las líneas y momios guardados en su compu.
 - Probado: descarga real y pruebas. NO probado en Windows. La página todavía no muestra NHL. Sigue: H4.
+
+## NHL H4: pestaña NHL (26 dic 2026)
+- sports/nhl/pagina.py y docs/nhl.js: Partido, Jugadores (solo porteros y lesionados), Periodos y Rendimiento;
+  portero a mano, momio justo y revisar un momio (se guarda solo en el navegador).
+- Cada semana o antes de jugar: Cargar_NHL.cmd y luego Actualizar.cmd.
+- Probado: pruebas (63 NBA, 85 NFL, 39 NHL) y navegador con datos reales; líneas y porteros de la prueba inventados.
+  NO probado: Windows, ESPN en vivo, celular real ni página publicada. Sigue: H5.

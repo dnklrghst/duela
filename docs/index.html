@@ -157,15 +157,21 @@ html{scrollbar-color:var(--linea) var(--fondo)}.tira,.scroll{scrollbar-color:aut
 .arriba.dos{grid-template-columns:1fr 1fr}.arriba [hidden]{display:none}#nfl label select{width:100%}#nfl td small{color:var(--suave)}
 /* pestaña NFL (nfl.js): al abrirla se ocultan las partes de la NBA */
 main.en-nfl>nav,main.en-nfl>#cabeza,main.en-nfl>section{display:none}
+main.en-nhl>nav,main.en-nhl>#cabeza,main.en-nhl>section{display:none}
 .nfl-v{margin:6px 0;font-weight:700;font-size:.88rem}.nfl-v.ok{color:var(--ok)}.nfl-v.aviso{color:var(--aviso)}.nfl-v.mal{color:var(--mal)}
 #nfl button[data-nf=guardar],#nfl button[data-nf=quitar]{border:1px solid var(--linea);border-radius:10px;padding:6px 14px;background:var(--panel2);font-weight:700}
 #nfl .arriba input,#nfl .arriba select{width:100%}#nfl .marcador{align-items:start}
+/* pestaña NHL (nhl.js) */
+#nhl label select,#nhl .arriba input{width:100%}#nhl .marcador{align-items:start}#nhl .arriba label{min-width:0}#nhl .arriba label span{display:block}
+#nhl button[data-nh=guardar],#nhl button[data-nh=quitar]{border:1px solid var(--linea);border-radius:10px;padding:6px 14px;background:var(--panel2);font-weight:700}
+#nhl tr.apagado td,#nhl .tres.apagado{opacity:.55}#nhl .cols.tresc{grid-template-columns:repeat(3,1fr)}#nhl table.chica td,#nhl table.chica th{white-space:normal;font-size:.76rem;padding:6px 2px}
+#nhl table em.ficha{font-style:normal;font-weight:500;margin:0 0 0 4px}
 </style>
 </head>
 <body>
 <main>
 <header><img src="favicon.svg?v=2" alt="" width="34" height="34"><div class="marca">DUELA<small>DEPORTES</small></div><button id="tema" aria-label="Cambiar tema" title="Cambiar tema">◐</button></header>
-<div class="deportes"><button data-d="nba" aria-current="page">NBA</button><button data-d="nfl">NFL<small>práctica</small></button><button disabled>NHL<small>pronto</small></button><button disabled>Soccer<small>pronto</small></button></div>
+<div class="deportes"><button data-d="nba" aria-current="page">NBA</button><button data-d="nfl">NFL<small>práctica</small></button><button data-d="nhl">NHL<small>práctica</small></button><button disabled>Soccer<small>pronto</small></button></div>
 <nav>
 <button data-v="partidos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg>Partidos</button>
 <button data-v="picks"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Picks</button>
@@ -174,6 +180,7 @@ main.en-nfl>nav,main.en-nfl>#cabeza,main.en-nfl>section{display:none}
 <button data-v="guia"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/></svg>Guía</button>
 </nav>
 <div id="nfl" hidden></div>
+<div id="nhl" hidden></div>
 <div id="cabeza">
 <h1 id="titulo">Cargando…</h1>
 <p class="estado" id="estado"></p>
@@ -545,6 +552,7 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
+<script src="nhl.js?v=1"></script>
 <script src="nfl.js?v=7"></script>
 </body>
 </html>

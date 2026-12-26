@@ -47,5 +47,13 @@
   "rol_partidos": 3,
   "rol_dif": 4,
   "ajuste_marcador": 0.5
+ },
+ "nhl": {
+  "margen_momio": 0.05,
+  "dif_error": 0.2,
+  "alerta_mercado": 0.12,
+  "dias_historial_viejo": 3,
+  "goles_min": 1.8,
+  "goles_max": 5.0
  }
 }

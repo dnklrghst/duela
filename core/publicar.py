@@ -77,7 +77,7 @@ def publicar(raiz, mensaje, rama="main", archivo_generado="docs/datos.json", hab
         r = git(["pull", "--rebase", "origin", rama], raiz)
         if r.returncode != 0:
             pendientes = conflictos(raiz)
-            if pendientes and all(x in (archivo_generado, "docs/nfl.json") or x.startswith("docs/picks/")
+            if pendientes and all(x in (archivo_generado, "docs/nfl.json", "docs/nhl.json") or x.startswith("docs/picks/")
                                   for x in pendientes):
                 hablar("   Otra copia publicó antes; conservo los archivos generados más nuevos.")
                 for x in pendientes:

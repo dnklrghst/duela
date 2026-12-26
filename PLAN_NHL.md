@@ -77,9 +77,19 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
   calcular entradas() una sola vez. Líneas distintas a las probadas no tienen calibración: rotularlas.
 - Probado: descarga real, examen y pruebas. NO probado en Windows.
 
-### H4. Pestaña NHL en la página. Estado: PENDIENTE
+### H4. Pestaña NHL en la página. Estado: HECHA (26 dic 2026)
 - Misma estética y menú con iconos: Partido, Jugadores, Periodos, Rendimiento. Elegir portero a mano si no hay dato.
 - Momio justo y revisar un momio propio.
+
+- Hecho: sports/nhl/pagina.py (escribe docs/nhl.json; lo llama Actualizar.cmd), docs/nhl.js y tests/test_pagina.py.
+  Cambios pequeños en docs/index.html, core/publicar.py y config.json (apartado "nhl").
+- Guarda fotos del pronóstico antes del partido (tabla fotos en datos/nhl.sqlite, no se pueden cambiar).
+- Portero: se usa solo si ESPN lo marca confirmado; si no, el habitual. En este modelo pesa centésimas de gol.
+- Solo las líneas de H3 (puck line 1.5, total 5.5/6.5, equipo 2.5/3.5 y las de periodo). Otras líneas: no.
+- Para H5: la sección Jugadores solo muestra porteros y lesionados. Las bajas todavía no cambian nada.
+- Para H8: fotos tiene p (porteros elegidos), p_base (habituales) y la línea; falta calificarlas.
+- Probado: historial real 2011-2027, calendario real con líneas, porteros y bajas INVENTADOS, navegador a 360, 390
+  y 895 px; NBA y NFL se ven igual (salvo el botón NHL). NO probado: Windows, ESPN en vivo, celular ni página publicada.
 
 ### H5. Proyecciones de jugador. Estado: PENDIENTE
 - Minutos (toi) esperados x producción por minuto, contra el rival; power play aparte.
