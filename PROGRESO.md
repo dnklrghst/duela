@@ -139,3 +139,16 @@
 - Probado: pruebas (59 NBA, 44 NFL), 15 partidos reales con líneas de nflverse. NO probado: Windows ni lesionados
   de ESPN en vivo (bloqueada donde se programó).
 - Sin ventaja demostrada. Sigue: fase 6 (pestaña NFL en la página).
+
+## NFL fase 6 parte 1: datos para la página (25 dic 2026)
+- sports/nfl/pagina.py escribe docs/nfl.json (usa vivo.proyectar y las cuentas de lineas.py; no usa internet).
+  Actualizar.cmd lo corre antes de actualizar.py. core/publicar.py resuelve también conflictos de docs/nfl.json.
+- Probado con datos reales de nflverse (15 partidos). NO probado: Windows ni ESPN en vivo (bloqueada).
+- Sigue: parte 2 (pestaña NFL).
+
+## NFL fase 6 parte 2: pestaña NFL (25 dic 2026). Fase 6 hecha.
+- docs/nfl.js (nuevo) y cambios pequeños en docs/index.html: partidos por semana, Duela contra la línea, quarterbacks
+  y avisos, captura de un momio (solo en el navegador) y líneas alternas con momio justo.
+- Probado: 59 pruebas NBA y 49 NFL; navegador a 390 px con datos reales de nflverse; las pestañas NBA se ven idénticas;
+  sin nfl.json la página funciona. NO probado: Windows, celular real, página publicada ni ESPN en vivo.
+- Sigue: fase 7 (medir ventaja). Cada semana: Cargar_NFL.cmd y luego Actualizar.cmd.

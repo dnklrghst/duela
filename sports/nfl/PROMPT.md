@@ -76,16 +76,14 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 - Revisión 2023-2025: `python -m sports.nfl.probabilidades` (INVESTIGACION.md, sección 12).
 - Falta: ver una corrida real en Windows con ESPN (lesionados en vivo). Clima: sigue apagado.
 
-## Fase 6: página (SIGUE)
-- Reutiliza vivo.proyectar y las funciones de lineas.py; la página no debe recalcular el modelo.
-- Muestra los quarterbacks supuestos y los avisos de cada partido.
-- Pestaña NFL que lee docs/nfl.json (archivo aparte; no tocar datos.json de la NBA). Separar partidos por semana.
-- Captura manual de un momio (sin nombrar ninguna casa), guardada solo en el navegador.
-- Publicación: la NFL escribe su archivo antes de que actualizar.py haga `git add`. Si publica la NFL y falla,
-  la NBA sube igual. Revisar la resolución de conflictos de core/publicar.py (hoy solo resuelve datos.json y picks).
-- Pruebas: la pestaña NBA se ve igual que antes; sin nfl.json la página funciona; vista a 390 px.
+## Fase 6: página
+**Estado: hecha** (25 dic 2026). No la rehagas.
+- pagina.py escribe docs/nfl.json (Actualizar.cmd lo corre antes de actualizar.py); docs/nfl.js pinta la pestaña.
+- La página no calcula el modelo: recibe la distribución de resultados y solo suma. Las cuentas y el veredicto
+  repiten lineas.py (tests/test_pagina.py las compara si hay Node).
+- Falta: verla publicada en el celular del usuario y una corrida en Windows.
 
-## Fase 7: medir ventaja
+## Fase 7: medir ventaja (SIGUE)
 - Fotos de cada proyección, apertura y cierre; cuánto se movió la línea a favor (CLV); resultados por mercado.
 - Misma compuerta que la NBA (200 casos y prueba fuera de muestra). Mientras tanto, todo dice "práctica".
 - Reutilizar la lógica de sports/nba/ventaja.py solo copiando lo necesario o moviéndola a core/ con las pruebas
@@ -95,5 +93,5 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
 
 ## Calendario
-La temporada regular 2026 está por terminar. Fases 1 a 5 hechas; la 6 antes de
-septiembre de 2027; la ventaja no se podrá juzgar antes de finales de la temporada 2027.
+La temporada regular 2026 está por terminar. Fases 2 a 6 hechas (a la 1 le falta una
+semana completa de líneas); la ventaja no se podrá juzgar antes de finales de la temporada 2027.

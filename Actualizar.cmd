@@ -14,6 +14,8 @@ if not defined PY (
 %PY% -c "import pypdf, numpy" >nul 2>&1 || %PY% -m pip install --quiet pypdf numpy
 %PY% -m sports.nfl.recolector
 set "NFL=%errorlevel%"
+%PY% -m sports.nfl.pagina
+if errorlevel 1 set "NFL=1"
 echo.
 %PY% actualizar.py %*
 set "COD=%errorlevel%"

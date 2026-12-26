@@ -68,23 +68,33 @@ def medio(x):
     return math.floor(x * 2 + 0.5) / 2
 
 
-def escalera(juego, prob):
-    """Líneas principal y alternas con su momio justo."""
+def peldanos(juego, prob):
+    """Líneas principal y alternas con su momio justo.
+    (fuente, [(línea local, justo local, justo visita)], [(total, justo más, justo menos)])"""
     base = "linea" if juego["linea"] else "duela"
     mar, tot = distribuciones(juego, prob)[base]
     spread = juego["linea"]["spread_local"] if juego["linea"] else medio(-juego["margen"])
     total = juego["linea"]["total"] if juego["linea"] else medio(juego["total_duela"])
-    texto = ["Líneas y momio justo, según %s:" % ("la línea" if base == "linea" else "Duela")]
+    margenes, totales = [], []
     for d in (-7, -3.5, -1, 0, 1, 3.5, 7):
         li = medio(spread + d)
         a, b = pr.del_lado(mar, li), pr.del_lado(mar, -li, -1)
-        texto.append("  %s %+5g  justo %5.2f     %s %+5g  justo %5.2f" % (
-            juego["local"], li + 0.0, pr.momio_justo(*a[:2]), juego["visita"], 0.0 - li, pr.momio_justo(*b[:2])))
+        margenes.append((li + 0.0, pr.momio_justo(*a[:2]), pr.momio_justo(*b[:2])))
     for d in (-7, -3.5, 0, 3.5, 7):
         li = medio(total + d)
         a, b = pr.total_lado(tot, li, True), pr.total_lado(tot, li, False)
-        texto.append("  Más de %g  justo %5.2f     Menos de %g  justo %5.2f" % (
-            li, pr.momio_justo(*a[:2]), li, pr.momio_justo(*b[:2])))
+        totales.append((li, pr.momio_justo(*a[:2]), pr.momio_justo(*b[:2])))
+    return base, margenes, totales
+
+
+def escalera(juego, prob):
+    base, margenes, totales = peldanos(juego, prob)
+    texto = ["Líneas y momio justo, según %s:" % ("la línea" if base == "linea" else "Duela")]
+    for li, a, b in margenes:
+        texto.append("  %s %+5g  justo %5.2f     %s %+5g  justo %5.2f" % (
+            juego["local"], li, a, juego["visita"], 0.0 - li, b))
+    for li, a, b in totales:
+        texto.append("  Más de %g  justo %5.2f     Menos de %g  justo %5.2f" % (li, a, li, b))
     return "\n".join(texto)
 
 
