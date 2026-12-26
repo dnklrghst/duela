@@ -12,4 +12,5 @@ if not defined PY (
   exit /b 1
 )
 %PY% -m sports.nfl.historial
+%PY% -m sports.nfl.ajustes
 pause

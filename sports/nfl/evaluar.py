@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from core import util
-from sports.nfl import historial, modelo as m
+from sports.nfl import ajustes, historial, modelo as m
 
 AJUSTE = range(2016, 2023)
 EXAMEN = range(2023, 2026)
@@ -64,7 +64,9 @@ def ajustar(partidos, db, hablar):
     peso = min((i / 20 for i in range(21)), key=lambda w: media(
         [abs(margen(p) - (w * m.proyectar(car[p["game_id"]], mejor[2])[0] + (1 - w) * e[p["game_id"]]))
          for p in base]))
-    return {"modelo": mejor[1], "coef": mejor[2], "elo": mejor_elo, "peso_modelo": peso}
+    hablar("Ajustando quarterback y lesiones...")
+    bajas = ajustes.ajustar(partidos, ajustes.datos(db), e, AJUSTE, hablar)
+    return {"modelo": mejor[1], "coef": mejor[2], "elo": mejor_elo, "peso_modelo": peso, "bajas": bajas}
 
 
 def intervalo(partidos, diferencias, veces=4000):
@@ -95,6 +97,8 @@ def examinar(partidos, db, par):
         "Mezcla EPA+Elo": [w * pm[p["game_id"]][0] + (1 - w) * e[p["game_id"]] for p in g],
         "Linea de cierre": [p["spread_line"] for p in g],
     }
+    v = ajustes.variables(partidos, ajustes.datos(db), par["bajas"]["conf"])
+    margenes["Elo + QB y bajas"] = [ajustes.margen(e[p["game_id"]], v[p["game_id"]], par["bajas"]["coef"]) for p in g]
     totales = {
         "Promedio de liga": [car[p["game_id"]]["promedio"] for p in g],
         "Modelo EPA": [pm[p["game_id"]][1] for p in g],
@@ -119,7 +123,7 @@ def decidir(res):
     """Regla fijada antes de mirar el examen: reemplaza al Elo solo si TODO el intervalo de la mejora es positivo.
     Entre los que lo logren, el de menor error."""
     ganan = [(f["error"], n) for n, f in res["margen"].items()
-             if n in ("Modelo EPA", "Mezcla EPA+Elo") and f["ic90"][0] > 0]
+             if n in ("Modelo EPA", "Mezcla EPA+Elo", "Elo + QB y bajas") and f["ic90"][0] > 0]
     return min(ganan)[1] if ganan else "Elo"
 
 
@@ -138,7 +142,7 @@ def informe(res):
     lineas += ["", "Para el margen se usa: " + decidir(res)]
     f = res["total"]["Modelo EPA"]
     lineas.append("Para el total se usa: " + ("Modelo EPA" if f["ic90"][0] > 0 else "Promedio de liga"))
-    lineas.append("No conoce quarterback ni lesiones. No hay ninguna ventaja demostrada contra las casas.")
+    lineas.append("El examen de QB usa al titular que sí inició. No hay ninguna ventaja demostrada contra las casas.")
     return "\n".join(lineas)
 
 
@@ -148,7 +152,8 @@ def principal(argv, raiz=util.RAIZ, hablar=util.hablar):
         partidos = m.cargar_partidos(db)
         hay = {s for s, in db.execute("SELECT DISTINCT season FROM jugadas")}
         faltan = [a for a in range(m.DESDE, EXAMEN[-1] + 1) if a not in hay]
-        if not partidos or faltan:
+        info = ajustes.datos(db)
+        if not partidos or faltan or not info[1] or not info[2]:
             hablar("Falta el historial. Corre primero Cargar_NFL.cmd.")
             return 1
         if "--ajustar" in argv:

@@ -232,20 +232,22 @@ function opciones(p){
  o.push({n:v+" gana",p:(100-q.prob_local)/100,e:0},{n:h+" gana",p:q.prob_local/100,e:0});
  return o;
 }
+// lo capturado antes en cualquiera de los dos campos sigue apareciendo
+const momioGuardado=(d,i)=>{const m=d.m||{};return num(m[i+"M"]??m[i+"B"]??m[i+"S"])};
 function juicio(o,i,d){
- const ms=[["Betway",num((d.m||{})[i+"B"])],["Stake",num((d.m||{})[i+"S"])]].filter(a=>a[1]>1).sort((a,b)=>b[1]-a[1]);
+ const m=momioGuardado(d,i);
  if(o.p==null)return{t:"Escribe la línea"};
  const min=Math.max(1.01,(1.05-o.e)/o.p);
- if(!ms.length)return{min,t:""};
- const [casa,m]=ms[0],ev=o.p*m+o.e-1,paga=ms.length>1&&ms[0][1]>ms[1][1]?`Paga mejor ${casa}. `:"";
+ if(!(m>1))return{min,t:""};
+ const ev=o.p*m+o.e-1;
  const r=Math.abs(o.p-(1-o.e)/m)>.2?"Posible error: difiere demasiado del momio.":ev<.05?"No conviene.":"<b>Ventaja solo en papel</b> (no comprobada contra casas).";
- return{min,casa,m,t:paga+r+` Retorno esperado ${(100*ev).toFixed(0)}%.`};
+ return{min,m,t:r+` Retorno esperado ${(100*ev).toFixed(0)}%.`};
 }
 let lineaAbierta=false;
 function lineaManual(p){
  if(!p.duela||p.estado!=="pre")return "";
  const d=miLinea(p),campo=(k,t,extra)=>`<label>${t}<input data-l="${k}" type="number" inputmode="decimal" step="0.5" ${extra||""} value="${esc(d[k]??"")}"></label>`;
- const filas=opciones(p).map((o,i)=>`<div class="lin"><div class="cab"><b data-n="${i}"></b><span data-p="${i}"></span></div><div class="riel"><i data-b="${i}" style="background:var(--acento)"></i></div><div class="ent">${["B","S"].map(c=>`<input data-mm="${i}${c}" type="number" inputmode="decimal" step="0.01" min="1" placeholder="Momio ${c==="B"?"Betway":"Stake"}" value="${esc((d.m||{})[i+c]??"")}">`).join("")}</div><div class="ver" data-v2="${i}"></div></div>`).join("");
+ const filas=opciones(p).map((o,i)=>`<div class="lin"><div class="cab"><b data-n="${i}"></b><span data-p="${i}"></span></div><div class="riel"><i data-b="${i}" style="background:var(--acento)"></i></div><div class="ent"><input data-mm="${i}M" type="number" inputmode="decimal" step="0.01" min="1" placeholder="Momio" value="${esc(momioGuardado(d,i)??"")}"></div><div class="ver" data-v2="${i}"></div></div>`).join("");
  return `<details id="lm"${lineaAbierta?" open":""}><summary>Capturar mi línea del partido</summary><div class="arriba"><label>Favorito<select data-l="fav"><option value="local"${d.fav!=="visita"?" selected":""}>${esc(p.local)}</option><option value="visita"${d.fav==="visita"?" selected":""}>${esc(p.visita)}</option></select></label>${campo("pts","Spread (puntos)",'min="0"')}${campo("total","Total")}</div>${filas}<p class="rango">Las probabilidades de spread y total son una estimación a partir del error pasado de Duela. Se guarda solo en este celular. <button id="lexp">Exportar</button></p></details>`;
 }
 function calcularLinea(){
@@ -288,7 +290,7 @@ function estimadoEquipos(p){
 }
 const leerEq=()=>{try{return JSON.parse(localStorage.getItem("duela_equipo"))||{}}catch(e){return{}}};
 function guardarEq(p,lista){const t=leerEq();t[clavePartido(p)]=lista;const c=Object.keys(t).sort();c.slice(0,Math.max(0,c.length-60)).forEach(k=>delete t[k]);try{localStorage.setItem("duela_equipo",JSON.stringify(t))}catch(e){alert("Este navegador no permite guardar.")}}
-let borrador={mer:"reb",quien:"visita",casa:"Betway"};
+let borrador={mer:"reb",quien:"visita"};
 function proyEq(p,mer,quien){ // [media, desviación]
  const x=p.estimado,m=datos.modelo_equipo,q=p.duela,t=datos.prueba&&datos.prueba.duela;
  if(mer==="pts"){if(!q)return null;return quien==="total"?[q.total,t?1.2533*t.error_total:19]:[q[quien],m.sd_puntos]}
@@ -306,14 +308,14 @@ function listaEq(p){
  const l=(leerEq()[clavePartido(p)]||[]).map((a,i)=>({a,i,e:evaluarEq(p,a)})).filter(y=>y.e).sort((c,d)=>(c.e.dif>.2)-(d.e.dif>.2)||d.e.ev-c.e.ev);
  if(!l.length)return '<p class="rango">Aún no has agregado líneas para este partido.</p>';
  return l.map(({a,i,e},n)=>{const [c,t]=veredicto(e),quien=a.quien==="total"?"Total del partido":p[a.quien];
-  return `<div class="lin"><div class="cab"><b>${n+1}. ${esc(quien)} · ${nomEst(a.mer)} ${e.lado.toLowerCase()} de ${a.linea}</b><span><b>${Math.round(100*e.p)}%</b></span></div><div class="riel"><i style="width:${100*e.p}%;background:var(--acento)"></i></div><div class="ver"><b class="${c}">${t}</b> · ${esc(a.casa)} ${e.momio.toFixed(2)} · esperado ${n1(e.media)} · mín. ${e.min.toFixed(2)} · retorno ${(100*e.ev).toFixed(0)}% <button data-eqanota="${i}">Anotar</button> <button data-eqborra="${i}">Quitar</button></div></div>`}).join("");
+  return `<div class="lin"><div class="cab"><b>${n+1}. ${esc(quien)} · ${nomEst(a.mer)} ${e.lado.toLowerCase()} de ${a.linea}</b><span><b>${Math.round(100*e.p)}%</b></span></div><div class="riel"><i style="width:${100*e.p}%;background:var(--acento)"></i></div><div class="ver"><b class="${c}">${t}</b> · momio ${e.momio.toFixed(2)} · esperado ${n1(e.media)} · mín. ${e.min.toFixed(2)} · retorno ${(100*e.ev).toFixed(0)}% <button data-eqanota="${i}">Anotar</button> <button data-eqborra="${i}">Quitar</button></div></div>`}).join("");
 }
 function capturaEquipo(p){
  if(p.estado!=="pre"||!datos.modelo_equipo)return "";
  const b=borrador,op=(k,t,sel)=>`<option value="${k}"${k===sel?" selected":""}>${esc(t)}</option>`,num=(k,t,paso)=>`<label>${t}<input data-eq="${k}" type="number" inputmode="decimal" step="${paso}" value="${esc(b[k]??"")}"></label>`;
  const bajas=Object.values(p.bajas||{}).flat().filter(j=>/out/i.test(j.estado)).length;
  return `<div class="panel"><h3>¿Cuál línea de equipo conviene?</h3><p class="nota">Copia la línea de tu casa. Se ordenan de mejor a peor y se guardan solo en este navegador.${bajas?` <b>Hoy hay ${bajas} baja(s) confirmada(s)</b>: el estimado de equipo no las descuenta.`:""}</p>
- <div class="arriba"><label>Estadística<select data-eq="mer">${MEQ.map(k=>op(k,nomEst(k),b.mer)).join("")}</select></label><label>De quién<select data-eq="quien">${[["visita",p.visita],["local",p.local],["total","Total del partido"]].map(([k,t])=>op(k,t,b.quien)).join("")}</select></label><label>Casa<select data-eq="casa">${["Betway","Stake"].map(k=>op(k,k,b.casa)).join("")}</select></label>
+ <div class="arriba"><label>Estadística<select data-eq="mer">${MEQ.map(k=>op(k,nomEst(k),b.mer)).join("")}</select></label><label>De quién<select data-eq="quien">${[["visita",p.visita],["local",p.local],["total","Total del partido"]].map(([k,t])=>op(k,t,b.quien)).join("")}</select></label>
  ${num("linea","Línea","0.5")}${num("mas","Momio más","0.01")}${num("menos","Momio menos","0.01")}</div>
  <button id="eqadd">Agregar línea</button> <span class="rango" id="eqmsg"></span><div id="eqlist">${listaEq(p)}</div><p class="nota">Las probabilidades se probaron con líneas inventadas alrededor del estimado, no contra líneas reales: <b>no hay ventaja comprobada contra las casas</b>.</p></div>`;
 }
@@ -323,11 +325,11 @@ document.addEventListener("click",e=>{
  const lista=leerEq()[clavePartido(p)]||[];
  if(e.target.id==="eqadd"){const L=num(borrador.linea),mas=num(borrador.mas),menos=num(borrador.menos);
   if(L==null||L<0||(L*2)%1||!(mas>1||menos>1)){$("eqmsg").textContent="Escribe la línea (entera o .5) y al menos un momio mayor que 1.";return}
-  guardarEq(p,[...lista,{mer:borrador.mer,quien:borrador.quien,casa:borrador.casa,linea:L,mas,menos}]);
+  guardarEq(p,[...lista,{mer:borrador.mer,quien:borrador.quien,linea:L,mas,menos}]);
   borrador.linea=borrador.mas=borrador.menos="";$("eqmsg").textContent="Agregada ✓";document.querySelectorAll('input[data-eq]').forEach(x=>x.value="");$("eqlist").innerHTML=listaEq(p)}
  else if(d.eqborra!=null){guardarEq(p,lista.filter((_,i)=>i!==+d.eqborra));$("eqlist").innerHTML=listaEq(p)}
  else if(d.eqanota!=null){const a=lista[+d.eqanota],r=evaluarEq(p,a);
-  guardar([...leer(),{fecha:datos.jornada,jugador:a.quien==="total"?p.visita+" @ "+p.local:p[a.quien],mercado:nomEst(a.mer),lado:r.lado.toLowerCase(),linea:a.linea,casa:a.casa,momio:r.momio,p:+r.p.toFixed(3),monto:1,resultado:"pendiente"}]);
+  guardar([...leer(),{fecha:datos.jornada,jugador:a.quien==="total"?p.visita+" @ "+p.local:p[a.quien],mercado:nomEst(a.mer),lado:r.lado.toLowerCase(),linea:a.linea,casa:"",momio:r.momio,p:+r.p.toFixed(3),monto:1,resultado:"pendiente"}]);
   registro();e.target.textContent="Anotado ✓";delete e.target.dataset.eqanota}
 });
 function queCambio(p){
@@ -379,7 +381,7 @@ function bloquePicks(p){
  const x=p.picks;if(!x)return `<div class="panel"><h3>Picks</h3><p class="nota">${p.picks_archivo?"Cargando picks…":p.estado==="pre"?"Sin picks: faltan datos de jugadores.":"El partido ya empezó; las líneas vencidas no se muestran."}</p></div>`;
  const e=x.embudo;
  return `${AVISO}${rejilla(x.lista.filter(c=>c.seccion===filtro))}<details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details>
-<div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cB" type="number" step="0.01" min="1" placeholder="Momio Betway"> <input id="cS" type="number" step="0.01" min="1" placeholder="Momio Stake"></p><p id="cr" class="nota">Escribe la línea y al menos un momio exacto.</p><p><button id="cg">Anotar como tomado</button></p><details><summary>Referencia por línea</summary><div id="ref"></div></details></div>`;
+<div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cM" type="number" step="0.01" min="1" placeholder="Momio"></p><p id="cr" class="nota">Escribe la línea y el momio exacto.</p><p><button id="cg">Anotar como tomado</button></p><details><summary>Referencia por línea</summary><div id="ref"></div></details></div>`;
 }
 function vistaPicks(){
  const ps=datos.partidos||[];
@@ -395,17 +397,17 @@ let revisado=null;
 function revisar(){
  const x=(datos.partidos||[])[elegido]?.picks;revisado=null;if(!x||!$("cj"))return;
  const j=x.jugadores[+$("cj").value],c=j&&j.curvas[$("cm").value],L=parseFloat($("cL").value),lado=$("cl").value;
- const casas=[["Betway",parseFloat($("cB").value)],["Stake",parseFloat($("cS").value)]].filter(a=>a[1]>1).sort((a,b)=>b[1]-a[1]);
+ const m=parseFloat($("cM").value);
  const um=c?c.s.map((v,i)=>{const linea=c.k+i+.5,q=prob(c,linea,lado).p;return{linea,q}}).filter(a=>a.q>=.3&&a.q<=.91):[];
  $("ref").innerHTML=um.length?`<p><small><b>Referencia</b> (${lado} de): ${um.map(a=>`${a.linea}: ${Math.round(a.q*100)}%, mín. ${((1+x.margen_momio)/a.q).toFixed(2)}`).join(" · ")}</small></p>`:"";
  if(!c){$("cr").textContent="Sin proyección para ese mercado.";return}
- if(!(L>=0)||!casas.length||(L*2)%1){$("cr").textContent="Escribe la línea (entera o .5) y al menos un momio exacto.";return}
- const {p,emp}=prob(c,L,lado),[casa,m]=casas[0],ev=p*m+emp-1,implicita=(1-emp)/m,cal=(j.cal[$("cm").value]||[]).includes(String(Math.floor(Math.min(p,.999)*10)*10));
+ if(!(L>=0)||!(m>1)||(L*2)%1){$("cr").textContent="Escribe la línea (entera o .5) y el momio exacto.";return}
+ const {p,emp}=prob(c,L,lado),ev=p*m+emp-1,implicita=(1-emp)/m,cal=(j.cal[$("cm").value]||[]).includes(String(Math.floor(Math.min(p,.999)*10)*10));
  const v=c.u.filter(a=>a!==L),k=v.filter(a=>lado==="más"?a>L:a<L).length,contra=v.length>=8&&Math.abs(k-v.length*p)>x.historial_z*Math.sqrt(v.length*p*(1-p));
  const nec=c.m>0?(Math.floor(L)+1)/(c.m/j.min):null,conTiros=/pts|tri|pra|pr|pa/.test($("cm").value)&&$("cm").value!=="ra";
  const veredicto=Math.abs(p-implicita)>x.error_posible?"Posible error: difiere demasiado del momio. No recomendado.":ev<x.margen_momio?"No conviene.":cal&&!contra&&!j.preliminar&&j.calidad!=="C"?"Recomendado.":contra?"Hay ventaja en papel, pero su historial no coincide: no recomendado.":"Hay ventaja en papel, pero es práctica: no recomendado todavía.";
- $("cr").innerHTML=`<b>${veredicto}</b><br>Probabilidad ${Math.round(p*100)}%${emp?`, empate ${Math.round(emp*100)}%`:""} · mejor pago: ${casa} ${m.toFixed(2)} · retorno esperado ${(ev*100).toFixed(0)}%<br>Se proyectan ${j.min} min y ${j.tiros} tiros · calidad ${j.calidad}: ${esc(j.razon)}${j.preliminar?" · preliminar":""}<br>Historial: ${k} de ${v.length}${nec?`<br>A su ritmo proyectado, la línea equivale a ~${Math.round(nec)} min${conTiros?` y ~${Math.round(nec*j.tiros/j.min)} tiros`:""}`:""}`;
- revisado={fecha:datos.jornada,jugador:j.jugador,mercado:$("cm").value,lado,linea:L,casa,momio:m,p:+p.toFixed(3),monto:1,resultado:"pendiente"};
+ $("cr").innerHTML=`<b>${veredicto}</b><br>Probabilidad ${Math.round(p*100)}%${emp?`, empate ${Math.round(emp*100)}%`:""} · momio ${m.toFixed(2)} · retorno esperado ${(ev*100).toFixed(0)}%<br>Se proyectan ${j.min} min y ${j.tiros} tiros · calidad ${j.calidad}: ${esc(j.razon)}${j.preliminar?" · preliminar":""}<br>Historial: ${k} de ${v.length}${nec?`<br>A su ritmo proyectado, la línea equivale a ~${Math.round(nec)} min${conTiros?` y ~${Math.round(nec*j.tiros/j.min)} tiros`:""}`:""}`;
+ revisado={fecha:datos.jornada,jugador:j.jugador,mercado:$("cm").value,lado,linea:L,casa:"",momio:m,p:+p.toFixed(3),monto:1,resultado:"pendiente"};
 }
 function registro(){
  const r=leer(),hechas=r.filter(a=>a.resultado!=="pendiente"),apostado=hechas.reduce((s,a)=>s+a.monto,0),neto=hechas.reduce((s,a)=>s+a.monto*(a.resultado==="ganada"?a.momio-1:a.resultado==="perdida"?-1:0),0);
@@ -420,11 +422,11 @@ document.addEventListener("toggle",e=>{if(e.target.id==="lm")lineaAbierta=e.targ
 document.addEventListener("click",e=>{
  const p=datos&&(datos.partidos||[])[elegido],i=e.target.dataset&&e.target.dataset.anota;
  if(p&&i!=null){const o=opciones(p)[+i],j=juicio(o,+i,miLinea(p));
-  guardar([...leer(),{fecha:datos.jornada,jugador:p.visita+" @ "+p.local,mercado:"Partido",lado:o.n,linea:"",casa:j.casa,momio:j.m,p:+o.p.toFixed(3),monto:1,resultado:"pendiente"}]);
+  guardar([...leer(),{fecha:datos.jornada,jugador:p.visita+" @ "+p.local,mercado:"Partido",lado:o.n,linea:"",casa:"",momio:j.m,p:+o.p.toFixed(3),monto:1,resultado:"pendiente"}]);
   registro();e.target.textContent="Anotado ✓";e.target.removeAttribute("data-anota")}
  if(e.target.id==="lexp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(leerLineas(),null,1)],{type:"application/json"}));a.download="mis_lineas.json";a.click()}
 });
-document.addEventListener("input",e=>{if(["cj","cm","cl","cL","cB","cS"].includes(e.target.id))revisar()});
+document.addEventListener("input",e=>{if(["cj","cm","cl","cL","cM"].includes(e.target.id))revisar()});
 document.addEventListener("change",e=>{const d=e.target.dataset||{},r=leer();if(d.m!=null)r[d.m].monto=Math.max(0,+e.target.value||0);else if(d.r!=null)r[d.r].resultado=e.target.value;else return;guardar(r);registro()});
 document.addEventListener("click",e=>{
  if(e.target.id==="cg"){revisar();if(revisado){guardar([...leer(),revisado]);registro();$("cr").innerHTML+="<br>Anotado en Mi registro."}}

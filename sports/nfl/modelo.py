@@ -3,7 +3,7 @@
 Cada semana se proyecta SOLO con partidos de fechas anteriores al primer partido de esa semana.
 Modelo: puntos esperados por jugada (EPA) de cada ofensiva y defensiva, ajustados por el rival, pesando más lo
 reciente. Referencias: "el local gana por N", Elo con margen y la línea de cierre.
-No conoce quarterback ni lesiones (eso es la fase 4).
+El ajuste por quarterback y lesiones está en ajustes.py.
 """
 import math
 
@@ -13,7 +13,7 @@ LOCALIA_N = 800       # partidos previos (unas 3 temporadas) para estimar cuánt
 
 def cargar_partidos(db):
     cols = ("game_id", "season", "week", "gameday", "home_team", "away_team", "home_score", "away_score",
-            "location", "spread_line", "total_line")
+            "location", "spread_line", "total_line", "home_qb_id", "away_qb_id")
     filas = db.execute("SELECT %s FROM partidos WHERE season>=? ORDER BY gameday, game_id" % ",".join(cols),
                        (DESDE,)).fetchall()
     return [dict(zip(cols, f)) for f in filas]

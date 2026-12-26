@@ -87,7 +87,7 @@ El proyecto anterior fallaba al publicar, así que esto va primero.
 
 **Cálculo:** primero los minutos, con escenarios normal, paliza, faltas y regreso con límite; después volumen y eficiencia según quién juega, quién falta y el rival. Mostrar la probabilidad de empate en líneas enteras y lo que el jugador necesita para cumplir (minutos y tiros).
 
-**La lista se genera sola, para todos los partidos y sin depender de Stake.** No debe exigir que el usuario escriba una línea para ver candidatos.
+**La lista se genera sola, para todos los partidos y sin depender de ninguna casa.** No debe exigir que el usuario escriba una línea para ver candidatos.
 
 - **Referencia:** probabilidad por umbral y momio mínimo (1 ÷ probabilidad, más 5%). Sin umbrales absurdos que ninguna casa ofrece.
 - **Candidato:** contra una línea probable estimada con la mediana reciente, rotulada como estimación.
@@ -107,9 +107,7 @@ Sin momio capturado, los candidatos se ubican según su momio mínimo y se rotul
 - Calibración con partidos pasados por estadística y banda. “Recomendado” exige al menos 200 casos y diferencia menor a 3 puntos; hasta entonces, “práctica”. No exigir precios históricos.
 - Avisar que los picks del mismo partido están relacionados y que combinar baja mucho la probabilidad.
 
-**Captura desde el celular:** escribir línea y momio de Betway y de Stake en la página, ver al instante si conviene y cuál paga mejor. Se guarda solo en ese navegador, con exportación. “Mi registro” anota lo tomado, el resultado y el retorno real.
-
-Stake automático es opcional, apagado por defecto, nunca bloquea y se avisa que puede incumplir sus términos o diferir de Stake.mx.
+**Captura desde el celular:** escribir línea y momio en la página y ver al instante si conviene. Se guarda solo en ese navegador, con exportación. “Mi registro” anota lo tomado, el resultado y el retorno real.
 
 **Para continuar:** hay candidatos en los partidos con datos o una explicación clara.
 

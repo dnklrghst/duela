@@ -108,7 +108,7 @@ bastante mejor que contra el cierre, donde su error casi empata con el de la lí
 - Descarga de lesiones y plantillas de nflverse (la de jugada por jugada ya se comprobó en la fase 2).
 - ESPN en vivo con el programa (bloqueada). Vi su formato con una copia guardada del 24 dic.
 - Open-Meteo, lesiones de ESPN para NFL y servicios de momios de pago o con clave.
-- Si Betway o Stake ofrecen momios descargables. Se asume que no: se capturan a mano.
+- Si alguna casa ofrece momios descargables. Se asume que no: se capturan a mano.
 
 ## 8. Lo que salió al construir el modelo (fase 3, 25 dic 2026)
 **[MÍO]** Ajustado con 2016-2022, examinado con 855 partidos de 2023-2025. Se repite con Modelo_NFL.cmd.
@@ -157,3 +157,17 @@ Fuentes: otros proyectos públicos llegan a lo mismo (Elo similar a EPA; el cier
 https://github.com/josh-silverman/nfl-ats-predictor y https://github.com/lukahere007/nfl-game-forecasting .
 Uno reporta gran avance al sumar quarterback: https://github.com/blainebehen/nfl-predictor .
 Márgenes de líneas alternas: https://statz.ai/nfl/betting/alternate-lines-and-spreads
+
+## 11. Quarterback y lesiones (fase 4, 25 dic 2026)
+**[MÍO]** Elegido con 2016-2022 dejando fuera un año a la vez; regla fijada antes del examen.
+
+| Margen (error medio) | 2023-2025 (855) | 2026 (225) | Cierre 2023-2025 |
+|---|---|---|---|
+| Elo | 10.23 | 9.48 | 9.79 |
+| Elo + QB y bajas | 10.08 | 9.41 | 9.79 |
+
+- Mejora en 2023-2025: entre 0.04 y 0.27 puntos. En 2026 va en la misma dirección, pero no es concluyente.
+- Total de puntos: el ajuste por QB no pasó la regla (10.38 contra 10.45; entre -0.02 y 0.18).
+- Contra la línea de cierre acertó 47.5% en 2023-2025 y 55.5% en 2026: **no hay ventaja demostrada**.
+- Salvedades: se usa el QB que sí inició (algo optimista); 2023-2025 ya se había mirado; el "freno" elegido quedó en
+  el borde de lo probado.

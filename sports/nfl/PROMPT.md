@@ -22,6 +22,8 @@
 - sports/nfl/comprobar.py: recalcula las cifras de la investigación.
 - sports/nfl/historial.py: historial en datos/nfl_historial.sqlite (Cargar_NFL.cmd).
 - sports/nfl/modelo.py, evaluar.py y parametros.json: modelo y examen (Modelo_NFL.cmd).
+- sports/nfl/ajustes.py: quarterback y lesiones.
+- El usuario pidió no nombrar ninguna casa de apuestas en la página ni comparar entre ellas.
 
 ## Fase 1: confirmar el recolector y guardar lo que se pierde (URGENTE)
 **Estado: programada** (previas.py, ver.py, Ver_NFL.cmd). Falta confirmar lesionados y clima en vivo y completar una
@@ -55,23 +57,19 @@ semana real; lee PROGRESO.md antes de rehacer nada.
   10.70; cierre 10.12).
 - `python -m sports.nfl.evaluar` repite el examen; con `--ajustar` vuelve a elegir ajustes (unos 10 minutos).
 
-## Fase 4: quarterback y lesiones (SIGUE)
-- Antes se intentó mejorar la base (INVESTIGACION.md, sección 9): el margen no mejoró. Para el total quedó un
-  candidato (EPA + puntos ajustados + techo) sin activar; revísalo al cerrar la temporada 2026.
-- La base del margen es el Elo de `modelo.elo`; la del total, `modelo.proyectar` (segundo valor).
-- Valor de QB por EPA por jugada de pase (`passer_player_id`), acercado al promedio con pocas jugadas; ajuste =
-  titular esperado menos el nivel de QB que ya está dentro del equipo. Solo con partidos anteriores.
-- En el pasado, `home_qb_id` de games.csv es quien SÍ jugó; el examen con eso es optimista. Dilo, y en vivo usa el QB
-  esperado que guarda previas.py.
-- Otras posiciones: no hay historial de lesiones ni snaps cargado; primero verificar que se pueda bajar. Empezar
-  pequeño.
-- 2023-2025 ya se miró una vez: elegir todo con 2016-2022, fijar la regla antes del examen y correrlo una sola vez.
-  La temporada 2026 sirve como segunda comprobación.
-- Regla: activar solo si el intervalo de la mejora en el examen es todo positivo.
-- Pruebas: cambiar de QB mueve el margen en la dirección correcta; novato sin jugadas recibe el valor base; no usa
-  datos del futuro.
+## Fase 4: quarterback y lesiones
+**Estado: hecha** (25 dic 2026). No la rehagas.
+- ajustes.py: margen = Elo + QB titular + bajas "Out"/"Doubtful" (según cuánto jugaban). Parámetros en
+  parametros.json, clave "bajas". Cargar_NFL.cmd baja lesiones y jugadas en campo de nflverse.
+- Examen 2023-2025: 10.08 contra 10.23 del Elo (mejora entre 0.04 y 0.27). En total de puntos no pasó la regla: se
+  queda el modelo EPA sin ajuste.
+- **Falta conectarlo en vivo** (hazlo en la fase 5): usar el QB esperado y los lesionados de ESPN que guarda
+  previas.py. Ojo: nombres y estados de ESPN pueden venir distintos; normaliza con `ajustes.nombre`, convierte el QB
+  al identificador de nflverse y avisa de lo que no se reconozca.
+- El total para el candidato sin activar (INVESTIGACION.md, sección 9) se revisa al cerrar 2026.
 
-## Fase 5: probabilidades
+## Fase 5: probabilidades (SIGUE)
+- Primero conecta el ajuste de la fase 4 a los partidos por jugarse.
 - Incluir líneas alternas: probabilidad y momio justo por línea (tabla base en INVESTIGACION.md, sección 10),
   comparado con el momio que escriba el usuario. Sin ventaja demostrada, decirlo en la pantalla.
 - Distribución del margen y del total que respete los números clave (3, 7, 6, 10, 14) y la posibilidad de empate
@@ -81,7 +79,7 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 
 ## Fase 6: página
 - Pestaña NFL que lee docs/nfl.json (archivo aparte; no tocar datos.json de la NBA). Separar partidos por semana.
-- Captura manual de momios Betway y Stake, guardada solo en el navegador.
+- Captura manual de un momio (sin nombrar ninguna casa), guardada solo en el navegador.
 - Publicación: la NFL escribe su archivo antes de que actualizar.py haga `git add`. Si publica la NFL y falla,
   la NBA sube igual. Revisar la resolución de conflictos de core/publicar.py (hoy solo resuelve datos.json y picks).
 - Pruebas: la pestaña NBA se ve igual que antes; sin nfl.json la página funciona; vista a 390 px.
@@ -96,5 +94,5 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
 
 ## Calendario
-La temporada regular 2026 está por terminar. Fases 1 a 3 hechas; 4 a 6 antes de
+La temporada regular 2026 está por terminar. Fases 1 a 4 hechas; 5 y 6 antes de
 septiembre de 2027; la ventaja no se podrá juzgar antes de finales de la temporada 2027.

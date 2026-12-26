@@ -122,3 +122,13 @@
 - Margen: ninguna combinación superó al Elo en el examen. Total: mejora pequeña no concluyente, no activada.
 - Contra la línea de cierre, cerca de 49%: sin ventaja. Detalle en sports/nfl/INVESTIGACION.md, secciones 9 y 10.
 - El código del modelo no cambió. Sigue: fase 4 (quarterback y lesiones).
+
+## Sin nombres de casas (25 dic 2026)
+- A petición del usuario, ni NBA ni NFL nombran casas ni comparan entre ellas: un solo campo "Momio" en la página
+  (docs/index.html). No volver a agregar nombres de casas. Probado en navegador; no en celular.
+
+## NFL fase 4: quarterback y lesiones (25 dic 2026)
+- sports/nfl/ajustes.py; Cargar_NFL.cmd ahora también baja lesiones y jugadas en campo. Modelo_NFL.cmd lo examina.
+- Margen 2023-2025: 10.08 contra 10.23 del Elo, cierre 9.79. Activado. Total: sin cambio. Sin ventaja contra la línea.
+- Probado: descarga real, examen, pruebas (59 NBA, 34 NFL). NO probado en Windows.
+- Pendiente: aplicarlo a partidos por jugarse (ESPN y previas.py). Sigue: fase 5.
