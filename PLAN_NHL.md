@@ -37,18 +37,19 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 
 ## Fases
 
-### H1. Datos y guardado de líneas. Estado: HECHA EN CÓDIGO (26 dic 2026); falta ver las líneas en la compu
+### H1. Datos y guardado de líneas. Estado: HECHA (26 dic 2026)
 - Cargar_NHL.cmd: historial 2011 a hoy en datos/nhl_historial.sqlite; correr dos veces no duplica.
 - Guardar líneas y momios publicados antes de cada partido (como sports/nfl/recolector.py). Va primero porque lo
   que no se guarda hoy no se recupera. Lo llama Actualizar.cmd.
 - Listo cuando: marcadores y goles por periodo cuadran; el usuario confirma que las líneas llegan en su compu.
 
 - Hecho: sports/nhl/historial.py (Cargar_NHL.cmd) y recolector.py (lo llama Actualizar.cmd). Carga real 2011-2027:
-  los goles por periodo cuadran con el marcador. En 12 de 21,190 partidos la suma de goles de los jugadores no coincide
-  con el marcador (tenerlo en cuenta en H5). Equipos mudados usan una clave: ATL=WPG, PHX y ARI=UTA.
+  los goles por periodo cuadran con el marcador. Equipos mudados usan una clave: ATL=WPG, PHX y ARI=UTA.
 - En las bases: partidos, periodos, patinadores, porteros (nhl_historial.sqlite); partidos, lineas, previas (nhl.sqlite,
   con portero probable y lesionados si ESPN los manda).
-- Sin probar: ESPN en vivo (líneas puck line/total/moneyline, portero probable, lesionados) y Windows.
+- Probado en la compu del usuario (26 dic): 36 partidos próximos, 18 con línea, 36 con portero probable, lesionados
+  66 equipo-partido. Falta revisar en datos/nhl.sqlite que puck line, total y momios traigan valores correctos, y qué
+  estado trae el portero probable (con 36 de 36 puede ser una suposición de ESPN, no confirmado).
 
 ### H2. Modelo de partido. Estado: PENDIENTE
 - Goles esperados por equipo: ataque y defensa (goles y tiros), localía, partidos seguidos, portero.

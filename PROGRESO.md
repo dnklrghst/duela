@@ -220,4 +220,4 @@
 ## NHL H1: datos y líneas (26 dic 2026)
 - Plan en PLAN_NHL.md (H1 a H8). Cargar_NHL.cmd carga 2011-hoy; Actualizar.cmd guarda líneas antes de cada partido.
 - Probado: descarga real y pruebas. NO probado: ESPN en vivo ni Windows. La página todavía no muestra NHL.
-- Sigue: H2 (modelo de partido), después de confirmar en la compu que llegan las líneas.
+- Confirmado en la compu del usuario: llegan líneas, porteros probables y lesionados. Sigue: H2 (modelo de partido).

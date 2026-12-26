@@ -198,7 +198,7 @@ def recolectar(raiz, consulta, ahora, hablar=util.hablar):
                % (len(viene), con_linea, porteros, nuevas))
         if viene:
             try:  # los lesionados nunca deben impedir guardar las líneas
-                hablar("NHL: lesionados de %d equipos." % lesionados(db, consulta, ahora))
+                hablar("NHL: lesionados guardados (%d equipo-partido)." % lesionados(db, consulta, ahora))
             except Exception as e:
                 errores.append("lesionados: " + str(e)[:100])
     finally:
