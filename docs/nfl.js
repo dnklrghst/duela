@@ -101,7 +101,7 @@ function captura(j){
 }
 function escalera(j){
  const e=j.escalera,j2=x=>x==null?"—":x.toFixed(2);
- return `<details><summary>Líneas y momio justo</summary><p class="rango">Según ${e.base==="linea"?"la línea":"Duela"}. Un momio solo paga bien si es mayor que el justo.</p>
+ return `<details id="nfl-lineas"><summary>Líneas y momio justo</summary><p class="rango">Según ${e.base==="linea"?"la línea":"Duela"}. Un momio solo paga bien si es mayor que el justo.</p>
  <div class="scroll"><table class="tramos"><tr><th>${esc(j.visita)}</th><th>Justo</th><th style="text-align:right">${esc(j.local)}</th><th>Justo</th></tr>${e.margen.map(([l,a,b])=>`<tr><td>${signo(0-l+0)}</td><td>${j2(b)}</td><td>${signo(l)}</td><td>${j2(a)}</td></tr>`).join("")}</table>
  <table class="tramos" style="margin-top:12px"><tr><th>Puntos</th><th>Más de</th><th>Menos de</th></tr>${e.total.map(([l,a,b])=>`<tr><td>${l}</td><td>${j2(a)}</td><td>${j2(b)}</td></tr>`).join("")}</table></div></details>`;
 }
@@ -115,12 +115,25 @@ function tarjeta(j){
  s+=j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
  return s+captura(j)+escalera(j);
 }
+function panelVentaja(){
+ const m=datos.ventaja;if(!m)return "";
+ const mv=m.movimiento,n=mv.hacia+mv.contra+mv.igual,g=m.ganador,cl={"validada":"ok","en sombra":"aviso","no pasa":"mal"};
+ const tabla=m.situaciones.length?`<div class="scroll"><table class="vent"><tr><th>Situación</th><th>Acertó</th><th>Estado</th></tr>${m.situaciones.map(s=>`<tr><td>${esc(s.mercado)} · ${esc(s.grupo)}</td><td>${s.ganadas}/${s.n}</td><td><b class="nfl-v ${cl[s.estado]}">${esc(s.estado)}</b></td></tr>`).join("")}</table></div>`:"<p>Todavía no hay partidos terminados con pronóstico y línea guardados.</p>";
+ let s=`<div class="panel"><h3>¿Hay ventaja?</h3><p>${m.situaciones.some(x=>x.estado==="validada")?"Hay al menos una situación validada (marcada abajo).":"<b>Todavía no hay ninguna ventaja comprobada.</b>"}</p><p class="rango">Pronósticos guardados: ${m.fotografiados} partidos. Ya terminados y contados: ${m.terminados}.</p>${tabla}`;
+ if(g.n)s+=`<p>Ganador: Duela acertó ${g.duela} de ${g.n}; el favorito de la línea, ${g.linea} de ${g.n}.</p>`;
+ if(n)s+=`<p>La línea se movió hacia Duela ${mv.hacia} veces, en contra ${mv.contra} y no se movió ${mv.igual}.</p>`;
+ if(m.sin_cierre)s+=`<p class="rango">${m.sin_cierre} partido(s) sin línea de cierre: corre Actualizar.cmd en las 3 horas antes del partido.</p>`;
+ if(m.sin_contar)s+=`<p class="rango">${m.sin_contar} partido(s) no cuentan: faltaba la línea o el historial estaba atrasado (Cargar_NFL.cmd).</p>`;
+ s+=`<p class="nota">Una situación solo se valida con ${m.minimo} casos o más y si aguanta en partidos fuera de muestra. “En sombra” significa que aún no se sabe: no apuestes por eso.</p></div>`;
+ if(!m.ultimos.length)return s;
+ return s+`<details id="nfl-ultimos"><summary>Últimos resultados (${m.ultimos.length})</summary>${m.ultimos.map(x=>`<div class="lin"><div class="cab"><b>${esc(x.visita)} ${x.marcador[0]} – ${x.marcador[1]} ${esc(x.local)}</b><span>${esc(fecha(x.dia,{day:"numeric",month:"short"}))}</span></div><p class="rango">Duela: ${fav(x.duela[0],x)}, total ${x.duela[1]}. Línea: ${fav(-x.linea[0],x)}, total ${x.linea[1]}.<br>Spread: ${esc(x.spread||"sin lado")} · Total: ${esc(x.total||"sin lado")}</p></div>`).join("")}</details>`;
+}
 function pintar(){
  if(!datos){raiz.innerHTML=`<div class="panel">${falla||"Cargando…"}</div>`;return}
  const h=horas(datos.generado),ps=datos.partidos;
  let s=`<h1>NFL</h1><p class="estado"><b class="${h>24?"mal":h>2?"aviso":"ok"}">● ${h>24?"Datos muy viejos":h>2?"Datos vencidos":"Datos al día"}</b> · actualizado ${hace(h)}</p><p class="nota">Práctica: no hay ninguna ventaja demostrada en NFL.</p>`;
  s+=datos.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
- if(!ps.length){raiz.innerHTML=s+'<div class="panel">No hay partidos próximos cargados.</div>';return}
+ if(!ps.length){raiz.innerHTML=s+'<div class="panel">No hay partidos próximos cargados.</div>'+panelVentaja();return}
  const semanas=[...new Map(ps.map(j=>[claveSemana(j),j])).values()];
  if(!semanas.some(j=>claveSemana(j)===semana))semana=claveSemana(ps.find(j=>!empezo(j))||ps[0]);
  const lista=ps.filter(j=>claveSemana(j)===semana);
@@ -128,10 +141,10 @@ function pintar(){
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j.id}
  s+=`<div class="filtro">${semanas.map(x=>`<button data-nf="semana" data-k="${esc(claveSemana(x))}" aria-pressed="${claveSemana(x)===semana}">${esc(nombreSemana(x))}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
- const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abierto=raiz.querySelector("details")?.open;
- raiz.innerHTML=s+tarjeta(j);
+ const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
+ raiz.innerHTML=s+tarjeta(j)+panelVentaja();
  raiz.querySelector(".tira").scrollLeft=corrido;
- if(abierto)raiz.querySelector("details").open=true;
+ abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }
 const actual=()=>datos&&datos.partidos.find(j=>j.id===elegido);
 

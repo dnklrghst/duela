@@ -152,3 +152,10 @@
 - Probado: 59 pruebas NBA y 49 NFL; navegador a 390 px con datos reales de nflverse; las pestañas NBA se ven idénticas;
   sin nfl.json la página funciona. NO probado: Windows, celular real, página publicada ni ESPN en vivo.
 - Sigue: fase 7 (medir ventaja). Cada semana: Cargar_NFL.cmd y luego Actualizar.cmd.
+
+## NFL fase 7: medir ventaja (25 dic 2026)
+- sports/nfl/ventaja.py: foto de cada pronóstico antes del partido, línea de publicación y de cierre, resultados por
+  mercado y compuerta (200 casos). Se ve en la pestaña NFL, "¿Hay ventaja?".
+- Probado: pruebas (59 NBA, 56 NFL), datos reales de nflverse y resultados inventados en el navegador (390 px); NBA
+  idéntica. NO probado: Windows, celular real, ESPN en vivo ni partidos terminados de verdad.
+- No hay ninguna ventaja validada. Para tener línea de cierre: correr Actualizar.cmd en las 3 h previas.

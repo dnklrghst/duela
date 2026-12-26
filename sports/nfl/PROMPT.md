@@ -83,15 +83,16 @@ semana real; lee PROGRESO.md antes de rehacer nada.
   repiten lineas.py (tests/test_pagina.py las compara si hay Node).
 - Falta: verla publicada en el celular del usuario y una corrida en Windows.
 
-## Fase 7: medir ventaja (SIGUE)
-- Fotos de cada proyección, apertura y cierre; cuánto se movió la línea a favor (CLV); resultados por mercado.
-- Misma compuerta que la NBA (200 casos y prueba fuera de muestra). Mientras tanto, todo dice "práctica".
-- Reutilizar la lógica de sports/nba/ventaja.py solo copiando lo necesario o moviéndola a core/ con las pruebas
-  de la NBA en OK y permiso del usuario.
+## Fase 7: medir ventaja
+**Estado: hecha** (25 dic 2026). No la rehagas.
+- ventaja.py (la llama pagina.py): fotos en datos/nfl.sqlite que no se modifican ni borran; califica contra la
+  primera línea; cierre = última línea de la misma fuente si se revisó en las 3 horas previas. Compuerta de la NBA
+  copiada (200 casos y prueba fuera de muestra).
+- Falta uso real: juntar partidos. No agregar situaciones a mirar los resultados (con muchas, alguna pasa por suerte).
 
 ## Después (solo si lo anterior funciona)
 Props de jugador, mitades y cuartos. Requieren líneas propias guardadas durante muchas semanas.
 
 ## Calendario
-La temporada regular 2026 está por terminar. Fases 2 a 6 hechas (a la 1 le falta una
+La temporada regular 2026 está por terminar. Fases 2 a 7 hechas (a la 1 le falta una
 semana completa de líneas); la ventaja no se podrá juzgar antes de finales de la temporada 2027.

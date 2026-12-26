@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from core import util
-from sports.nfl import lineas, probabilidades as pr, recolector as r, vivo
+from sports.nfl import lineas, probabilidades as pr, recolector as r, ventaja, vivo
 
 LEJOS = 6   # puntos de diferencia con la línea a partir de los cuales se avisa (igual que lineas.resumen)
 
@@ -64,6 +64,11 @@ def generar(raiz, ahora, cargar=vivo.cargar):
     par = json.loads(pr.PARAMETROS.read_text(encoding="utf-8"))
     juegos, avisos = cargar(raiz, ahora, par)
     datos = armar(juegos, avisos, semanas(raiz), par["prob"], ahora)
+    try:  # medir la ventaja nunca impide mostrar los partidos
+        datos["ventaja"] = ventaja.registrar(raiz, juegos, avisos, ahora)
+    except Exception as e:
+        datos["ventaja"] = None
+        datos["avisos"].append("Sin medición de ventaja: " + str(e)[:100])
     util.guardar_json(Path(raiz) / "docs" / "nfl.json", datos)
     return datos
 
