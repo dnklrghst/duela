@@ -127,3 +127,33 @@ bastante mejor que contra el cierre, donde su error casi empata con el de la lí
 - Dos ajustes quedaron en el borde de lo que se probó (freno de 300 jugadas y defensa x4). No se ampliaron porque
   ya se había mirado el examen.
 
+
+## 9. Intento de mejora (25 dic 2026)
+**[MÍO]** Script temporal (no incluido en el proyecto). Cada cambio se eligió solo con 2016-2022.
+- Se probó: EPA de pase y de carrera por separado, % de jugadas positivas, equipos especiales, puntos ajustados por
+  rival, descanso, rivalidad de división, ritmo, estadio techado, Elo con más opciones y combinaciones de todo.
+- Margen elegido: EPA (freno 1000, defensa x2) + equipos especiales (freno 200, defensa x4) + descanso.
+  En ajuste 10.02 contra 10.12 del Elo. En examen 2023-2025: **10.27 contra 10.23**; en 2026: 9.53 contra 9.48.
+  No mejora. Se queda el Elo.
+- Total elegido: EPA + puntos ajustados + estadio techado. Examen 10.39 contra 10.45 (mejora entre -0.01 y +0.13);
+  2026: 10.97 contra 11.22 (entre +0.05 y +0.44). **Prometedor, pero no cumple la regla** en 2023-2025: no activado.
+- Contra la línea de cierre (855 partidos), el candidato acertó 49.2% en handicap y 49.3% en total. Con momio 1.91
+  hace falta 52.4%.
+- 2023-2025 ya se miró dos veces.
+
+## 10. Líneas alternas: favorito de 2.5 a 3.5 (1,052 partidos, 2015-2025)
+| Línea del favorito | Gana la apuesta | Se devuelve | Momio justo |
+|---|---|---|---|
+| +6.5 | 78.2% | 0% | 1.28 |
+| +2.5 | 64.0% | 0% | 1.56 |
+| -2.5 | 53.7% | 0% | 1.86 |
+| -3 | 44.4% | 9.3% | 2.04 |
+| -3.5 | 44.4% | 0% | 2.25 |
+| -7.5 | 28.9% | 0% | 3.46 |
+
+Es historia agrupada, no un pronóstico de un partido concreto.
+
+Fuentes: otros proyectos públicos llegan a lo mismo (Elo similar a EPA; el cierre gana):
+https://github.com/josh-silverman/nfl-ats-predictor y https://github.com/lukahere007/nfl-game-forecasting .
+Uno reporta gran avance al sumar quarterback: https://github.com/blainebehen/nfl-predictor .
+Márgenes de líneas alternas: https://statz.ai/nfl/betting/alternate-lines-and-spreads

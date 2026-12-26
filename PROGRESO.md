@@ -117,3 +117,8 @@
 - Probado: pruebas (59 NBA, 28 NFL) y examen con datos reales. NO probado en Windows.
 - Todavía no muestra pronósticos de la semana. No se tocó la NBA.
 - Sigue: fase 4 (quarterback y lesiones).
+
+## NFL intento de mejora antes de fase 4 (25 dic 2026)
+- Margen: ninguna combinación superó al Elo en el examen. Total: mejora pequeña no concluyente, no activada.
+- Contra la línea de cierre, cerca de 49%: sin ventaja. Detalle en sports/nfl/INVESTIGACION.md, secciones 9 y 10.
+- El código del modelo no cambió. Sigue: fase 4 (quarterback y lesiones).

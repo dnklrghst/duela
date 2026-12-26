@@ -56,6 +56,8 @@ semana real; lee PROGRESO.md antes de rehacer nada.
 - `python -m sports.nfl.evaluar` repite el examen; con `--ajustar` vuelve a elegir ajustes (unos 10 minutos).
 
 ## Fase 4: quarterback y lesiones (SIGUE)
+- Antes se intentó mejorar la base (INVESTIGACION.md, sección 9): el margen no mejoró. Para el total quedó un
+  candidato (EPA + puntos ajustados + techo) sin activar; revísalo al cerrar la temporada 2026.
 - La base del margen es el Elo de `modelo.elo`; la del total, `modelo.proyectar` (segundo valor).
 - Valor de QB por EPA por jugada de pase (`passer_player_id`), acercado al promedio con pocas jugadas; ajuste =
   titular esperado menos el nivel de QB que ya está dentro del equipo. Solo con partidos anteriores.
@@ -70,6 +72,8 @@ semana real; lee PROGRESO.md antes de rehacer nada.
   datos del futuro.
 
 ## Fase 5: probabilidades
+- Incluir líneas alternas: probabilidad y momio justo por línea (tabla base en INVESTIGACION.md, sección 10),
+  comparado con el momio que escriba el usuario. Sin ventaja demostrada, decirlo en la pantalla.
 - Distribución del margen y del total que respete los números clave (3, 7, 6, 10, 14) y la posibilidad de empate
   con la línea (push). Calculada con historial desde 2015.
 - Clima en totales: probar con el pronóstico guardado, no con el viento medido. Queda apagado hasta tener casos.
