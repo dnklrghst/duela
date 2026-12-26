@@ -65,7 +65,12 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
   (200 casos y 15 fechas; en NFL "fecha" = día con partidos, así que tardará casi una temporada).
 - Reusar copiando, o moviendo a core/ solo con permiso del usuario y pruebas de NBA en OK.
 
-## P6. Puntos por equipo, primera mitad y cuartos. Estado: pendiente
+## P6. Puntos por equipo, primera mitad y cuartos. Estado: HECHA (26 dic 2026), no la rehagas
+- periodos.py, parametros_periodos.json (se sube con el código), INFORME_PERIODOS.md; historial.py guarda la tabla
+  `periodos` (la primera vez vuelve a bajar las temporadas pasadas). Página: NFL > Cuartos (`periodos` en nfl.json).
+- Examen 2023-2025: gana al promedio de liga en error de puntos y en quién gana, salvo el 4º cuarto (no concluyente
+  en puntos; con Duela tampoco en ganador). Lo que no calibra va marcado "sin calibrar".
+- Falta: verlo en Windows, en un celular real y publicado.
 No depende de P1 a P5 (usa el modelo de equipo ya hecho); se puede adelantar si el usuario lo pide.
 - Puntos por equipo: de la distribución de margen y total ya calibrada; deben cuadrar con spread y total.
 - Mitades y cuartos: falta el marcador por periodo (sacarlo de la jugada por jugada: agregar esas columnas en

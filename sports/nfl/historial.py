@@ -29,12 +29,18 @@ PARTIDOS = ("game_id", "season", "game_type", "week", "gameday", "gametime", "ho
 JUGADAS = ("game_id", "play_id", "season", "week", "season_type", "posteam", "defteam", "play_type", "qtr", "down",
            "yardline_100", "wp", "epa", "success", "pass", "rush", "qb_dropback", "qb_kneel", "qb_spike", "penalty",
            "special", "two_point_attempt", "passer_player_id", "passer_player_name")
+# Marcador de cada cuarto (p5) para mitades y cuartos; "tramos" es el marcador acumulado que trae nflverse
+ACUMULADO = ("total_home_score", "total_away_score")
+PERIODOS = ("game_id", "season", "h1", "a1", "h2", "a2", "h3", "a3", "h4", "a4", "final_h", "final_a")
 
 lista = lambda cols: ",".join('"%s"' % c for c in cols)
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS partidos(%s, PRIMARY KEY("game_id"));
 CREATE TABLE IF NOT EXISTS jugadas(%s, PRIMARY KEY("game_id","play_id"));
 CREATE TABLE IF NOT EXISTS cargas(season INTEGER PRIMARY KEY, partidos INTEGER, jugadas INTEGER, completa INTEGER);
+CREATE TABLE IF NOT EXISTS periodos(game_id TEXT PRIMARY KEY, season INTEGER, h1 INTEGER, a1 INTEGER, h2 INTEGER,
+    a2 INTEGER, h3 INTEGER, a3 INTEGER, h4 INTEGER, a4 INTEGER, final_h INTEGER, final_a INTEGER);
+CREATE TABLE IF NOT EXISTS periodos_cargas(season INTEGER PRIMARY KEY);
 """ % (lista(PARTIDOS).replace('"season"', '"season" INTEGER'), lista(JUGADAS).replace('"season"', '"season" INTEGER'))
 
 NUMEROS = {"week", "home_score", "away_score", "overtime", "home_rest", "away_rest", "spread_line", "total_line",
@@ -97,6 +103,22 @@ def bajar_archivo(url, destino):
     os.replace(tmp, destino)
 
 
+def por_cuarto(acumulado, final):
+    """acumulado: {cuarto: (local, visita)} al terminar cada cuarto. None si falta un cuarto o no cuadra."""
+    if None in final or not all(q in acumulado for q in (1, 2, 3, 4)):
+        return None
+    salida, antes = [], (0, 0)
+    for q in (1, 2, 3, 4):
+        h, a = acumulado[q]
+        if h < antes[0] or a < antes[1] or h > final[0] or a > final[1]:
+            return None
+        salida += [h - antes[0], a - antes[1]]
+        antes = (h, a)
+    if max(acumulado) < 5 and antes != tuple(final):  # sin tiempo extra, el 4º cierra el partido
+        return None
+    return salida
+
+
 def cargar_temporada(db, anio, ruta):
     """Reemplaza la temporada completa en un solo paso: si algo falla, queda como estaba."""
     csv.field_size_limit(10 ** 7)
@@ -106,16 +128,29 @@ def cargar_temporada(db, anio, ruta):
         if faltan:
             raise ValueError("cambió el formato, faltan columnas: " + ", ".join(faltan[:5]))
         db.execute("DELETE FROM jugadas WHERE season=?", (anio,))
-        finales = {}
+        finales, acumulados = {}, {}
+        hay_periodos = all(c in lector.fieldnames for c in ACUMULADO)
 
         def filas():
             for x in lector:
                 finales[x["game_id"]] = (valor("home_score", x.get("home_score")), valor("away_score", x.get("away_score")))
+                q, h, a = (valor("qtr", x.get("qtr")), valor("home_score", x.get(ACUMULADO[0])),
+                           valor("away_score", x.get(ACUMULADO[1])))
+                if hay_periodos and None not in (q, h, a):
+                    cuartos = acumulados.setdefault(x["game_id"], {})
+                    antes = cuartos.get(q, (0, 0))
+                    cuartos[q] = (max(antes[0], h), max(antes[1], a))
                 yield [anio if c == "season" else valor(c, x[c]) for c in JUGADAS]
 
         insertar(db, "jugadas", JUGADAS, filas())
         if not finales:
             raise ValueError("el archivo no trae jugadas")
+        db.execute("DELETE FROM periodos WHERE season=?", (anio,))
+        for g, final in finales.items():
+            puntos = por_cuarto(acumulados.get(g, {}), final)
+            if puntos:
+                insertar(db, "periodos", PERIODOS, [[g, anio] + puntos + list(final)])
+        db.execute("INSERT OR REPLACE INTO periodos_cargas VALUES(?)", (anio,))
     return finales
 
 
@@ -142,7 +177,8 @@ def cargar(raiz, ahora, hablar=util.hablar, bajar_csv=r.bajar_texto, bajar=bajar
     pendientes = []
     for anio in range(PRIMERA, actual + 1):
         lista_ya = db.execute("SELECT completa FROM cargas WHERE season=?", (anio,)).fetchone()
-        if anio < actual and lista_ya and lista_ya[0]:
+        con_periodos = db.execute("SELECT 1 FROM periodos_cargas WHERE season=?", (anio,)).fetchone()
+        if anio < actual and lista_ya and lista_ya[0] and con_periodos:
             hablar("%d: ya estaba." % anio)
             continue
         ruta = Path(raiz) / "datos" / "cache_nfl" / ("pbp_%d.csv.gz" % anio)

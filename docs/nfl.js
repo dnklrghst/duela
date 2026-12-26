@@ -44,7 +44,16 @@ function masEmpate(dist,mercado,mu,linea){ // [probabilidad de pasar, de quedar 
  conteos(Math.max(mu*d.factor,.01),d.extra).forEach((p,k)=>{if(k>linea)mas+=p;else if(k===linea)emp+=p});
  return[Math.min(mas,1),emp];
 }
-if(typeof module!=="undefined"){module.exports={delLado,cuentas,veredicto,masEmpate};return}
+// Mitades y cuartos (lo mismo que cuentas() de sports/nfl/periodos.py; una prueba las compara)
+function cuentasPeriodo(P,apuesta,linea){ // [gana, pierde, se devuelve]. Cada distribución: [primer resultado, probabilidades]
+ const suma=(d,pasa)=>d[1].reduce((s,p,i)=>pasa(d[0]+i)?s+p:s,0);
+ if(apuesta==="empate"){const g=suma(P.margen,k=>k===0);return[g,1-g,0]}
+ if(apuesta==="local3"||apuesta==="visita3"){const s=apuesta==="local3"?1:-1,g=suma(P.margen,k=>s*k>0);return[g,1-g,0]}
+ if(apuesta==="local"||apuesta==="visita")return delLado(P.margen[1],P.margen[0],linea,apuesta==="local"?1:-1);
+ const partes=apuesta.split("_"),d=P[partes.length>1?partes[0]:"total"];
+ return partes[partes.length-1]==="mas"?delLado(d[1],d[0],-linea,1):delLado(d[1],d[0],linea,-1);
+}
+if(typeof module!=="undefined"){module.exports={delLado,cuentas,veredicto,masEmpate,cuentasPeriodo};return}
 
 // ---- página ----
 const EQ={ARI:["Cardinals","#97233f"],ATL:["Falcons","#a71930"],BAL:["Ravens","#241773"],BUF:["Bills","#00338d"],CAR:["Panthers","#0085ca"],CHI:["Bears","#0b162a"],CIN:["Bengals","#fb4f14"],CLE:["Browns","#6b3a1e"],DAL:["Cowboys","#003594"],DEN:["Broncos","#fb4f14"],DET:["Lions","#0076b6"],GB:["Packers","#203731"],HOU:["Texans","#03202f"],IND:["Colts","#002c5f"],JAX:["Jaguars","#006778"],KC:["Chiefs","#e31837"],LV:["Raiders","#3a3a3a"],LAC:["Chargers","#0080c6"],LAR:["Rams","#003594"],MIA:["Dolphins","#008e97"],MIN:["Vikings","#4f2683"],NE:["Patriots","#002244"],NO:["Saints","#85714d"],NYG:["Giants","#0b2265"],NYJ:["Jets","#125740"],PHI:["Eagles","#004c54"],PIT:["Steelers","#b88a00"],SF:["49ers","#aa0000"],SEA:["Seahawks","#2a6a2f"],TB:["Buccaneers","#d50a0a"],TEN:["Titans","#4b92db"],WSH:["Commanders","#5a1414"]};
@@ -202,6 +211,96 @@ function panelVentaja(){
  if(!m.ultimos.length)return s;
  return s+`<details id="nfl-ultimos"><summary>Últimos resultados (${m.ultimos.length})</summary>${m.ultimos.map(x=>`<div class="lin"><div class="cab"><b>${esc(x.visita)} ${x.marcador[0]} – ${x.marcador[1]} ${esc(x.local)}</b><span>${esc(fecha(x.dia,{day:"numeric",month:"short"}))}</span></div><p class="rango">Duela: ${fav(x.duela[0],x)}, total ${x.duela[1]}. Línea: ${fav(-x.linea[0],x)}, total ${x.linea[1]}.<br>Spread: ${esc(x.spread||"sin lado")} · Total: ${esc(x.total||"sin lado")}</p></div>`).join("")}</details>`;
 }
+// ---- puntos por equipo, mitades y cuartos ----
+const MERCADO_DE=a=>a==="empate"||a.endsWith("3")?"ganador":a==="local"||a==="visita"?"diferencia":a==="mas"||a==="menos"?"total":"equipo";
+const conLinea=a=>a!=="empate"&&!a.endsWith("3");
+const nombrePeriodo=(j,a,l)=>a==="empate"?"Empate":a==="local3"?"Gana "+j.local:a==="visita3"?"Gana "+j.visita
+ :a==="local"||a==="visita"?(a==="local"?j.local:j.visita)+" "+signo(l):a==="mas"||a==="menos"?(a==="mas"?"Más de ":"Menos de ")+l
+ :(a.startsWith("local")?j.local:j.visita)+(a.endsWith("_mas")?" más de ":" menos de ")+l;
+function opcionesDe(desde,hasta,paso,actual,texto){
+ let s='<option value="">Elige…</option>';
+ for(let x=desde;x<=hasta;x+=paso)s+=`<option value="${x}"${String(x)===String(actual)?" selected":""}>${texto(x)}</option>`;
+ return s;
+}
+const borradorP={};
+let periodo="m1",fuente="duela";
+const PER=[["p","Equipos"],["m1","1ª mitad"],["c1","1C"],["c2","2C"],["c3","3C"],["c4","4C"]];
+const TITULO={p:"Puntos por equipo (partido completo)",m1:"Primera mitad",c1:"Primer cuarto",c2:"Segundo cuarto",c3:"Tercer cuarto",c4:"4º cuarto"};
+const calibradoEn=(q,mercado)=>!!((datos.periodos_calibrado||{})[q]||{})[mercado];
+const fuenteDe=j=>j.periodos[fuente]?fuente:"duela";
+const justo=c=>c[0]>0?(1+c[1]/c[0]).toFixed(2):"—";
+const pc=x=>Math.round(100*x)+"%";
+function puntosPorCuarto(j){
+ const f=fuenteDe(j),P=j.periodos[f],qs=["c1","c2","c3","c4"];
+ const tope=Math.max(...qs.flatMap(q=>P[q].esp));
+ const barra=x=>`<div style="height:${Math.round(100*x/tope)}%"><span>${n1(x)}</span></div>`;
+ const tarjetita=(t,e)=>`<div class="mitad"><small>${t}</small><strong><i class="de-v">${n1(e[1])}</i> – <i class="de-l">${n1(e[0])}</i></strong><small>${esc(j.visita)} – ${esc(j.local)} · total ${n1(e[0]+e[1])}</small></div>`;
+ const origen=j.periodos.linea?`<div class="filtro chico">${[["duela","Según Duela"],["linea","Según la línea"]].map(([v,t])=>`<button data-np="fuente" data-k="${v}" aria-pressed="${v===f}">${t}</button>`).join("")}</div>`:"";
+ return `<div class="panel"><h3>Puntos esperados</h3>${origen}
+ <div class="leyenda"><span><i style="background:var(--acento)"></i>${esc(eq(j.visita)[0])}</span><span><i style="background:var(--otro)"></i>${esc(eq(j.local)[0])}</span></div>
+ <div class="cols">${qs.map((q,i)=>`<div class="col"><div class="barras">${barra(P[q].esp[1])}${barra(P[q].esp[0])}</div><b>${i+1}C</b></div>`).join("")}</div>
+ <div class="mitades">${tarjetita("1ª mitad",P.m1.esp)}${tarjetita("Partido",P.p.esp)}</div>
+ <p class="rango">Son promedios, por eso llevan decimales. Los cuatro cuartos suman el partido. Estimación.</p></div>`;
+}
+function quienGana(j,q){
+ const P=j.periodos[fuenteDe(j)][q];
+ const tres=[["visita3",j.visita,"var(--acento)"],["empate","Empate","var(--suave)"],["local3",j.local,"var(--otro)"]].map(([a,t,color])=>[t,color,cuentasPeriodo(P,a,0)]);
+ return `<div class="tres-barra">${tres.map(([,color,c])=>`<i style="flex:${c[0]};background:${color}"></i>`).join("")}</div>
+ <div class="tres">${tres.map(([t,color,c])=>`<div style="border-top-color:${color}"><small>${esc(t)}</small><b>${pc(c[0])}</b><small>justo ${justo(c)}</small></div>`).join("")}</div>
+ <p class="rango">${calibradoEn(q,"ganador")?"Calibrado":"Sin calibrar"}. Si el empate devuelve tu dinero, el momio justo de ${esc(j.visita)} es ${justo(cuentasPeriodo(P,"visita",0))} y el de ${esc(j.local)} es ${justo(cuentasPeriodo(P,"local",0))}.</p>`;
+}
+function lineasJustas(j,q){
+ const P=j.periodos[fuenteDe(j)][q];
+ const centro=dist=>{let suma=0,i=0;while(i<dist[1].length-1&&suma+dist[1][i]<.5)suma+=dist[1][i++];return Math.max(.5,dist[0]+i-.5)};
+ // la línea de .5 más pareja alrededor del resultado de en medio
+ const pareja=(lado,dist)=>{const m=centro(dist),a=m+1,x=l=>Math.abs(cuentasPeriodo(P,lado+"mas",l)[0]-.5);return x(a)<x(m)?a:m};
+ const filas=(q==="p"?[]:[["Total","",P.total]]).concat([[j.visita,"visita_",P.visita],[j.local,"local_",P.local]]).map(([t,lado,dist])=>{
+  const l=pareja(lado,dist),mas=cuentasPeriodo(P,lado+"mas",l),menos=cuentasPeriodo(P,lado+"menos",l);
+  return `<tr><td>${esc(t)}</td><td>${l}</td><td>${pc(mas[0])} <small>${justo(mas)}</small></td><td>${pc(menos[0])} <small>${justo(menos)}</small></td></tr>`;
+ }).join("");
+ const sellos=q==="p"?`Puntos por equipo: ${calibradoEn(q,"equipo")?"calibrado":"sin calibrar"}.`:`Total: ${calibradoEn(q,"total")?"calibrado":"sin calibrar"}. Por equipo: ${calibradoEn(q,"equipo")?"calibrado":"sin calibrar"}.`;
+ return `<div class="scroll"><table class="tramos"><tr><th>Puntos</th><th>Línea</th><th>Más (justo)</th><th>Menos (justo)</th></tr>${filas}</table></div><p class="rango">${sellos} Estas líneas las calcula Duela; no son de una casa.</p>`;
+}
+function capturaPeriodo(j){
+ const b=borradorP[j.id+periodo]||{};
+ const equipos=[["visita_mas",j.visita+": más de"],["visita_menos",j.visita+": menos de"],["local_mas",j.local+": más de"],["local_menos",j.local+": menos de"]];
+ const ops=periodo==="p"?equipos:[["visita3","Gana "+j.visita+" (empate pierde)"],["empate","Empate"],["local3","Gana "+j.local+" (empate pierde)"],["visita",j.visita+" con línea (spread)"],["local",j.local+" con línea (spread)"],["mas","Total: más de"],["menos","Total: menos de"],...equipos];
+ const apuesta=ops.some(o=>o[0]===b.apuesta)?b.apuesta:ops[0][0];
+ return{apuesta,ops,linea:b.linea??"",momio:b.momio??""};
+}
+function opcionesPeriodo(c){
+ if(MERCADO_DE(c.apuesta)==="diferencia")return opcionesDe(-21,21,.5,c.linea,x=>x===0?"0 (empate devuelve)":signo(x));
+ return opcionesDe(.5,c.apuesta==="mas"||c.apuesta==="menos"?(periodo==="m1"?60:40):(periodo==="p"?55:periodo==="m1"?38:28),.5,c.linea,x=>x);
+}
+function resultadoPeriodo(j){
+ const c=capturaPeriodo(j),m=momioDe(c.momio),pide=conLinea(c.apuesta);
+ if(pide&&c.linea==="")return '<p class="rango">Elige la línea y escribe el momio.</p>';
+ if(!m)return `<p class="rango">${c.momio?"El momio debe ser mayor que 1 (ejemplo 1.91).":"Escribe el momio (ejemplo 1.91)."}</p>`;
+ const linea=pide?+c.linea:0,s={};
+ for(const f in j.periodos){const[g,p,e]=cuentasPeriodo(j.periodos[f][periodo],c.apuesta,linea);s[f]={g,p,e,retorno:g*m+e-1}}
+ let[tono,texto]=veredicto(s,m,datos.colchon);
+ const ok=calibradoEn(periodo,MERCADO_DE(c.apuesta));
+ if(!ok&&tono==="ok")[tono,texto]=["aviso","DUDOSO: paga en papel, pero este mercado no está calibrado."];
+ const fila=(f,t)=>s[f]?`<tr><td>${t}</td><td>${pc(s[f].g)}</td><td>${justo([s[f].g,s[f].p])}</td><td>${s[f].retorno>0?"+":""}${Math.round(100*s[f].retorno)}%</td></tr>`:"";
+ const emp=(s.linea||s.duela).e;
+ return `<p><b>${esc(nombrePeriodo(j,c.apuesta,linea))}</b> <span class="rango">· ${ok?"calibrado":"sin calibrar"}</span></p><table class="tramos"><tr><th>Según</th><th>Ganas</th><th>Momio justo</th><th>Retorno</th></tr>${fila("linea","la línea")}${fila("duela","Duela")}</table>${emp>=.005?`<p class="rango">Se devuelve ${pc(emp)} de las veces.</p>`:""}<p class="nfl-v ${tono}">${texto}</p>`;
+}
+function panelPeriodos(j){
+ if(!j.periodos)return '<div class="panel">Sin mitades ni cuartos para este partido. Corre Actualizar.cmd.</div>';
+ if(!PER.some(x=>x[0]===periodo))periodo="m1";
+ let s=puntosPorCuarto(j)+`<div class="filtro">${PER.map(([v,t])=>`<button data-np="periodo" data-k="${v}" aria-pressed="${v===periodo}">${t}</button>`).join("")}</div>`;
+ s+=`<div class="panel"><h3>${TITULO[periodo]} <span class="rango">según ${fuenteDe(j)==="linea"?"la línea":"Duela"}</span></h3>${periodo==="p"?"":quienGana(j,periodo)}${lineasJustas(j,periodo)}${periodo==="c4"?'<p class="rango">El 4º cuarto no cuenta el tiempo extra; confirma cómo lo paga tu apuesta.</p>':""}</div>`;
+ if(!empezo(j)){
+  const c=capturaPeriodo(j);
+  s+=`<div class="panel"><h3>Revisar un momio</h3><p><label class="rango">Apuesta<select data-np="apuesta">${c.ops.map(([v,t])=>`<option value="${v}"${v===c.apuesta?" selected":""}>${esc(t)}</option>`).join("")}</select></label></p>
+  <div class="arriba dos"><label id="nfl-plinea"${conLinea(c.apuesta)?"":" hidden"}>Línea<select data-np="linea">${conLinea(c.apuesta)?opcionesPeriodo(c):""}</select></label><label>Momio<input data-np="momio" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.momio)}"></label></div>
+  <div id="nfl-pres">${resultadoPeriodo(j)}</div><p class="rango">No se guarda. No hay ventaja demostrada.</p></div>`;
+ }
+ return s;
+}
+const ICONOS={partido:'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10 11.5l2.5 2.5M11.5 10l2.5 2.5"/>',
+ jugadores:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>',
+ periodos:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'};
 function pintar(){
  if(!datos){raiz.innerHTML=`<div class="panel">${falla||"Cargando…"}</div>`;return}
  const h=horas(datos.generado),ps=datos.partidos;
@@ -216,8 +315,8 @@ function pintar(){
  s+=`<div class="filtro">${semanas.map(x=>`<button data-nf="semana" data-k="${esc(claveSemana(x))}" aria-pressed="${claveSemana(x)===semana}">${esc(nombreSemana(x))}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- s+=`<div class="filtro">${[["partido","Partido"],["jugadores","Jugadores"]].map(([v,t])=>`<button data-nf="vista" data-k="${v}" aria-pressed="${v===vista}">${t}</button>`).join("")}</div>`;
- raiz.innerHTML=s+(vista==="jugadores"?panelJugadores(j)+panelCalificados():tarjeta(j)+panelVentaja());
+ s+=`<nav aria-label="Secciones de NFL">${[["partido","Partido"],["jugadores","Jugadores"],["periodos","Cuartos"]].map(([v,t])=>`<button data-nf="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
+ raiz.innerHTML=s+(vista==="jugadores"?panelJugadores(j)+panelCalificados():vista==="periodos"?panelPeriodos(j):tarjeta(j)+panelVentaja());
  raiz.querySelector(".tira").scrollLeft=corrido;
  abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }
@@ -255,6 +354,24 @@ raiz.addEventListener("input",ev=>{
  const b=borradorJ[j.id]||(borradorJ[j.id]={});b[k]=ev.target.value;
  if(k==="jug"||k==="mer"){delete b.linea;delete b.momio;const y=scrollY;ev.target.blur();pintar();scrollTo(0,y)}
  else document.getElementById("nfl-jres").innerHTML=resultadoJugador(j);
+});
+
+raiz.addEventListener("click",ev=>{
+ const b=ev.target.closest("button[data-np]");if(!b||!actual())return;
+ if(b.dataset.np==="periodo")periodo=b.dataset.k;else fuente=b.dataset.k;
+ pintar();
+});
+raiz.addEventListener("input",ev=>{
+ const k=ev.target.dataset.np,j=actual();if(!j||!["apuesta","linea","momio"].includes(k))return;
+ const b=borradorP[j.id+periodo]||(borradorP[j.id+periodo]={});
+ b[k]=ev.target.value;
+ if(k==="apuesta"){ // otra apuesta, otra clase de línea: se vuelve a elegir
+  delete b.linea;
+  const c=capturaPeriodo(j);
+  document.getElementById("nfl-plinea").hidden=!conLinea(c.apuesta);
+  raiz.querySelector('select[data-np="linea"]').innerHTML=conLinea(c.apuesta)?opcionesPeriodo(c):"";
+ }
+ document.getElementById("nfl-pres").innerHTML=resultadoPeriodo(j);
 });
 
 async function cargar(){

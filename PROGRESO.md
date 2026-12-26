@@ -200,3 +200,11 @@
 - Simulado 2023-2025: los picks salen 1 a 2 puntos abajo de lo que dicen. Probado: pruebas (63 NBA, 73 NFL), semana
   15 ya jugada como ensayo y navegador a 390 px. NO probado: Windows ni con fotos reales terminadas.
 - Sigue: P6 (puntos por equipo, mitades y cuartos).
+
+## NFL picks P6: puntos por equipo, mitad y cuartos (26 dic 2026)
+- sports/nfl/periodos.py; NFL > Cuartos, con momio justo y revisión de un momio (no se guarda).
+- Examen 2023-2025 en sports/nfl/INFORME_PERIODOS.md: mejor que el promedio de liga salvo el 4º cuarto (mejora no
+  concluyente). Varios mercados "sin calibrar". Sin líneas de periodos: todo práctica.
+- Interfaz: pestañas NFL con iconos como las de NBA y barra de desplazamiento del color de la página (también NBA).
+- Probado: descarga real 2015-2026, pruebas (63 NBA, 81 NFL), navegador a 360, 390 y 895 px. NO probado: Windows,
+  celular real, página publicada, ESPN en vivo ni periodos contra partidos nuevos (no se guardan fotos de P6).
