@@ -158,8 +158,9 @@ class Estado:
             pt, pc = PREVIO[pos][:2]
             partes[pid] = (j, pos, (st + c["k_parte"] * pt) / (n + c["k_parte"]),
                            (sc + c["k_parte"] * pc) / (n + c["k_parte"]))
-        suma_t = sum(v[2] for v in partes.values()) or 1.0
-        suma_c = sum(v[3] for v in partes.values()) or 1.0
+        peso = {x["player_id"]: x.get("peso", 1.0) for x in lista}  # probabilidad de que juegue (en vivo)
+        suma_t = sum(v[2] * peso[i] for i, v in partes.items()) or 1.0
+        suma_c = sum(v[3] * peso[i] for i, v in partes.items()) or 1.0
 
         td_of = max(0.5, c["td_base"] + c["td_punto"] * puntos)
         frac_car = (of["rtd"] + LIGA["rtd"]) / (of["rtd"] + of["ptd"] + LIGA["rtd"] + LIGA["ptd"])
@@ -235,6 +236,21 @@ def recorrer(partidos, filas, equipos, cfg, evaluar=()):
         for p, equipo, rival in lados:
             estado.aprender(equipo, rival, p["season"], filas[(p["game_id"], equipo)])
     return estado, salida
+
+
+def cuenta(mercado, historia):
+    """¿Este jugador entra en la prueba de este mercado? Solo se mira su pasado."""
+    if len(historia) < 4:
+        return False
+    h = historia[-8:]
+    media = lambda c: sum(x[c] for x in h) / len(h)
+    if mercado in ("acarreos", "yardas_carrera"):
+        return media("acarreos") >= 5
+    if mercado in ("recepciones", "yardas_recepcion"):
+        return media("targets") >= 3
+    if mercado in ("yardas_carrera_recepcion", "anota"):
+        return media("acarreos") >= 5 or media("targets") >= 3
+    return media("pases_intentos") >= 10
 
 
 def probabilidad_td(promedio):

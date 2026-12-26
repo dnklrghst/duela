@@ -33,26 +33,11 @@ REJILLA = {"vida_parte": (2, 3, 4, 6, 9), "vida_efic": (8, 16, 32), "vida_equipo
            "td_base": (-1.0, -0.6, -0.3, 0.0), "td_punto": (0.1, 0.12, 0.14), "td_factor": (0.85, 0.93, 1.0, 1.08)}
 
 
-def cuenta(mercado, historia):
-    """¿Este jugador entra en la prueba de este mercado? Solo se mira su pasado."""
-    if len(historia) < 4:
-        return False
-    h = historia[-8:]
-    media = lambda c: sum(x[c] for x in h) / len(h)
-    if mercado in ("acarreos", "yardas_carrera"):
-        return media("acarreos") >= 5
-    if mercado in ("recepciones", "yardas_recepcion"):
-        return media("targets") >= 3
-    if mercado in ("yardas_carrera_recepcion", "anota"):
-        return media("acarreos") >= 5 or media("targets") >= 3
-    return media("pases_intentos") >= 10
-
-
 def casos(salida, mercado):
     """[(partido, proyección, lo que hizo, historia)] de quienes cuentan para el mercado."""
     clave = "td" if mercado == "anota" else mercado
     return [(p, proy[clave], real[mercado], proy["base"]) for p, _, _, proy, real in salida
-            if clave in proy and cuenta(mercado, proy["base"])]
+            if clave in proy and pr.cuenta(mercado, proy["base"])]
 
 
 def referencia(historia, mercado, n):

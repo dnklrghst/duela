@@ -46,7 +46,12 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
 - Las yardas no son curva normal (muchos ceros y colas largas): usar los errores reales por tipo de jugador.
 - Listo cuando: en 2023-2025, lo que dice 60/70/80% sale cerca, por mercado. Lo que no, marcado "sin calibrar".
 
-## P4. Picks en la página. Estado: pendiente
+## P4. Picks en la página. Estado: HECHA (26 dic 2026), no la rehagas
+- picks.py (lo llama pagina.py), pestaña NFL > Jugadores. Plantilla probable: jugó el último partido o 3 de los
+  últimos 4, menos fuera/dudoso improbable. Simulado así en 2023-2025 la calibración baja un poco (error 1.0 puntos
+  contra 0.8 sabiendo quién jugó).
+- Ya guarda fotos inmutables antes de cada partido (datos/nfl.sqlite, tabla picks_fotos): P5 solo califica.
+- Falta verlo con lesionados de ESPN en vivo. Un titular que vuelve tras faltar varias semanas no sale (salvo QB).
 - Alta probabilidad y Oportunidades como en NBA (sports/nba/picks.py es el ejemplo), con línea estimada, momio
   mínimo, razón y calidad de la muestra. Captura manual de línea y momio, solo en el navegador.
 - Escribir en docs/nfl.json y docs/nfl.js (pestaña NFL). No tocar datos.json de la NBA. Vista a 390 px.

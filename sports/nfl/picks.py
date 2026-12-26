@@ -1,0 +1,208 @@
+"""NFL picks P4: picks de jugador para los partidos por jugarse. Lo usa pagina.py (dentro de Actualizar.cmd).
+
+Las líneas son ESTIMADAS (mediana reciente del jugador), no de una casa. Todo es práctica. Antes de cada partido
+guarda una foto que no se puede modificar ni borrar (para calificarla después).
+"""
+import json
+from datetime import timedelta
+from pathlib import Path
+
+from sports.nfl import ajustes, historial
+from sports.nfl import probabilidad_jugadores as pj
+from sports.nfl import proyecciones as pr
+from sports.nfl import recolector as r
+
+AQUI = Path(__file__).parent
+FUERA = tuple(ajustes.FUERA) + ("Injured Reserve",)
+# En la plantilla probable: jugó el último partido de su equipo, o 3 de los últimos 4. Elegido con 2017-2022
+# (meter a todos los de los últimos 4 repartía de menos a los titulares).
+PARTIDOS_ATRAS, VECES_MINIMAS = 4, 3
+ALTA, TOPE_ALTA = 0.81, 0.955      # los mismos cortes que en NBA
+DIFIERE = 0.57                     # línea principal: Duela se separa del promedio reciente
+MARGEN_MOMIO = 0.05
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS picks_fotos(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
+CREATE TRIGGER IF NOT EXISTS picks_fijos BEFORE UPDATE ON picks_fotos BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS picks_completos BEFORE DELETE ON picks_fotos BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+"""
+
+
+def leer(nombre):
+    return json.loads((AQUI / nombre).read_text(encoding="utf-8"))
+
+
+class Contexto:
+    """Todo lo aprendido hasta hoy: estado del modelo, quién juega en cada equipo y los nombres."""
+
+    def __init__(self, raiz):
+        self.par, self.dist = leer("parametros_jugadores.json"), leer("distribuciones_jugadores.json")
+        partidos, filas = pr.cargar_datos(raiz)
+        self.estado = pr.recorrer(partidos, filas, {}, self.par["cfg"])[0]
+        self.nombres, self.grupo, self.equipo_de, self.equipo, self.ultimo_dia = {}, {}, {}, {}, ""
+        jugados = sorted((p for p in partidos if p["margen"] is not None), key=lambda p: p["gameday"])
+        for p in jugados:
+            for e in (p["home_team"], p["away_team"]):
+                lista = filas.get((p["game_id"], e))
+                if not lista:
+                    continue
+                self.ultimo_dia = p["gameday"]
+                self.equipo.setdefault(e, []).append(lista)
+                for x in lista:
+                    pid = x["player_id"]
+                    if x.get("season") is not None:  # las filas en cero (solo snaps) traen el nombre abreviado
+                        self.nombres[pid] = x["player_display_name"]
+                    self.grupo[pid], self.equipo_de[pid] = x.get("position_group"), e
+        self.atrasado = [p for p in partidos if p["gameday"] > self.ultimo_dia and p["margen"] is not None]
+        self.por_nombre = {ajustes.nombre(n): pid for pid, n in self.nombres.items()}
+
+    def plantilla(self, equipo, qb, fuera):
+        previos = [{x["player_id"] for x in lista} for lista in self.equipo.get(equipo, [])[-PARTIDOS_ATRAS:]]
+        ids = {i for i in set().union(*previos) if self.equipo_de.get(i) == equipo and (
+            i in previos[-1] or sum(i in p for p in previos) * PARTIDOS_ATRAS / len(previos) >= VECES_MINIMAS)}
+        if qb:
+            ids.add(qb)
+        return [{"player_id": i, "position_group": self.grupo.get(i)} for i in sorted(ids)
+                if i == qb or ajustes.nombre(self.nombres.get(i, "")) not in fuera]
+
+
+def linea_estimada(mercado, historia):
+    v = sorted(x[mercado] for x in historia[-10:])
+    return int((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2) + 0.5
+
+
+def candidatos(dist, calibrado, mercado, mu, historia):
+    """Alta probabilidad (línea principal o alterna) y diferencias contra el promedio reciente."""
+    principal = linea_estimada(mercado, historia)
+    salida = []
+    for linea in pj.lineas_de_prueba(mercado, historia):
+        mas = pj.mas_y_empate(dist, mercado, mu, linea)[0]
+        lado, p = ("más", mas) if mas >= 0.5 else ("menos", 1 - mas)
+        if lado == "menos" and linea != principal:
+            continue  # las alternas "menos de" casi no se ofrecen
+        seccion = "alta" if ALTA <= p <= TOPE_ALTA else "difiere" if linea == principal and DIFIERE <= p < ALTA else None
+        if not seccion:
+            continue
+        previos = [x[mercado] for x in historia[-10:]]
+        salida.append({"mercado": mercado, "linea": linea, "lado": lado, "p": round(p, 3), "seccion": seccion,
+                       "alterna": linea != principal, "momio_min": round((1 + MARGEN_MOMIO) / p, 2),
+                       "historial": [sum((v > linea) == (lado == "más") for v in previos), len(previos)],
+                       "calibrado": pj.banda(p) in calibrado.get(mercado, [])})
+    return salida
+
+
+def recortar(lista, cuantos=12, por_jugador=2):
+    salida, veces = [], {}
+    for seccion in ("alta", "difiere"):
+        n = 0
+        for c in sorted((x for x in lista if x["seccion"] == seccion),
+                        key=lambda x: (not x["calibrado"], x["calidad"], -x["p"])):
+            llave = (c["jugador"], seccion)
+            if n < cuantos and veces.get(llave, 0) < por_jugador:
+                veces[llave], n = veces.get(llave, 0) + 1, n + 1
+                salida.append(c)
+    return salida
+
+
+def de_partido(ctx, juego, lesiones_respaldo):
+    lista, anotadores, jugadores, avisos = [], [], [], []
+    calibrado = ctx.par["calibrado"]
+    for lado, equipo, rival, signo in (("local", juego["local"], juego["visita"], 1),
+                                       ("visita", juego["visita"], juego["local"], -1)):
+        bajas = (juego.get("bajas") or {}).get(equipo)
+        if bajas is None:
+            fuera, dudosos = lesiones_respaldo.get(equipo, set()), set()
+            if not fuera:
+                avisos.append("Sin lista de lesionados de %s: puede aparecer alguien que no juega." % equipo)
+        else:
+            fuera = {ajustes.nombre(n) for n, _, estado in bajas if estado in FUERA}
+            dudosos = {ajustes.nombre(n) for n, _, estado in bajas if estado == "Questionable"}
+        anunciado = juego["qb"].get(lado)
+        qb = ctx.por_nombre.get(ajustes.nombre(anunciado)) if anunciado else None
+        if not qb:
+            avisos.append("Sin picks de pase de %s: quarterback sin anunciar o sin historial." % equipo)
+        nuevo = bool(qb) and ctx.equipo_de.get(qb) != equipo
+        if nuevo:
+            avisos.append("OJO: %s aparece como quarterback de %s, pero no ha jugado con ese equipo. Confírmalo antes "
+                          "de hacer caso a sus picks y a los de sus receptores." % (anunciado, equipo))
+        margen = signo * juego["margen"]
+        plantilla = ctx.plantilla(equipo, qb, fuera)
+        proy = ctx.estado.proyectar(equipo, rival, plantilla, qb, margen, (juego["total_duela"] + margen) / 2)
+        for pid, x in proy.items():
+            historia = x["base"]
+            nombre = ctx.nombres.get(pid)
+            mercados = [k for k in pr.MERCADOS if k in x and pr.cuenta(k, historia)]
+            es_anotador = pr.cuenta("anota", historia)
+            if not nombre or not (mercados or es_anotador):
+                continue
+            duda = ajustes.nombre(nombre) in dudosos
+            calidad = "C" if duda or (nuevo and pid == qb) or len(historia) < 8 else "A" if len(historia) >= 14 else "B"
+            base = {"jugador": nombre, "equipo": equipo, "calidad": calidad, "duda": duda}
+            jugadores.append(dict(base, pos=x["pos"], m={k: round(x[k], 2) for k in mercados},
+                                  td=round(x["td"], 3) if es_anotador else None))
+            for k in mercados:
+                if linea_estimada(k, historia) < 1 and k not in ("td_pase", "intercepciones"):
+                    continue
+                lista += [dict(c, **base) for c in candidatos(ctx.dist, calibrado, k, x[k], historia)]
+            if es_anotador:
+                uno, dos = pj.anota(ctx.dist, x["td"])
+                anotadores.append(dict(base, p1=round(uno, 3), p2=round(dos, 3),
+                                       cal1=pj.banda(uno) in calibrado.get("anota_1", []),
+                                       cal2=pj.banda(dos) in calibrado.get("anota_2", [])))
+    return {"lista": recortar(lista), "anotadores": sorted(anotadores, key=lambda a: -a["p1"])[:12],
+            "jugadores": jugadores, "avisos": avisos}
+
+
+def respaldo_lesiones(raiz, juegos):
+    """Lesionados del reporte de nflverse, por si ESPN no dio lista."""
+    db = historial.abrir(raiz)
+    try:
+        db.executescript(ajustes.ESQUEMA)
+        salida = {}
+        for j in juegos:
+            for e in (j["local"], j["visita"]):
+                p = db.execute("SELECT season,week FROM partidos WHERE home_score IS NULL AND (home_team=? OR "
+                               "away_team=?) ORDER BY gameday LIMIT 1", (e, e)).fetchone()
+                if p:
+                    salida[e] = {n for n, estado in db.execute(
+                        "SELECT jugador,estado FROM lesiones WHERE season=? AND week=? AND team=?", (p[0], p[1], e))
+                        if estado in FUERA}
+        return salida
+    finally:
+        db.close()
+
+
+def guardar_fotos(raiz, juegos, picks, ahora):
+    db = r.abrir(raiz)
+    try:
+        db.executescript(ESQUEMA)
+        for j in juegos:
+            if j["id"] not in picks or ahora >= j["inicio"]:
+                continue
+            x = picks[j["id"]]
+            texto = json.dumps({k: x[k] for k in ("lista", "anotadores", "jugadores")}, sort_keys=True,
+                               ensure_ascii=False)
+            previa = db.execute("SELECT datos FROM picks_fotos WHERE partido=? ORDER BY creado DESC LIMIT 1",
+                                (j["id"],)).fetchone()
+            if not previa or previa[0] != texto:
+                db.execute("INSERT OR IGNORE INTO picks_fotos VALUES(?,?,?)",
+                           (j["id"], ahora.isoformat(timespec="seconds"), texto))
+        db.commit()
+    finally:
+        db.close()
+
+
+def agregar(datos, raiz, juegos, ahora):
+    """Mete los picks en lo que va a docs/nfl.json."""
+    if not juegos:
+        return
+    ctx = Contexto(raiz)
+    lesiones = respaldo_lesiones(raiz, juegos)
+    picks = {j["id"]: de_partido(ctx, j, lesiones) for j in juegos
+             if ahora < j["inicio"] < ahora + timedelta(days=9)}
+    for p in datos["partidos"]:
+        if p["id"] in picks:
+            p["picks"] = picks[p["id"]]
+    datos["jugadores_modelo"] = {"dist": ctx.dist, "calibrado": ctx.par["calibrado"]}
+    if any(p["gameday"] < (ahora - timedelta(days=2)).date().isoformat() for p in ctx.atrasado):
+        datos["avisos"].append("A los datos de jugadores les faltan partidos recientes. Corre Cargar_NFL.cmd.")
+    guardar_fotos(raiz, juegos, picks, ahora)

@@ -186,4 +186,10 @@
 - sports/nfl/probabilidad_jugadores.py; el informe de calibración va en INFORME_JUGADORES.md.
 - 2023-2025: la mayoría de las bandas 50-90% salen a menos de 3 puntos. Flojas: yardas de pase 50-59 (dice 55, sale
   47) e intercepciones arriba de 70. Líneas de prueba estimadas, no de casas. NO probado en Windows.
-- Sigue: P4 (picks en la página).
+- P4 hecha (abajo).
+
+## NFL picks P4: picks en la página (26 dic 2026)
+- sports/nfl/picks.py, docs/nfl.js (NFL > Jugadores): alta probabilidad, diferencias, anotadores, revisar línea.
+- Probado: pruebas (63 NBA, 71 NFL) y navegador a 390 px con datos reales de nflverse. NO probado: Windows, celular
+  real, página publicada ni lesionados de ESPN en vivo (bloqueada donde se programó).
+- Sigue: P5 (calificar y aprender; las fotos ya se guardan). Luego P6.

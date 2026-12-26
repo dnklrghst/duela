@@ -27,7 +27,24 @@ function veredicto(c,momio,colchon){
  if(c.duela.retorno>=colchon)return["ok","Paga más de lo justo en las dos cuentas. Ventaja NO comprobada: tómalo como práctica."];
  return["aviso","DUDOSO: la línea dice que paga bien y Duela no."];
 }
-if(typeof module!=="undefined"){module.exports={delLado,cuentas,veredicto};return}
+// Jugadores (lo mismo que sports/nfl/probabilidad_jugadores.py; una prueba las compara)
+function conteos(media,extra){
+ const s=[];let p,q=0,r=0;
+ if(extra<.001)p=Math.exp(-media);else{r=1/extra;q=media/(media+r);p=Math.pow(1-q,r)}
+ for(let k=0;k<80;k++){s.push(p);p*=extra<.001?media/(k+1):q*(k+r)/(k+1)}
+ return s;
+}
+function masEmpate(dist,mercado,mu,linea){ // [probabilidad de pasar, de quedar igual]
+ const d=dist[mercado];let mas=0,emp=0;
+ if(d.tipo==="yardas"){
+  let c=d.cajones[0];for(const x of d.cajones)if(mu>=x[0])c=x;
+  for(const x of c[1]){const v=Math.round(x*Math.max(mu,1));if(v>linea)mas++;else if(v===linea)emp++}
+  return[mas/c[1].length,emp/c[1].length];
+ }
+ conteos(Math.max(mu*d.factor,.01),d.extra).forEach((p,k)=>{if(k>linea)mas+=p;else if(k===linea)emp+=p});
+ return[Math.min(mas,1),emp];
+}
+if(typeof module!=="undefined"){module.exports={delLado,cuentas,veredicto,masEmpate};return}
 
 // ---- página ----
 const EQ={ARI:["Cardinals","#97233f"],ATL:["Falcons","#a71930"],BAL:["Ravens","#241773"],BUF:["Bills","#00338d"],CAR:["Panthers","#0085ca"],CHI:["Bears","#0b162a"],CIN:["Bengals","#fb4f14"],CLE:["Browns","#6b3a1e"],DAL:["Cowboys","#003594"],DEN:["Broncos","#fb4f14"],DET:["Lions","#0076b6"],GB:["Packers","#203731"],HOU:["Texans","#03202f"],IND:["Colts","#002c5f"],JAX:["Jaguars","#006778"],KC:["Chiefs","#e31837"],LV:["Raiders","#3a3a3a"],LAC:["Chargers","#0080c6"],LAR:["Rams","#003594"],MIA:["Dolphins","#008e97"],MIN:["Vikings","#4f2683"],NE:["Patriots","#002244"],NO:["Saints","#85714d"],NYG:["Giants","#0b2265"],NYJ:["Jets","#125740"],PHI:["Eagles","#004c54"],PIT:["Steelers","#b88a00"],SF:["49ers","#aa0000"],SEA:["Seahawks","#2a6a2f"],TB:["Buccaneers","#d50a0a"],TEN:["Titans","#4b92db"],WSH:["Commanders","#5a1414"]};
@@ -47,7 +64,7 @@ const empezo=j=>Date.now()>=new Date(j.inicio);
 const claveSemana=j=>j.tipo+"|"+j.semana;
 const nombreSemana=j=>j.semana==null?"Próximos":j.tipo==="POST"?"Playoffs "+j.semana:"Semana "+j.semana;
 
-let datos=null,falla="",semana=null,elegido=null;
+let datos=null,falla="",semana=null,elegido=null,vista="partido";
 const borrador={}; // lo que se está escribiendo, por partido
 
 const leer=()=>{try{const x=JSON.parse(localStorage.getItem("duela_nfl"));return x&&typeof x==="object"?x:{}}catch(e){return{}}};
@@ -115,6 +132,52 @@ function tarjeta(j){
  s+=j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
  return s+captura(j)+escalera(j);
 }
+const MER={pases_intentos:"Pases intentados",pases_completos:"Pases completos",yardas_pase:"Yardas de pase",td_pase:"TD de pase",intercepciones:"Intercepciones",acarreos:"Acarreos",yardas_carrera:"Yardas por carrera",recepciones:"Recepciones",yardas_recepcion:"Yardas por recepción",yardas_carrera_recepcion:"Carrera + recepción",anota1:"Anota TD",anota2:"Anota 2 o más TD"};
+const sello=ok=>`<em>${ok?"calibrado":"sin calibrar"}</em>`;
+function tarjetaJugador(c){
+ return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea}</div><div class="rango">${esc(MER[c.mercado])}</div></div></div>
+ <div class="chips">${sello(c.calibrado)}<em>línea estimada</em>${c.alterna?"<em>línea alterna</em>":""}${c.duda?"<em>en duda</em>":""}<em>calidad ${c.calidad}</em></div><p class="rango">Momio mínimo ${c.momio_min.toFixed(2)} · se cumplió en ${c.historial[0]} de sus últimos ${c.historial[1]}</p></article>`;
+}
+const borradorJ={};
+function eleccion(j){
+ const b=borradorJ[j.id]||{},lista=j.picks.jugadores,i=Math.min(+b.jug||0,lista.length-1),x=lista[i];
+ const ops=[...Object.keys(x.m),...(x.td!=null?["anota1","anota2"]:[])];
+ const mer=ops.includes(b.mer)?b.mer:ops[0];
+ return{i,x,ops,mer,lado:b.lado||"más",linea:b.linea??"",momio:b.momio??""};
+}
+function resultadoJugador(j){
+ const c=eleccion(j),m=momioDe(c.momio),mod=datos.jugadores_modelo,esTD=c.mer.startsWith("anota");
+ const linea=String(c.linea).trim().replace(",",".");
+ const previsto=esTD?"":`<p class="rango">Duela espera ${n1(c.x.m[c.mer])} ${esc(MER[c.mer].toLowerCase())}.</p>`;
+ if(!m||(!esTD&&(linea===""||!(+linea>=0)||(+linea*2)%1)))return previsto+`<p class="rango">${esTD?"Escribe el momio (ejemplo 2.40).":"Escribe la línea (ejemplo 54.5) y el momio (ejemplo 1.91)."}</p>`;
+ let g,e=0,ok;
+ if(esTD){
+  const a=j.picks.anotadores.find(a=>a.jugador===c.x.jugador&&a.equipo===c.x.equipo);
+  if(!a)return `<p class="rango">Solo se calculan los 12 anotadores más probables del partido.</p>`;
+  g=c.mer==="anota1"?a.p1:a.p2;ok=c.mer==="anota1"?a.cal1:a.cal2;
+ }else{
+  const[mas,emp]=masEmpate(mod.dist,c.mer,c.x.m[c.mer],+linea);
+  e=emp;g=c.lado==="más"?mas:Math.max(0,1-mas-emp);
+  ok=(mod.calibrado[c.mer]||[]).includes(String(Math.floor(Math.min(g,.999)*10)*10));
+ }
+ const retorno=g*m+e-1,justo=g>0?((1-e)/g).toFixed(2):"—";
+ const[tono,texto]=Math.abs(g-(1-e)/m)>.2?["mal","Posible error: difiere demasiado del momio. Revisa lesiones y línea."]:retorno<datos.colchon?["mal","NO conviene."]:!ok||c.x.duda?["aviso","DUDOSO: paga en papel, pero este caso no está calibrado o el jugador está en duda."]:["aviso","Ventaja solo en papel (práctica, no comprobada contra casas)."];
+ return previsto+`<p><b>${Math.round(100*g)}%</b> de ganar · momio justo ${justo} · retorno ${retorno>0?"+":""}${Math.round(100*retorno)}%</p><p class="nfl-v ${tono}">${texto}</p>`;
+}
+function revisarJugador(j){
+ if(empezo(j)||!j.picks.jugadores.length)return "";
+ const c=eleccion(j),esTD=c.mer.startsWith("anota"),op=(v,t,s)=>`<option value="${v}"${v===s?" selected":""}>${esc(t)}</option>`;
+ return `<div class="panel"><h3>Revisar mi línea de jugador</h3><p><select data-nj="jug">${j.picks.jugadores.map((x,i)=>op(i,x.jugador+" · "+x.equipo,c.i)).join("")}</select></p><p><select data-nj="mer">${c.ops.map(k=>op(k,MER[k],c.mer)).join("")}</select></p>
+ ${esTD?"":`<div class="arriba"><label>Lado<select data-nj="lado">${op("más","Más de",c.lado)}${op("menos","Menos de",c.lado)}</select></label><label>Línea<input data-nj="linea" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.linea)}"></label></div>`}
+ <div class="arriba"><label>Momio<input data-nj="momio" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.momio)}"></label></div><div id="nfl-jres">${resultadoJugador(j)}</div></div>`;
+}
+function panelJugadores(j){
+ if(empezo(j))return '<div class="panel">El partido ya empezó: no se muestran picks.</div>';
+ const x=j.picks;if(!x)return '<div class="panel">Sin picks de jugador para este partido todavía.</div>';
+ const bloque=(t,s,nota)=>{const l=x.lista.filter(c=>c.seccion===s);return `<h3>${t}</h3><p class="rango">${nota}</p>${l.length?`<div class="pks" style="display:grid;gap:10px;margin-bottom:14px">${l.map(tarjetaJugador).join("")}</div>`:'<p class="rango">Ninguno en este partido.</p>'}`};
+ const td=x.anotadores.length?`<div class="panel"><h3>Anotadores de touchdown</h3><div class="scroll"><table class="tramos"><tr><th>Jugador</th><th>Anota</th><th>Justo</th><th>2 o más</th></tr>${x.anotadores.map(a=>`<tr><td>${esc(a.jugador)} <small>${esc(a.equipo)}${a.duda?" · en duda":""}</small></td><td>${Math.round(100*a.p1)}%${a.cal1?"":" *"}</td><td>${(1/a.p1).toFixed(2)}</td><td>${Math.round(100*a.p2)}%${a.cal2?"":" *"}</td></tr>`).join("")}</table></div><p class="rango">* sin calibrar. «Justo» es el momio mínimo sin colchón para anotar.</p></div>`:"";
+ return x.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("")+`<p class="nota">Las líneas son estimadas, no de una casa. Antes de apostar confirma que el jugador juega (inactivos: 90 min antes). Las tarjetas del mismo partido están relacionadas.</p>`+bloque("Alta probabilidad","alta","Muy probables, normalmente con momio bajo.")+bloque("Duela difiere del promedio","difiere","La línea estimada es su promedio central reciente y Duela ve otra cosa.")+td+revisarJugador(j);
+}
 function panelVentaja(){
  const m=datos.ventaja;if(!m)return "";
  const mv=m.movimiento,n=mv.hacia+mv.contra+mv.igual,g=m.ganador,cl={"validada":"ok","en sombra":"aviso","no pasa":"mal"};
@@ -142,7 +205,8 @@ function pintar(){
  s+=`<div class="filtro">${semanas.map(x=>`<button data-nf="semana" data-k="${esc(claveSemana(x))}" aria-pressed="${claveSemana(x)===semana}">${esc(nombreSemana(x))}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+tarjeta(j)+panelVentaja();
+ s+=`<div class="filtro">${[["partido","Partido"],["jugadores","Jugadores"]].map(([v,t])=>`<button data-nf="vista" data-k="${v}" aria-pressed="${v===vista}">${t}</button>`).join("")}</div>`;
+ raiz.innerHTML=s+(vista==="jugadores"?panelJugadores(j):tarjeta(j)+panelVentaja());
  raiz.querySelector(".tira").scrollLeft=corrido;
  abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }
@@ -151,7 +215,8 @@ const actual=()=>datos&&datos.partidos.find(j=>j.id===elegido);
 raiz.addEventListener("click",ev=>{
  const b=ev.target.closest("button[data-nf]"),j=actual();if(!b||!j)return;
  const que=b.dataset.nf;
- if(que==="semana"){semana=b.dataset.k;elegido=null;pintar()}
+ if(que==="vista"){vista=b.dataset.k;pintar()}
+ else if(que==="semana"){semana=b.dataset.k;elegido=null;pintar()}
  else if(que==="partido"){elegido=b.dataset.k;pintar()}
  else if(que==="guardar"){
   const c=capturado(j),m=momioDe(c.momio);if(c.linea==null||!m||empezo(j))return;
@@ -174,6 +239,12 @@ function cambio(ev){
  document.getElementById("nfl-res").innerHTML=resultado(j);
 }
 raiz.addEventListener("input",cambio); // solo "input": con "change" se redibujaba al tocar Guardar y se perdía el toque
+raiz.addEventListener("input",ev=>{
+ const k=ev.target.dataset.nj,j=actual();if(!k||!j)return;
+ const b=borradorJ[j.id]||(borradorJ[j.id]={});b[k]=ev.target.value;
+ if(k==="jug"||k==="mer"){delete b.linea;delete b.momio;const y=scrollY;ev.target.blur();pintar();scrollTo(0,y)}
+ else document.getElementById("nfl-jres").innerHTML=resultadoJugador(j);
+});
 
 async function cargar(){
  try{
