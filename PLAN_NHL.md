@@ -91,11 +91,20 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 - Probado: historial real 2011-2027, calendario real con líneas, porteros y bajas INVENTADOS, navegador a 360, 390
   y 895 px; NBA y NFL se ven igual (salvo el botón NHL). NO probado: Windows, ESPN en vivo, celular ni página publicada.
 
-### H5. Proyecciones de jugador. Estado: PENDIENTE
+### H5. Proyecciones de jugador. Estado: HECHA (26 dic 2026)
 - Minutos (toi) esperados x producción por minuto, contra el rival; power play aparte.
 - Hits y bloqueos: medir si cambian según la arena donde se anotan.
 - Atajadas: tiros esperados del rival x porcentaje de atajadas.
 - Comparar con el promedio reciente del jugador.
+
+- Hecho: sports/nhl/proyecciones.py, evaluar_jugadores.py, parametros_jugadores.json, INFORME_JUGADORES.md y
+  tests/test_jugadores.py. Modelo_NHL.cmd corre también este examen.
+- Las 8 proyecciones le ganan en 2023-2026 al promedio de 10 y de 82 partidos. Arena y power play: apagados.
+- Puntos en power play: no se pueden con esta fuente.
+- Para H6: usar proyecciones.cargar(), estado_actual() y de_equipo(); atajadas(estado.portero(...)). Hay que sacar
+  al que no juega (parametro "fuera", con ids): falta emparejar los nombres de lesionados de ESPN, como se hace con
+  los porteros en pagina.py. Vigilar hits contra el promedio de 82.
+- Probado: descarga real 2011-2027, ajuste, examen y pruebas. NO probado en Windows.
 
 ### H6. Probabilidades de jugador. Estado: PENDIENTE
 - Elegir distribución por estadística según calibración (Poisson, binomial negativa o empírica).

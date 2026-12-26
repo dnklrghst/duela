@@ -173,7 +173,7 @@ function vistaPeriodos(j){
 }
 function vistaJugadores(j){
  const filas=lado=>j.porteros[lado].opciones.filter(o=>o.id!=null).map(o=>`<tr><td>${badge(j[lado])} ${esc(o.nombre)}${o.baja?" · lesionado":""}</td><td>${o.aperturas}</td><td>${o.atajadas==null?"—":(100*o.atajadas).toFixed(1)+"%"}</td></tr>`).join("");
- return `<p class="nota">Las proyecciones de jugador (tiros, goles, asistencias, puntos, bloqueos, hits y atajadas) todavía no están hechas: son las fases H5 a H7.</p><div class="panel"><h3>Porteros esta temporada</h3><div class="scroll"><table class="tramos"><tr><th>Portero</th><th>Aperturas</th><th>Atajadas</th></tr>${filas("visita")}${filas("local")}</table></div></div>`+bajas(j);
+ return `<p class="nota">Las proyecciones de jugador ya se calculan y examinan (H5, con Modelo_NHL.cmd), pero todavía no se muestran aquí: faltan sus probabilidades (H6) y los picks (H7).</p><div class="panel"><h3>Porteros esta temporada</h3><div class="scroll"><table class="tramos"><tr><th>Portero</th><th>Aperturas</th><th>Atajadas</th></tr>${filas("visita")}${filas("local")}</table></div></div>`+bajas(j);
 }
 function nombreMercado(k){
  const p=/^p(\d)_(.*)$/.exec(k),x=p?p[2]:k;

@@ -241,3 +241,9 @@
 - Cada semana o antes de jugar: Cargar_NHL.cmd y luego Actualizar.cmd.
 - Probado: pruebas (63 NBA, 85 NFL, 39 NHL) y navegador con datos reales; líneas y porteros de la prueba inventados.
   NO probado: Windows, ESPN en vivo, celular real ni página publicada. Sigue: H5.
+
+## NHL H5: proyecciones de jugador (26 dic 2026)
+- sports/nhl/proyecciones.py y evaluar_jugadores.py; detalle en sports/nhl/INFORME_JUGADORES.md (Modelo_NHL.cmd).
+- 2023-2026: las 8 ganan al promedio del jugador (10 y 82 partidos). Arena y power play no aportaron.
+- Todavía no se ven en la página (H6 y H7).
+- Probado: pruebas (63 NBA, 85 NFL, 47 NHL) y examen con datos reales. NO probado en Windows. Sigue: H6.

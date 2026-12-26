@@ -14,4 +14,6 @@ if not defined PY (
 %PY% -m sports.nhl.evaluar
 echo.
 %PY% -m sports.nhl.examen_mercados
+echo.
+%PY% -m sports.nhl.evaluar_jugadores
 pause

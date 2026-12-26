@@ -1,0 +1,53 @@
+{
+ "decae": 0.98,
+ "alfa_toi": 0.18,
+ "stats": {
+  "tiros": {
+   "freno": 5000,
+   "rival": 1.0,
+   "casa": 1.0
+  },
+  "asistencias": {
+   "freno": 10000,
+   "rival": 0.75,
+   "casa": 1.0
+  },
+  "bloqueos": {
+   "freno": 10000,
+   "rival": 0.75,
+   "casa": 1.0,
+   "arena": 0.0
+  },
+  "hits": {
+   "freno": 2500,
+   "rival": 0.75,
+   "casa": 1.0,
+   "arena": 0.0
+  },
+  "goles": {
+   "freno": 1000,
+   "rival": 0.75,
+   "casa": 1.0,
+   "por_tiro": 1.0,
+   "punteria": 100,
+   "pp": 0.0
+  }
+ },
+ "atajadas": {
+  "peso_rival": 0.5,
+  "encoge": 1.0,
+  "freno": 8000,
+  "casa": 0.5,
+  "parte": 0.9731
+ },
+ "usar": {
+  "minutos": true,
+  "tiros": true,
+  "goles": true,
+  "asistencias": true,
+  "puntos": true,
+  "bloqueos": true,
+  "hits": true,
+  "atajadas": true
+ }
+}
