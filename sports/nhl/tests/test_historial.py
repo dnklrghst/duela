@@ -16,8 +16,9 @@ def partido(g, local, visita, pl, pv, estado="OFF"):
             "game_state": estado, "venue": "X"}
 
 
-def gol(g, periodo, local, tipo="REG"):
-    return {"game_id": g, "period_number": periodo, "period_type": tipo, "isHome": "true" if local else "false"}
+def gol(g, periodo, local, tipo="REG", marca="none"):
+    return {"game_id": g, "period_number": periodo, "period_type": tipo, "isHome": "true" if local else "false",
+            "goalModifier": marca}
 
 
 def datos():
@@ -99,6 +100,25 @@ class Historial(unittest.TestCase):
         self.assertEqual(sum("_2026.csv" in u for u in pedidos), 5)
         self.assertEqual(sum("_2027.csv" in u for u in pedidos), 10)
         self.assertEqual(h.temporada_actual(datetime(2026, 9, 1)), 2027)
+
+    def test_porteria_vacia_solo_en_los_tres_periodos(self):
+        x = datos()
+        x["goles"][1] = gol("1", 2, False, marca="empty-net")
+        x["goles"][2] = gol("1", 4, True, "OT", "empty-net")
+        h.cargar_temporada(self.db, 2027, self.escribir(x))
+        self.assertEqual(self.db.execute("SELECT local,visita FROM vacias WHERE game_id='1'").fetchone(), (0, 1))
+
+    def test_base_de_la_version_anterior_se_vuelve_a_bajar(self):
+        with self.db:
+            self.db.execute("INSERT INTO cargas VALUES(2026,3,1)")
+        pedidos = []
+
+        def bajar(url, destino):
+            pedidos.append(url)
+            raise OSError("sin red")
+
+        h.cargar(self.tmp, AHORA, lambda m: None, bajar, primera=2026)
+        self.assertTrue(any("_2026.csv" in u for u in pedidos))
 
     def test_sin_red_no_revienta(self):
         def bajar(url, destino):

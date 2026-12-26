@@ -221,3 +221,10 @@
 - Plan en PLAN_NHL.md (H1 a H8). Cargar_NHL.cmd carga 2011-hoy; Actualizar.cmd guarda líneas antes de cada partido.
 - Probado: descarga real y pruebas. NO probado: ESPN en vivo ni Windows. La página todavía no muestra NHL.
 - Confirmado en la compu del usuario: llegan líneas, porteros probables y lesionados. Sigue: H2 (modelo de partido).
+
+## NHL H2: modelo de partido (26 dic 2026)
+- sports/nhl/modelo.py y evaluar.py; Modelo_NHL.cmd. Detalle en sports/nhl/INFORME_MODELO.md.
+- 2024-2026: gana a las referencias en goles por equipo y diferencia. Total: no demostrado (se usa promedio del
+  equipo). Ganador: no demostrado contra Elo (se usa Elo). Sin ventaja contra el mercado: práctica.
+- Hay que correr una vez Cargar_NHL.cmd (baja de nuevo para guardar la portería vacía) y luego Modelo_NHL.cmd.
+- Probado: descarga real y pruebas. NO probado en Windows. La página todavía no muestra NHL. Sigue: H3.

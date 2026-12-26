@@ -1,0 +1,35 @@
+{
+ "modelo": {
+  "k": 0.03,
+  "arrastre": 0.9,
+  "peso_goles": 0.45,
+  "k_portero": 4000,
+  "coef_portero": 0.5,
+  "seguido_ataque": -0.0809,
+  "seguido_defensa": 0.0556,
+  "vacia_dif": 0.0545,
+  "prorroga_dif": 0.523,
+  "gana_c0": -0.0986,
+  "gana_c1": 1.0027
+ },
+ "elo": {
+  "k": 6,
+  "casa": 15,
+  "arrastre": 0.65
+ },
+ "curva_elo": [
+  0.0549,
+  0.7351
+ ],
+ "curva_equipo": [
+  -0.1242,
+  1.0938
+ ],
+ "elo_margen": 1.0336,
+ "usar": {
+  "equipo": "Modelo",
+  "total": "Promedio del equipo",
+  "margen": "Modelo",
+  "ganador": "Elo"
+ }
+}

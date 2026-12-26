@@ -6,6 +6,7 @@ a bajar y las líneas no. Las temporadas pasadas ya cargadas se saltan. La tempo
 
 periodos: goles y tiros de cada periodo (1, 2, 3 y los de prórroga). Los penales NO cuentan como periodo: en
 partidos.final viene "SO" y el marcador final ya trae el gol extra del ganador.
+vacias: goles a portería vacía de cada partido, solo en los 3 periodos (ya van incluidos en periodos).
 """
 import csv
 import os
@@ -24,6 +25,7 @@ PRIMERA = 2011
 # Franquicias que se mudaron o cambiaron de nombre: una sola clave para no empezar de cero
 EQUIPOS = {"ATL": "WPG", "PHX": "UTA", "ARI": "UTA"}
 TIPOS = ("R", "P")  # temporada regular y playoffs
+VERSION = 2  # súbela si se guarda algo nuevo: las temporadas pasadas se vuelven a bajar una vez
 
 PATINADOR = ("goals", "assists", "points", "shots_on_goal", "hits", "blocked_shots", "power_play_goals", "pim",
              "plus_minus", "shifts", "giveaways", "takeaways")
@@ -38,6 +40,7 @@ CREATE TABLE IF NOT EXISTS patinadores(game_id TEXT, season INTEGER, fecha TEXT,
 CREATE TABLE IF NOT EXISTS porteros(game_id TEXT, season INTEGER, fecha TEXT, player_id TEXT, nombre TEXT,
   equipo TEXT, rival TEXT, local INTEGER, titular INTEGER, segundos INTEGER, tiros INTEGER, atajadas INTEGER,
   goles INTEGER, decision TEXT, PRIMARY KEY(game_id, player_id));
+CREATE TABLE IF NOT EXISTS vacias(game_id TEXT PRIMARY KEY, season INTEGER, local INTEGER, visita INTEGER);
 CREATE TABLE IF NOT EXISTS cargas(season INTEGER PRIMARY KEY, partidos INTEGER, completa INTEGER);
 """ % ", ".join(c + " INTEGER" for c in PATINADOR)
 
@@ -95,14 +98,14 @@ def cargar_temporada(db, anio, rutas):
     calendario = [x for x in calendario if x["game_type"] in TIPOS]
     if not calendario:
         raise ValueError("el calendario llegó vacío")
-    goles = filas_de(rutas["goles"], ("game_id", "period_number", "period_type", "isHome"))
+    goles = filas_de(rutas["goles"], ("game_id", "period_number", "period_type", "isHome", "goalModifier"))
     tiros = filas_de(rutas["tiros"], ("game_id", "period", "period_type", "home", "away"))
     patinadores = filas_de(rutas["patinadores"], ("game_id", "player_id", "player_name", "team_abbrev", "home_away",
                                                   "position", "toi", "game_date") + PATINADOR)
     porteros = filas_de(rutas["porteros"], ("game_id", "player_id", "player_name", "team_abbrev", "home_away", "toi",
                                             "starter", "shots_against", "saves", "goals_against", "decision"))
 
-    partidos, periodos, penales = {}, {}, set()
+    partidos, periodos, penales, vacias = {}, {}, set(), {}
     for x in calendario:
         final = x["game_state"] in ("OFF", "FINAL")
         partidos[x["game_id"]] = [x["game_id"], anio, x["game_type"], x["game_date"], x["game_time"],
@@ -118,6 +121,8 @@ def cargar_temporada(db, anio, rutas):
             continue
         marca = periodos.setdefault(g, {}).setdefault(p, [x["period_type"], 0, 0, None, None])
         marca[1 if verdad(x["isHome"]) else 2] += 1
+        if p <= 3 and "empty-net" in x["goalModifier"]:
+            vacias.setdefault(g, [0, 0])[0 if verdad(x["isHome"]) else 1] += 1
     for x in tiros:
         g, p = x["game_id"], entero(x["period"])
         if g not in partidos or p is None or x["period_type"] == "SO":
@@ -126,7 +131,7 @@ def cargar_temporada(db, anio, rutas):
         marca[3], marca[4] = entero(x["home"]), entero(x["away"])
 
     jugados, sin_periodos, mal = 0, 0, 0
-    filas_periodos = []
+    filas_periodos, filas_vacias = [], []
     for g, p in partidos.items():
         if p[7] != "final" or p[8] is None:
             continue
@@ -142,6 +147,7 @@ def cargar_temporada(db, anio, rutas):
             continue  # sus periodos no son de fiar: no se guardan
         p[10] = "SO" if empate_y_uno or g in penales else "OT" if any(
             n > 3 and (v[1] or v[2]) for n, v in marcas.items()) else "REG"
+        filas_vacias.append([g, anio] + vacias.get(g, [0, 0]))
         filas_periodos += [[g, anio, n, v[0], v[1], v[2], v[3], v[4]] for n, v in sorted(marcas.items())]
 
     def jugador(x):
@@ -166,10 +172,11 @@ def cargar_temporada(db, anio, rutas):
         raise ValueError("hay partidos jugados pero ningún jugador")
 
     with db:
-        for tabla in ("partidos", "periodos", "patinadores", "porteros"):
+        for tabla in ("partidos", "periodos", "patinadores", "porteros", "vacias"):
             db.execute("DELETE FROM %s WHERE season=?" % tabla, (anio,))
         for tabla, filas in (("partidos", list(partidos.values())), ("periodos", filas_periodos),
-                             ("patinadores", filas_patinadores), ("porteros", filas_porteros)):
+                             ("patinadores", filas_patinadores), ("porteros", filas_porteros),
+                             ("vacias", filas_vacias)):
             if filas:
                 db.executemany("INSERT OR REPLACE INTO %s VALUES(%s)" % (tabla, ",".join("?" * len(filas[0]))), filas)
     return jugados, sin_periodos, mal
@@ -196,7 +203,7 @@ def cargar(raiz, ahora, hablar=util.hablar, bajar=bajar_archivo, primera=PRIMERA
         actual = temporada_actual(ahora)
         for anio in range(primera, actual + 1):
             ya = db.execute("SELECT completa FROM cargas WHERE season=?", (anio,)).fetchone()
-            if anio < actual and ya and ya[0]:
+            if anio < actual and ya and ya[0] == VERSION:
                 continue
             hablar("NHL %d-%02d: bajando..." % (anio - 1, anio % 100))
             carpeta = Path(raiz) / "datos" / "cache_nhl"
@@ -206,7 +213,7 @@ def cargar(raiz, ahora, hablar=util.hablar, bajar=bajar_archivo, primera=PRIMERA
                     bajar(BASE + "%s/%s_%d.csv" % (etiqueta, nombre, anio), rutas[k])
                 jugados, sin, mal = cargar_temporada(db, anio, rutas)
                 with db:
-                    db.execute("INSERT OR REPLACE INTO cargas VALUES(?,?,?)", (anio, jugados, int(anio < actual)))
+                    db.execute("INSERT OR REPLACE INTO cargas VALUES(?,?,?)", (anio, jugados, VERSION if anio < actual else 0))
                 hablar("   %d partidos jugados." % jugados)
                 if sin or mal:
                     hablar("   sin datos por periodo: %d; marcador que no cuadra: %d." % (sin, mal))

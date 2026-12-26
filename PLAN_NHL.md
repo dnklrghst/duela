@@ -51,10 +51,18 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
   66 equipo-partido. Falta revisar en datos/nhl.sqlite que puck line, total y momios traigan valores correctos, y qué
   estado trae el portero probable (con 36 de 36 puede ser una suposición de ESPN, no confirmado).
 
-### H2. Modelo de partido. Estado: PENDIENTE
+### H2. Modelo de partido. Estado: HECHA (26 dic 2026)
 - Goles esperados por equipo: ataque y defensa (goles y tiros), localía, partidos seguidos, portero.
 - Manejar aparte prórroga, penales y portería vacía.
 - Examen contra: promedio de liga, promedio del equipo y Elo.
+
+- Hecho: sports/nhl/modelo.py, evaluar.py, parametros.json, INFORME_MODELO.md y Modelo_NHL.cmd. historial.py ahora
+  guarda los goles a portería vacía (tabla vacias).
+- Examen 2024-2026: el modelo se usa para goles por equipo y diferencia. Total: promedio del equipo. Ganador: Elo.
+- Para H3: respetar "usar" de parametros.json (total y ganador NO salen del modelo); hay que hacer que las
+  probabilidades por marcador cuadren con eso. proyectar() ya separa base, portería vacía, 60 minutos y final.
+- Para H4: sin portero confirmado, pasar None (supone el habitual). Faltan las bajas de jugadores.
+- Probado: descarga real 2011-2027, examen y pruebas. NO probado en Windows.
 
 ### H3. Mercados de partido y periodos. Estado: PENDIENTE
 - De los goles esperados a la probabilidad de cada marcador (probar Poisson contra la distribución real,
