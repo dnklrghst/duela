@@ -192,4 +192,11 @@
 - sports/nfl/picks.py, docs/nfl.js (NFL > Jugadores): alta probabilidad, diferencias, anotadores, revisar línea.
 - Probado: pruebas (63 NBA, 71 NFL) y navegador a 390 px con datos reales de nflverse. NO probado: Windows, celular
   real, página publicada ni lesionados de ESPN en vivo (bloqueada donde se programó).
-- Sigue: P5 (calificar y aprender; las fotos ya se guardan). Luego P6.
+- P5 hecha (abajo).
+
+## NFL picks P5: calificar y aprender (26 dic 2026)
+- sports/nfl/aprendizaje.py; NFL > Jugadores > "¿Aciertan los picks?". Se califica tras Cargar_NFL.cmd + Actualizar.cmd.
+- Corrige por mercado solo con 200 casos, 8 semanas y mejora fuera de muestra.
+- Simulado 2023-2025: los picks salen 1 a 2 puntos abajo de lo que dicen. Probado: pruebas (63 NBA, 73 NFL), semana
+  15 ya jugada como ensayo y navegador a 390 px. NO probado: Windows ni con fotos reales terminadas.
+- Sigue: P6 (puntos por equipo, mitades y cuartos).

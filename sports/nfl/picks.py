@@ -7,7 +7,7 @@ import json
 from datetime import timedelta
 from pathlib import Path
 
-from sports.nfl import ajustes, historial
+from sports.nfl import ajustes, aprendizaje, historial
 from sports.nfl import probabilidad_jugadores as pj
 from sports.nfl import proyecciones as pr
 from sports.nfl import recolector as r
@@ -70,20 +70,23 @@ def linea_estimada(mercado, historia):
     return int((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2) + 0.5
 
 
-def candidatos(dist, calibrado, mercado, mu, historia):
+def candidatos(dist, calibrado, mercado, mu, historia, d=0.0):
     """Alta probabilidad (línea principal o alterna) y diferencias contra el promedio reciente."""
     principal = linea_estimada(mercado, historia)
     salida = []
     for linea in pj.lineas_de_prueba(mercado, historia):
         mas = pj.mas_y_empate(dist, mercado, mu, linea)[0]
         lado, p = ("más", mas) if mas >= 0.5 else ("menos", 1 - mas)
+        original = p
+        if d:  # corrección aprendida de picks ya calificados
+            p = aprendizaje.ajustar(p, d)
         if lado == "menos" and linea != principal:
             continue  # las alternas "menos de" casi no se ofrecen
         seccion = "alta" if ALTA <= p <= TOPE_ALTA else "difiere" if linea == principal and DIFIERE <= p < ALTA else None
         if not seccion:
             continue
         previos = [x[mercado] for x in historia[-10:]]
-        salida.append({"mercado": mercado, "linea": linea, "lado": lado, "p": round(p, 3), "seccion": seccion,
+        salida.append({"mercado": mercado, "linea": linea, "lado": lado, "p": round(p, 3), "p_modelo": round(original, 3), "seccion": seccion,
                        "alterna": linea != principal, "momio_min": round((1 + MARGEN_MOMIO) / p, 2),
                        "historial": [sum((v > linea) == (lado == "más") for v in previos), len(previos)],
                        "calibrado": pj.banda(p) in calibrado.get(mercado, [])})
@@ -103,9 +106,9 @@ def recortar(lista, cuantos=12, por_jugador=2):
     return salida
 
 
-def de_partido(ctx, juego, lesiones_respaldo):
+def de_partido(ctx, juego, lesiones_respaldo, cor=None):
     lista, anotadores, jugadores, avisos = [], [], [], []
-    calibrado = ctx.par["calibrado"]
+    calibrado, cor = ctx.par["calibrado"], cor or {}
     for lado, equipo, rival, signo in (("local", juego["local"], juego["visita"], 1),
                                        ("visita", juego["visita"], juego["local"], -1)):
         bajas = (juego.get("bajas") or {}).get(equipo)
@@ -142,10 +145,13 @@ def de_partido(ctx, juego, lesiones_respaldo):
             for k in mercados:
                 if linea_estimada(k, historia) < 1 and k not in ("td_pase", "intercepciones"):
                     continue
-                lista += [dict(c, **base) for c in candidatos(ctx.dist, calibrado, k, x[k], historia)]
+                lista += [dict(c, **base) for c in candidatos(ctx.dist, calibrado, k, x[k], historia, cor.get(k, 0))]
             if es_anotador:
-                uno, dos = pj.anota(ctx.dist, x["td"])
-                anotadores.append(dict(base, p1=round(uno, 3), p2=round(dos, 3),
+                crudos = pj.anota(ctx.dist, x["td"])
+                uno, dos = (aprendizaje.ajustar(p, cor[k]) if k in cor else p
+                            for p, k in zip(crudos, ("anota_1", "anota_2")))
+                anotadores.append(dict(base, p1=round(uno, 3), p2=round(min(dos, uno), 3),
+                                       p1_modelo=round(crudos[0], 3), p2_modelo=round(crudos[1], 3),
                                        cal1=pj.banda(uno) in calibrado.get("anota_1", []),
                                        cal2=pj.banda(dos) in calibrado.get("anota_2", [])))
     return {"lista": recortar(lista), "anotadores": sorted(anotadores, key=lambda a: -a["p1"])[:12],
@@ -193,16 +199,21 @@ def guardar_fotos(raiz, juegos, picks, ahora):
 
 def agregar(datos, raiz, juegos, ahora):
     """Mete los picks en lo que va a docs/nfl.json."""
+    cor = {}
+    try:  # calificar lo pasado nunca impide mostrar los picks nuevos
+        datos["picks_calificados"], cor = aprendizaje.resumen(raiz)
+    except Exception as e:
+        datos["avisos"].append("Sin calificación de picks: " + str(e)[:100])
     if not juegos:
         return
     ctx = Contexto(raiz)
     lesiones = respaldo_lesiones(raiz, juegos)
-    picks = {j["id"]: de_partido(ctx, j, lesiones) for j in juegos
+    picks = {j["id"]: de_partido(ctx, j, lesiones, cor) for j in juegos
              if ahora < j["inicio"] < ahora + timedelta(days=9)}
     for p in datos["partidos"]:
         if p["id"] in picks:
             p["picks"] = picks[p["id"]]
-    datos["jugadores_modelo"] = {"dist": ctx.dist, "calibrado": ctx.par["calibrado"]}
+    datos["jugadores_modelo"] = {"dist": ctx.dist, "calibrado": ctx.par["calibrado"], "correcciones": cor}
     if any(p["gameday"] < (ahora - timedelta(days=2)).date().isoformat() for p in ctx.atrasado):
         datos["avisos"].append("A los datos de jugadores les faltan partidos recientes. Corre Cargar_NFL.cmd.")
     guardar_fotos(raiz, juegos, picks, ahora)

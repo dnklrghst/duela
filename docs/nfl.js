@@ -158,6 +158,8 @@ function resultadoJugador(j){
  }else{
   const[mas,emp]=masEmpate(mod.dist,c.mer,c.x.m[c.mer],+linea);
   e=emp;g=c.lado==="más"?mas:Math.max(0,1-mas-emp);
+  const d=(mod.correcciones||{})[c.mer];
+  if(d){const aj=p=>{p=Math.min(Math.max(p,1e-4),1-1e-4);return 1/(1+Math.exp(-(Math.log(p/(1-p))+d)))};g=g>=.5?aj(g):1-aj(1-g)}
   ok=(mod.calibrado[c.mer]||[]).includes(String(Math.floor(Math.min(g,.999)*10)*10));
  }
  const retorno=g*m+e-1,justo=g>0?((1-e)/g).toFixed(2):"—";
@@ -170,6 +172,15 @@ function revisarJugador(j){
  return `<div class="panel"><h3>Revisar mi línea de jugador</h3><p><select data-nj="jug">${j.picks.jugadores.map((x,i)=>op(i,x.jugador+" · "+x.equipo,c.i)).join("")}</select></p><p><select data-nj="mer">${c.ops.map(k=>op(k,MER[k],c.mer)).join("")}</select></p>
  ${esTD?"":`<div class="arriba"><label>Lado<select data-nj="lado">${op("más","Más de",c.lado)}${op("menos","Menos de",c.lado)}</select></label><label>Línea<input data-nj="linea" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.linea)}"></label></div>`}
  <div class="arriba"><label>Momio<input data-nj="momio" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.momio)}"></label></div><div id="nfl-jres">${resultadoJugador(j)}</div></div>`;
+}
+function panelCalificados(){
+ const a=datos.picks_calificados;if(!a)return "";
+ const t=a.total,pct=g=>g.n?Math.round(100*g.ganados/g.n):0,filas=Object.entries(a.mercado);
+ if(!filas.length)return `<div class="panel"><h3>¿Aciertan los picks?</h3><p>Todavía no hay picks calificados. Después de los partidos corre Cargar_NFL.cmd y luego Actualizar.cmd.</p></div>`;
+ const nom=k=>MER[k.replace("_1","1").replace("_2","2")]||k,err=Object.entries(a.errores);
+ return `<div class="panel"><h3>¿Aciertan los picks?</h3>${t.n?`<p><b>${t.ganados} de ${t.n}</b> (${pct(t)}%). Duela esperaba ${t.dicho}%.</p>`:""}<div class="scroll"><table class="tramos"><tr><th>Mercado</th><th>Acertó</th><th>Real</th><th>Esperado</th></tr>${filas.map(([k,g])=>`<tr><td>${esc(nom(k))}</td><td>${g.ganados}/${g.n}</td><td>${pct(g)}%</td><td>${g.dicho}%</td></tr>`).join("")}</table></div><p class="nota">${a.activas.length?"Probabilidades corregidas en: "+esc(a.activas.map(nom).join(", "))+".":`Aún no corrige nada: cada mercado pide ${a.minimo} casos en ${a.minimo_semanas} semanas y demostrar que mejora.`} En anotadores se cuentan todos los listados. Las líneas son estimadas, no de una casa.${a.anulados?` Anulados: ${a.anulados}.`:""}</p></div>`
+ +(err.length?`<details id="nfl-errores"><summary>Error al proyectar jugadores</summary><div class="scroll"><table class="tramos"><tr><th>Dato</th><th>Falla en promedio</th><th>Sesgo</th></tr>${err.map(([k,x])=>`<tr><td>${esc(nom(k))}</td><td>${x.error}</td><td>${x.sesgo>0?"+":""}${x.sesgo}</td></tr>`).join("")}</table></div><p class="rango">Sesgo positivo: hizo más de lo proyectado.</p></details>`:"")
+ +(a.ultimos.length?`<details id="nfl-ultpicks"><summary>Últimos picks calificados (${a.ultimos.length})</summary>${a.ultimos.map(u=>`<p>${u.gano?"✅":"❌"} ${esc(u.jugador)} ${esc(u.lado)} de ${u.linea} ${esc(nom(u.mercado))}: hizo ${u.real} <span class="rango">${esc(u.partido)}</span></p>`).join("")}</details>`:"");
 }
 function panelJugadores(j){
  if(empezo(j))return '<div class="panel">El partido ya empezó: no se muestran picks.</div>';
@@ -196,7 +207,7 @@ function pintar(){
  const h=horas(datos.generado),ps=datos.partidos;
  let s=`<h1>NFL</h1><p class="estado"><b class="${h>24?"mal":h>2?"aviso":"ok"}">● ${h>24?"Datos muy viejos":h>2?"Datos vencidos":"Datos al día"}</b> · actualizado ${hace(h)}</p><p class="nota">Práctica: no hay ninguna ventaja demostrada en NFL.</p>`;
  s+=datos.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
- if(!ps.length){raiz.innerHTML=s+'<div class="panel">No hay partidos próximos cargados.</div>'+panelVentaja();return}
+ if(!ps.length){raiz.innerHTML=s+'<div class="panel">No hay partidos próximos cargados.</div>'+panelCalificados()+panelVentaja();return}
  const semanas=[...new Map(ps.map(j=>[claveSemana(j),j])).values()];
  if(!semanas.some(j=>claveSemana(j)===semana))semana=claveSemana(ps.find(j=>!empezo(j))||ps[0]);
  const lista=ps.filter(j=>claveSemana(j)===semana);
@@ -206,7 +217,7 @@ function pintar(){
  s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
  s+=`<div class="filtro">${[["partido","Partido"],["jugadores","Jugadores"]].map(([v,t])=>`<button data-nf="vista" data-k="${v}" aria-pressed="${v===vista}">${t}</button>`).join("")}</div>`;
- raiz.innerHTML=s+(vista==="jugadores"?panelJugadores(j):tarjeta(j)+panelVentaja());
+ raiz.innerHTML=s+(vista==="jugadores"?panelJugadores(j)+panelCalificados():tarjeta(j)+panelVentaja());
  raiz.querySelector(".tira").scrollLeft=corrido;
  abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }

@@ -56,7 +56,10 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
   mínimo, razón y calidad de la muestra. Captura manual de línea y momio, solo en el navegador.
 - Escribir en docs/nfl.json y docs/nfl.js (pestaña NFL). No tocar datos.json de la NBA. Vista a 390 px.
 
-## P5. Calificar y aprender. Estado: pendiente
+## P5. Calificar y aprender. Estado: HECHA (26 dic 2026), no la rehagas
+- aprendizaje.py (lo llama picks.py). Se activó con 200 casos y 8 SEMANAS (no 15 fechas) por mercado.
+- Simulación 2023-2025 de los picks tal como se eligen en vivo: alta dice 86.2% y sale 85.0%; difiere dice 65.9% y
+  sale 63.6%. Falta verlo con partidos reales.
 - Como sports/nba/aprendizaje.py: foto inmutable de los picks antes del partido, calificar con las estadísticas
   reales (no jugó = anulado), error de proyección y corrección por mercado solo si pasa la prueba fuera de muestra
   (200 casos y 15 fechas; en NFL "fecha" = día con partidos, así que tardará casi una temporada).
