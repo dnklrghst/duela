@@ -44,5 +44,79 @@
   "yardas_recepcion": "modelo",
   "yardas_carrera_recepcion": "modelo",
   "anota": "modelo"
+ },
+ "calibrado": {
+  "pases_intentos": [
+   "50",
+   "70",
+   "80",
+   "90"
+  ],
+  "pases_completos": [
+   "50",
+   "70",
+   "80",
+   "90"
+  ],
+  "yardas_pase": [
+   "60",
+   "70",
+   "80",
+   "90"
+  ],
+  "td_pase": [
+   "50",
+   "60",
+   "70",
+   "80"
+  ],
+  "intercepciones": [
+   "50",
+   "60"
+  ],
+  "acarreos": [
+   "50",
+   "60",
+   "70",
+   "80",
+   "90"
+  ],
+  "yardas_carrera": [
+   "50",
+   "60",
+   "70",
+   "80",
+   "90"
+  ],
+  "recepciones": [
+   "50",
+   "60",
+   "70",
+   "80",
+   "90"
+  ],
+  "yardas_recepcion": [
+   "50",
+   "60",
+   "70",
+   "80"
+  ],
+  "yardas_carrera_recepcion": [
+   "50",
+   "60",
+   "70",
+   "80",
+   "90"
+  ],
+  "anota_1": [
+   "10",
+   "20",
+   "30",
+   "40"
+  ],
+  "anota_2": [
+   "0",
+   "10"
+  ]
  }
 }

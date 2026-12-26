@@ -180,4 +180,10 @@
 - 2023-2025: gana al promedio reciente del jugador en los 11 mercados (detalle en sports/nfl/INFORME_JUGADORES.md).
   La prueba supone que se sabe quién juega; no mide nada contra casas.
 - Probado: descarga real y pruebas. NO probado en Windows. Todavía no proyecta los partidos por jugarse (P4).
-- Sigue: P3 (probabilidades).
+- P3 hecha (abajo).
+
+## NFL picks P3: probabilidades (25 dic 2026)
+- sports/nfl/probabilidad_jugadores.py; el informe de calibración va en INFORME_JUGADORES.md.
+- 2023-2025: la mayoría de las bandas 50-90% salen a menos de 3 puntos. Flojas: yardas de pase 50-59 (dice 55, sale
+  47) e intercepciones arriba de 70. Líneas de prueba estimadas, no de casas. NO probado en Windows.
+- Sigue: P4 (picks en la página).

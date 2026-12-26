@@ -12,11 +12,13 @@ import sys
 from pathlib import Path
 
 from core import util
+from sports.nfl import probabilidad_jugadores as pj
 from sports.nfl import proyecciones as pr
 
 PARAMETROS = Path(__file__).with_name("parametros_jugadores.json")
 EQUIPO = Path(__file__).with_name("parametros.json")
 INFORME = Path(__file__).with_name("INFORME_JUGADORES.md")
+DISTRIBUCION = Path(__file__).with_name("distribuciones_jugadores.json")
 AJUSTE = tuple(range(2017, 2023))
 EXAMEN = (2023, 2024, 2025)
 NOMBRES = {"pases_intentos": "Pases intentados", "pases_completos": "Pases completos", "yardas_pase": "Yardas de pase",
@@ -165,6 +167,36 @@ def informe(resultados):
     return "\n".join(t) + "\n"
 
 
+def probabilidades(salida, ajustando):
+    """P3: ajusta las distribuciones con 2017-2022 (solo al ajustar) y revisa la calibración en 2023-2025."""
+    de = lambda temporadas: {k: [(pred, real, hist) for p, pred, real, hist in casos(salida, k)
+                                 if p["season"] in temporadas] for k in pr.MERCADOS + ("anota",)}
+    if ajustando or not DISTRIBUCION.exists():
+        dist = pj.ajustar({k: [(a, b) for a, b, _ in v] for k, v in de(AJUSTE).items()})
+        DISTRIBUCION.write_text(json.dumps(dist, separators=(",", ":")) + "\n", encoding="utf-8")
+    else:
+        dist = json.loads(DISTRIBUCION.read_text(encoding="utf-8"))
+    return pj.calibrar(dist, de(EXAMEN))
+
+
+def informe_calibracion(cal):
+    nombres = dict(NOMBRES, anota_1="Anota TD", anota_2="Anota 2+ TD")
+    t = ["", "## ¿Sale lo que dice? (2023-2025)", "",
+         "Cada casilla: lo que Duela dijo en promedio → lo que pasó (casos). ✓ = diferencia menor a 3 puntos con",
+         "200 casos o más. Las líneas de prueba salen de la mediana reciente del jugador, no de una casa.", "",
+         "| Mercado | " + " | ".join("%d-%d%%" % (b, b + 9) for b in (50, 60, 70, 80, 90)) + " |",
+         "|---" * 6 + "|"]
+    celda = lambda c: "—" if not c else "%.0f→%.0f%s (%d)" % (100 * c["dicho"], 100 * c["real"],
+                                                            " ✓" if c["calibrado"] else "", c["casos"])
+    for k, bandas in cal.items():
+        if not k.startswith("anota"):
+            t.append("| %s | %s |" % (nombres[k], " | ".join(celda(bandas.get(str(b))) for b in (50, 60, 70, 80, 90))))
+    for k in ("anota_1", "anota_2"):
+        t += ["", "**%s:** " % nombres[k] + "; ".join(celda(c) for c in cal[k].values())]
+    t += ["", "Lo que no tiene ✓ se mostrará como «sin calibrar»."]
+    return "\n".join(t) + "\n"
+
+
 def principal(raiz=util.RAIZ, hablar=util.hablar, args=()):
     try:
         partidos, filas = pr.cargar_datos(raiz)
@@ -181,9 +213,11 @@ def principal(raiz=util.RAIZ, hablar=util.hablar, args=()):
     previos = {k: v[0] for k, v in mejores_referencias(
         [x for x in salida if x[0]["season"] in AJUSTE]).items()} if ajustando else guardado["previos"]
     resultados = {k: medir(salida, k, previos[k]) for k in pr.MERCADOS + ("anota",)}
-    texto = informe(resultados)
+    cal = probabilidades(salida, ajustando)
+    texto = informe(resultados) + informe_calibracion(cal)
     PARAMETROS.write_text(json.dumps({"cfg": cfg, "previos": previos, "usar": {
-        k: "modelo" if r["gana"] == "modelo" else "promedio" for k, r in resultados.items()}},
+        k: "modelo" if r["gana"] == "modelo" else "promedio" for k, r in resultados.items()},
+        "calibrado": {k: [b for b, c in v.items() if c["calibrado"]] for k, v in cal.items()}},
         ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     INFORME.write_text(texto, encoding="utf-8")
     hablar("")

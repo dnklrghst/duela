@@ -37,7 +37,10 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
 - Referencia: promedio reciente del propio jugador. Listo cuando: error contra la referencia con intervalo por
   mercado. El mercado que no le gane se muestra con el promedio y se dice.
 
-## P3. Probabilidades. Estado: pendiente
+## P3. Probabilidades. Estado: HECHA (25 dic 2026), no la rehagas
+- probabilidad_jugadores.py y distribuciones_jugadores.json (mas_y_empate(dist, mercado, proyección, línea) y
+  anota(dist, promedio)). `calibrado` en parametros_jugadores.json dice qué bandas salen; el resto va marcado.
+- Para P4: mostrar 'sin calibrar' donde no esté la banda; línea estimada = mediana de los últimos 10.
 - Anotador: probabilidad de 1+ y de 2+, calibrada aparte; la mayoría queda bajo 50%, así que va en su propia
   lista con momio mínimo, no en "Alta probabilidad".
 - Las yardas no son curva normal (muchos ceros y colas largas): usar los errores reales por tipo de jugador.
