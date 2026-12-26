@@ -20,7 +20,12 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
 - Guardar 2016-hoy en datos/nfl_historial.sqlite; Cargar_NFL.cmd la baja. Snaps y lesiones ya los baja ajustes.py.
 - Listo cuando: carga real, sin duplicados, abreviaturas como ESPN, correr dos veces no cambia nada.
 
-## P2. Proyecciones. Estado: pendiente
+## P2. Proyecciones. Estado: HECHA (25 dic 2026), no la rehagas
+- proyecciones.py (motor: Estado.proyectar sirve para partidos futuros), evaluar_jugadores.py, parametros_jugadores.json
+  (incluye qué mercado usa modelo o promedio) e INFORME_JUGADORES.md. Elegido con 2017-2022 (2016 arranca).
+- En 2023-2025 el modelo gana al promedio en los 11 mercados. Ojo: la prueba sabe quién participó; en vivo hay que
+  quitar a los lesionados. No se usaron datos de zona de anotación (posible mejora para TD).
+- Para P3: recorrer() da proyección y resultado de cada caso; usar 2017-2022 para las distribuciones.
 - Volumen del equipo (pases y carreras) x parte del jugador (targets, acarreos) x eficiencia acercada al promedio.
 - Ajuste por rival y por bajas (repartir la parte del que falta, sin crear volumen).
 - Ajuste 2016-2022, examen 2023-2025, caminando en el tiempo; prueba que falle si se usa información posterior.

@@ -173,4 +173,11 @@
 - sports/nfl/jugadores.py (tabla `jugadores` en datos/nfl_historial.sqlite); Cargar_NFL.cmd lo corre al final.
 - Probado con descarga real: 2016-2026, 66,643 registros; pases completos = recepciones en 5,972 de 5,972
   equipos-partido; faltan 2 partidos recientes. NO probado en Windows.
-- Sigue: P2 (proyecciones).
+- P2 hecha (abajo).
+
+## NFL picks P2: proyecciones de jugador (25 dic 2026)
+- sports/nfl/proyecciones.py y evaluar_jugadores.py; Modelo_NFL.cmd imprime el informe.
+- 2023-2025: gana al promedio reciente del jugador en los 11 mercados (detalle en sports/nfl/INFORME_JUGADORES.md).
+  La prueba supone que se sabe quién juega; no mide nada contra casas.
+- Probado: descarga real y pruebas. NO probado en Windows. Todavía no proyecta los partidos por jugarse (P4).
+- Sigue: P3 (probabilidades).

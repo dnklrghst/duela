@@ -12,4 +12,5 @@ if not defined PY (
   exit /b 1
 )
 %PY% -m sports.nfl.evaluar
+%PY% -m sports.nfl.evaluar_jugadores
 pause

@@ -1,0 +1,48 @@
+{
+ "cfg": {
+  "vida_parte": 4,
+  "vida_efic": 32,
+  "vida_equipo": 8,
+  "temporada": 0.4,
+  "k_parte": 0.3,
+  "k_rec": 40,
+  "k_car": 40,
+  "k_qb": 250,
+  "reparto": 0.75,
+  "rival": 0.3,
+  "propio": 0.9,
+  "permite": 0.45,
+  "marg_car": 0.0,
+  "marg_pase": 0.0,
+  "k_td": 30,
+  "td_base": -1.0,
+  "td_punto": 0.12,
+  "td_factor": 1.0
+ },
+ "previos": {
+  "pases_intentos": 12,
+  "pases_completos": 12,
+  "yardas_pase": 12,
+  "td_pase": 16,
+  "intercepciones": 16,
+  "acarreos": 6,
+  "yardas_carrera": 12,
+  "recepciones": 12,
+  "yardas_recepcion": 16,
+  "yardas_carrera_recepcion": 12,
+  "anota": 16
+ },
+ "usar": {
+  "pases_intentos": "modelo",
+  "pases_completos": "modelo",
+  "yardas_pase": "modelo",
+  "td_pase": "modelo",
+  "intercepciones": "modelo",
+  "acarreos": "modelo",
+  "yardas_carrera": "modelo",
+  "recepciones": "modelo",
+  "yardas_recepcion": "modelo",
+  "yardas_carrera_recepcion": "modelo",
+  "anota": "modelo"
+ }
+}
