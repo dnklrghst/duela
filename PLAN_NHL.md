@@ -1,0 +1,85 @@
+# Plan NHL de Duela (26 dic 2026)
+
+## Qué se quiere
+- Partido: moneyline (con prórroga y en tiempo regular a tres vías), puck line, goles totales y por equipo.
+- Los mismos mercados en cada periodo (1º, 2º, 3º), incluido empate del periodo.
+- Jugadores: tiros a puerta, goles (anotador), asistencias, puntos, tiros bloqueados, hits y atajadas del portero.
+  Puntos en power play si los datos alcanzan.
+
+## Datos (comprobado el 26 dic 2026 desde GitHub, gratis)
+Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/<etiqueta>/<archivo>_AAAA.csv
+(AAAA es el año en que TERMINA la temporada: 2027 = 2026-27).
+
+| Etiqueta / archivo | Trae |
+|---|---|
+| nhl_schedules / nhl_schedule | calendario, partidos futuros y marcadores |
+| nhl_skater_boxscores / skater_box | goles, asistencias, puntos, tiros, hits, bloqueos, minutos (toi), goles en PP |
+| nhl_goalie_boxscores / goalie_box | titular, tiros recibidos, atajadas, goles |
+| nhl_team_boxscores / team_box | totales por equipo |
+| nhl_scoring / scoring | cada gol con periodo y fuerza |
+| nhl_shots_by_period / shots_by_period | tiros por periodo |
+| nhl_pbp_lite / play_by_play_lite | jugada por jugada con xg (unos 260 MB por temporada: solo si hace falta) |
+
+- Vistos: temporada 2011 (box y goles) y 2027 (600 partidos jugados, hasta el 22 dic). Revisar los años de en medio
+  al cargar. Puede haber varios días de atraso.
+- NO hay historial de líneas ni momios. NO se comprobó dónde sacar antes del partido el portero titular ni las
+  bajas: probar ESPN o la API de la NHL en la computadora del usuario (desde donde se programa están bloqueadas).
+
+## Reglas
+1. Leer AGENTS.md, REGLAS_HEREDADAS.md, PROGRESO.md y este plan.
+2. Una fase por sesión. Al terminar: marcar HECHA aquí, anotar en PROGRESO.md y detenerse.
+3. Solo biblioteca estándar. Código en sports/nhl/, pruebas en sports/nhl/tests/, página en docs/nhl.js y
+   docs/nhl.json, bases en datos/nhl*.sqlite. No tocar NBA ni NFL salvo lo mínimo; si NHL falla, ellas siguen.
+4. Sin líneas ni momios inventados, sin nombres de casas, momios del usuario solo en su navegador.
+5. Ajuste con temporadas 2017-2023, examen con 2024-2026; 2027 es la prueba con partidos nuevos.
+6. Lo que no gane a una referencia simple no se activa. Todo dice "práctica". No prometer ganancias.
+7. Fotos de pronósticos antes del partido, sin poder modificarse.
+
+## Fases
+
+### H1. Datos y guardado de líneas. Estado: HECHA EN CÓDIGO (26 dic 2026); falta ver las líneas en la compu
+- Cargar_NHL.cmd: historial 2011 a hoy en datos/nhl_historial.sqlite; correr dos veces no duplica.
+- Guardar líneas y momios publicados antes de cada partido (como sports/nfl/recolector.py). Va primero porque lo
+  que no se guarda hoy no se recupera. Lo llama Actualizar.cmd.
+- Listo cuando: marcadores y goles por periodo cuadran; el usuario confirma que las líneas llegan en su compu.
+
+- Hecho: sports/nhl/historial.py (Cargar_NHL.cmd) y recolector.py (lo llama Actualizar.cmd). Carga real 2011-2027:
+  los goles por periodo cuadran con el marcador. En 12 de 21,190 partidos la suma de goles de los jugadores no coincide
+  con el marcador (tenerlo en cuenta en H5). Equipos mudados usan una clave: ATL=WPG, PHX y ARI=UTA.
+- En las bases: partidos, periodos, patinadores, porteros (nhl_historial.sqlite); partidos, lineas, previas (nhl.sqlite,
+  con portero probable y lesionados si ESPN los manda).
+- Sin probar: ESPN en vivo (líneas puck line/total/moneyline, portero probable, lesionados) y Windows.
+
+### H2. Modelo de partido. Estado: PENDIENTE
+- Goles esperados por equipo: ataque y defensa (goles y tiros), localía, partidos seguidos, portero.
+- Manejar aparte prórroga, penales y portería vacía.
+- Examen contra: promedio de liga, promedio del equipo y Elo.
+
+### H3. Mercados de partido y periodos. Estado: PENDIENTE
+- De los goles esperados a la probabilidad de cada marcador (probar Poisson contra la distribución real,
+  sobre todo empates y diferencias de 1 y 2 goles).
+- Cada periodo con su propia parte; los tres suman el tiempo regular.
+- Calibración por mercado: "dijo X% / pasó Y%".
+
+### H4. Pestaña NHL en la página. Estado: PENDIENTE
+- Misma estética y menú con iconos: Partido, Jugadores, Periodos, Rendimiento. Elegir portero a mano si no hay dato.
+- Momio justo y revisar un momio propio.
+
+### H5. Proyecciones de jugador. Estado: PENDIENTE
+- Minutos (toi) esperados x producción por minuto, contra el rival; power play aparte.
+- Hits y bloqueos: medir si cambian según la arena donde se anotan.
+- Atajadas: tiros esperados del rival x porcentaje de atajadas.
+- Comparar con el promedio reciente del jugador.
+
+### H6. Probabilidades de jugador. Estado: PENDIENTE
+- Elegir distribución por estadística según calibración (Poisson, binomial negativa o empírica).
+
+### H7. Picks de jugador en la página. Estado: PENDIENTE
+- Alta probabilidad, diferencias contra su promedio, anotadores y revisar mi línea. Quitar bajas conocidas.
+
+### H8. Calificar, aprender y medir ventaja. Estado: PENDIENTE
+- Como en NBA y NFL: corregir solo con suficientes casos y mejora fuera de muestra.
+
+## Mejoras para después (no antes de H8)
+xg propio desde la jugada por jugada, líneas y compañeros en el hielo, y lo que salga de las investigaciones
+que mande el usuario.

@@ -16,12 +16,18 @@ if not defined PY (
 set "NFL=%errorlevel%"
 %PY% -m sports.nfl.pagina
 if errorlevel 1 set "NFL=1"
+%PY% -m sports.nhl.recolector
+set "NHL=%errorlevel%"
 echo.
 %PY% actualizar.py %*
 set "COD=%errorlevel%"
 if not "%NFL%"=="0" (
   echo.
   echo AVISO NFL: no se guardo todo. Sube en esta ventana, copia las lineas que empiezan con NFL y mandalas.
+)
+if "%NHL%"=="1" (
+  echo.
+  echo AVISO NHL: no se pudo guardar. Sube en esta ventana, copia las lineas que empiezan con NHL y mandalas.
 )
 if not "%COD%"=="0" (
   echo.
