@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from core import util
-from sports.nfl import lineas, periodos, picks, probabilidades as pr, recolector as r, ventaja, vivo
+from sports.nfl import conteos, historial, lineas, periodos, picks, probabilidades as pr, recolector as r, ventaja, vivo
 
 LEJOS = 6   # puntos de diferencia con la línea a partir de los cuales se avisa (igual que lineas.resumen)
 
@@ -76,6 +76,17 @@ def generar(raiz, ahora, cargar=vivo.cargar):
         datos["periodos_calibrado"] = par_periodos["calibrado"]
     except Exception as e:
         datos["avisos"].append("Sin mitades ni cuartos: " + str(e)[:120])
+    try:  # TDs, goles de campo, pérdidas y capturas
+        par_conteos = json.loads(conteos.PARAMETROS.read_text(encoding="utf-8"))
+        db = historial.abrir(raiz)
+        try:
+            por_partido = conteos.para_pagina(db, par_conteos, juegos)
+        finally:
+            db.close()
+        for salida in datos["partidos"]:
+            salida["conteos"] = por_partido[salida["id"]]
+    except Exception as e:
+        datos["avisos"].append("Sin estimado de TDs y capturas: " + str(e)[:120])
     try:  # los picks de jugador tampoco: sin ellos la página se publica igual
         picks.agregar(datos, raiz, juegos, ahora)
     except Exception as e:

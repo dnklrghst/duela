@@ -131,6 +131,13 @@ function escalera(j){
  <div class="scroll"><table class="tramos"><tr><th>${esc(j.visita)}</th><th>Justo</th><th style="text-align:right">${esc(j.local)}</th><th>Justo</th></tr>${e.margen.map(([l,a,b])=>`<tr><td>${signo(0-l+0)}</td><td>${j2(b)}</td><td>${signo(l)}</td><td>${j2(a)}</td></tr>`).join("")}</table>
  <table class="tramos" style="margin-top:12px"><tr><th>Puntos</th><th>Más de</th><th>Menos de</th></tr>${e.total.map(([l,a,b])=>`<tr><td>${l}</td><td>${j2(a)}</td><td>${j2(b)}</td></tr>`).join("")}</table></div></details>`;
 }
+const CONTEOS=[["td","Touchdowns"],["fg","Goles de campo"],["perdidas","Pérdidas de balón"],["capturas","Capturas (sacks)"]];
+function panelConteos(j){
+ const c=j.conteos;if(!c)return "";
+ const d=c.duela,l=c.linea;
+ return `<div class="panel" id="nfl-conteos"><h3>TDs, goles de campo, pérdidas y capturas</h3><div class="scroll"><table class="tramos"><tr><th>Estimado</th><th>${esc(j.visita)}</th><th>${esc(j.local)}</th><th>Total</th><th>Más de</th></tr>${CONTEOS.map(([k,t])=>`<tr><td>${t}</td><td>${n1(d[k].visita)}</td><td>${n1(d[k].local)}</td><td><b>${n1(d[k].total)}</b>${l&&n1(l[k].total)!==n1(d[k].total)?` <small>línea ${n1(l[k].total)}</small>`:""}</td><td>${d[k].linea}: ${Math.round(100*d[k].mas)}%</td></tr>`).join("")}</table></div>
+ <p class="rango">Promedios esperados, con prórroga. «Capturas» son las que hace la defensa de ese equipo; «pérdidas», los balones que ese equipo pierde. «Más de»: probabilidad de que el total del partido pase ese número (momio justo = 100 entre el porcentaje). Goles de campo y pérdidas casi no se pueden adelantar: salen muy cerca del promedio de la liga. Práctica, sin ventaja demostrada.</p></div>`;
+}
 function tarjeta(j){
  const l=j.linea,d=j.duela,lado=(e,rol,qb)=>`<div>${badge(e,"g")}<div class="nombre">${esc(eq(e)[0])}</div><div class="rango">${rol}</div><div class="rango">QB: <b>${esc(qb||"sin anunciar")}</b></div></div>`;
  const h=l?horas(l.visto):0;
@@ -139,6 +146,7 @@ function tarjeta(j){
  if(j.lejos)s+='<p class="nota">OJO: Duela difiere mucho de la línea; casi seguro hay algo que Duela no sabe.</p>';
  if(j.qb.local||j.qb.visita)s+='<p class="nota">Los quarterbacks de arriba son supuestos. Si juega otro, no confíes en Duela.</p>';
  s+=j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
+ s+=panelConteos(j);
  return s+captura(j)+escalera(j);
 }
 const MER={pases_intentos:"Pases intentados",pases_completos:"Pases completos",yardas_pase:"Yardas de pase",td_pase:"TD de pase",intercepciones:"Intercepciones",acarreos:"Acarreos",yardas_carrera:"Yardas por carrera",recepciones:"Recepciones",yardas_recepcion:"Yardas por recepción",yardas_carrera_recepcion:"Carrera + recepción",anota1:"Anota TD",anota2:"Anota 2 o más TD"};

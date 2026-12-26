@@ -193,6 +193,7 @@ def casos(db, par, temporadas):
             continue
         h1, a1, h2, a2, h3, a3, h4, a4 = cuartos[g]
         salida.append({
+            "id": g,
             "centros": {"linea": (p["spread_line"], p["total_line"]),
                         "duela": (ajustes.margen(elo[g], var[g], par["bajas"]["coef"]),
                                   m.proyectar(car[g], par["coef"])[1])},

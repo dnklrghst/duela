@@ -78,3 +78,8 @@ No depende de P1 a P5 (usa el modelo de equipo ya hecho); se puede adelantar si 
 - Ajuste 2016-2022, examen 2023-2025, contra una referencia simple (promedio de liga por periodo). Cuartos y mitad
   deben sumar el partido. Lo que no calibre se marca así. Sin líneas históricas: todo "práctica".
 - Mostrar en la pestaña NFL con momio justo y captura manual.
+
+## P7. TDs, goles de campo, pérdidas y capturas por partido. Estado: HECHA (26 dic 2026), no la rehagas
+- conteos.py, parametros_conteos.json (se sube con el código), INFORME_CONTEOS.md. Cargar_NFL.cmd baja los totales por
+  equipo (nflverse stats_team). Página: NFL > Partido (`conteos` en nfl.json).
+- Goles de campo y pérdidas casi no mejoran al promedio de la liga: la página lo dice. No se califican todavía.

@@ -210,3 +210,9 @@
   examen están fijas en docs/nfl.js) y anotadores con "Paga bien desde".
 - Probado: descarga real 2015-2026, pruebas (63 NBA, 81 NFL), navegador a 360, 390 y 895 px. NO probado: Windows,
   celular real, página publicada, ESPN en vivo ni periodos contra partidos nuevos (no se guardan fotos de P6).
+
+## NFL P7: TDs, goles de campo, pérdidas y capturas (26 dic 2026)
+- sports/nfl/conteos.py; NFL > Partido. P6 (de otra IA) revisada: pruebas en OK.
+- Examen 2023-2025 (INFORME_CONTEOS.md): TDs y capturas mejoran poco al promedio de liga; goles de campo y pérdidas,
+  casi nada. La regla "liga + ajuste" se eligió viendo ese examen. Sin líneas históricas: práctica.
+- Probado con descarga real, pruebas y navegador. NO probado: Windows, celular real ni página publicada.

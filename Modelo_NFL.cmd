@@ -14,4 +14,5 @@ if not defined PY (
 %PY% -m sports.nfl.evaluar
 %PY% -m sports.nfl.evaluar_jugadores
 %PY% -m sports.nfl.periodos
+%PY% -m sports.nfl.conteos --examen
 pause
