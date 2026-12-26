@@ -167,4 +167,4 @@
 - Probado: pruebas y un caso inventado en navegador (390 px). NO probado: Windows ni con la base real del usuario.
 
 ## NFL picks de jugador
-- Plan en sports/nfl/PLAN_PICKS.md (P1 a P5). Nada programado todavía. Sigue: P1.
+- Plan en sports/nfl/PLAN_PICKS.md (P1 a P6; P6 = puntos por equipo, mitades y cuartos). Nada programado todavía. Sigue: P1.

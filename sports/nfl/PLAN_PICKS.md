@@ -1,18 +1,18 @@
-# Plan: picks de jugador en NFL (para la IA que programe)
+# Plan: picks de jugador, puntos por equipo, mitades y cuartos en NFL (para la IA que programe)
 
 Antes de empezar: lee AGENTS.md, REGLAS_HEREDADAS.md, PROGRESO.md y las reglas de sports/nfl/PROMPT.md (siguen
 valiendo). Una fase por sesión; al terminar, actualiza PROGRESO.md y este archivo (Estado) y detente. No rehagas las
 fases 1 a 7 de equipo.
 
-Mercados: yardas de pase, pases completos, yardas por carrera, acarreos, recepciones y yardas por recepción.
-Anotador de touchdown queda para después.
+Mercados: yardas de pase, pases completos, yardas por carrera, acarreos, recepciones, yardas por recepción anotador de touchdown (en cualquier momento; 2 o más), intercepciones lanzadas, pases de TD del QB y yardas por
+carrera + recepción. Además (P6): puntos por equipo, primera mitad y cuartos.
 
 No hay historial gratuito de líneas de jugador: se puede probar si Duela proyecta bien y si sus probabilidades
 aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas de casas.
 
 ## P1. Datos de jugador. Estado: pendiente
 - nflverse: releases/download/stats_player/stats_player_week_AAAA.csv.gz (comprobado con 2025: player_id, team,
-  opponent_team, attempts, completions, passing_yards, carries, rushing_yards, targets, receptions, receiving_yards).
+  opponent_team, attempts, completions, passing_yards, carries, rushing_yards, targets, receptions, receiving_yards, rushing_tds, receiving_tds, passing_tds, passing_interceptions).
 - Guardar 2016-hoy en datos/nfl_historial.sqlite; Cargar_NFL.cmd la baja. Snaps y lesiones ya los baja ajustes.py.
 - Listo cuando: carga real, sin duplicados, abreviaturas como ESPN, correr dos veces no cambia nada.
 
@@ -20,10 +20,17 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
 - Volumen del equipo (pases y carreras) x parte del jugador (targets, acarreos) x eficiencia acercada al promedio.
 - Ajuste por rival y por bajas (repartir la parte del que falta, sin crear volumen).
 - Ajuste 2016-2022, examen 2023-2025, caminando en el tiempo; prueba que falle si se usa información posterior.
+- Anotador de TD: TD esperados del equipo (según puntos proyectados) x parte del jugador en acarreos y targets
+  cerca de la zona de anotación (sale de la tabla `jugadas` o se agrega su columna). Un pase de TD no cuenta para
+  el QB; su carrera sí. Referencia: frecuencia reciente del jugador.
+- Intercepciones y pases de TD: conteos pequeños; intentos proyectados x tasa muy acercada al promedio (y lo que
+  permite el rival). Carrera + recepción: sale de la misma simulación, no sumando dos líneas por separado.
 - Referencia: promedio reciente del propio jugador. Listo cuando: error contra la referencia con intervalo por
   mercado. El mercado que no le gane se muestra con el promedio y se dice.
 
 ## P3. Probabilidades. Estado: pendiente
+- Anotador: probabilidad de 1+ y de 2+, calibrada aparte; la mayoría queda bajo 50%, así que va en su propia
+  lista con momio mínimo, no en "Alta probabilidad".
 - Las yardas no son curva normal (muchos ceros y colas largas): usar los errores reales por tipo de jugador.
 - Listo cuando: en 2023-2025, lo que dice 60/70/80% sale cerca, por mercado. Lo que no, marcado "sin calibrar".
 
@@ -37,3 +44,12 @@ aciertan, pero NO si gana dinero. Todo dice "práctica". Nunca inventar líneas 
   reales (no jugó = anulado), error de proyección y corrección por mercado solo si pasa la prueba fuera de muestra
   (200 casos y 15 fechas; en NFL "fecha" = día con partidos, así que tardará casi una temporada).
 - Reusar copiando, o moviendo a core/ solo con permiso del usuario y pruebas de NBA en OK.
+
+## P6. Puntos por equipo, primera mitad y cuartos. Estado: pendiente
+No depende de P1 a P5 (usa el modelo de equipo ya hecho); se puede adelantar si el usuario lo pide.
+- Puntos por equipo: de la distribución de margen y total ya calibrada; deben cuadrar con spread y total.
+- Mitades y cuartos: falta el marcador por periodo (sacarlo de la jugada por jugada: agregar esas columnas en
+  historial.py). Respetar empates y marcadores típicos (0, 3, 7, 10); no usar curva normal.
+- Ajuste 2016-2022, examen 2023-2025, contra una referencia simple (promedio de liga por periodo). Cuartos y mitad
+  deben sumar el partido. Lo que no calibre se marca así. Sin líneas históricas: todo "práctica".
+- Mostrar en la pestaña NFL con momio justo y captura manual.
