@@ -48,8 +48,8 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 - En las bases: partidos, periodos, patinadores, porteros (nhl_historial.sqlite); partidos, lineas, previas (nhl.sqlite,
   con portero probable y lesionados si ESPN los manda).
 - Probado en la compu del usuario (26 dic): 36 partidos próximos, 18 con línea, 36 con portero probable, lesionados
-  66 equipo-partido. Falta revisar en datos/nhl.sqlite que puck line, total y momios traigan valores correctos, y qué
-  estado trae el portero probable (con 36 de 36 puede ser una suposición de ESPN, no confirmado).
+  66 equipo-partido.
+- 26 dic: el usuario da por buena la revisión de líneas y momios guardados en su compu (no revisada desde aquí).
 
 ### H2. Modelo de partido. Estado: HECHA (26 dic 2026)
 - Goles esperados por equipo: ataque y defensa (goles y tiros), localía, partidos seguidos, portero.
@@ -64,11 +64,18 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 - Para H4: sin portero confirmado, pasar None (supone el habitual). Faltan las bajas de jugadores.
 - Probado: descarga real 2011-2027, examen y pruebas. NO probado en Windows.
 
-### H3. Mercados de partido y periodos. Estado: PENDIENTE
+### H3. Mercados de partido y periodos. Estado: HECHA (26 dic 2026)
 - De los goles esperados a la probabilidad de cada marcador (probar Poisson contra la distribución real,
   sobre todo empates y diferencias de 1 y 2 goles).
 - Cada periodo con su propia parte; los tres suman el tiempo regular.
 - Calibración por mercado: "dijo X% / pasó Y%".
+
+- Hecho: sports/nhl/mercados.py, examen_mercados.py, parametros_mercados.json e INFORME_MERCADOS.md. Modelo_NHL.cmd
+  corre los dos exámenes. 26 de 40 mercados activos.
+- Para H4: usar mercados.pronosticar() (claves de equipo del historial: TBL, LAK, NJD, SJS, UTA). Mostrar apagados
+  los mercados con activo=False. pronosticar() recalcula todo en cada llamada (cerca de 1 s): para muchos partidos,
+  calcular entradas() una sola vez. Líneas distintas a las probadas no tienen calibración: rotularlas.
+- Probado: descarga real, examen y pruebas. NO probado en Windows.
 
 ### H4. Pestaña NHL en la página. Estado: PENDIENTE
 - Misma estética y menú con iconos: Partido, Jugadores, Periodos, Rendimiento. Elegir portero a mano si no hay dato.

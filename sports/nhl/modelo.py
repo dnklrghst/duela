@@ -25,12 +25,15 @@ def cargar_partidos(db):
             "WHERE estado='final' AND final IS NOT NULL"):
         partidos[g] = {"id": g, "season": season, "tipo": tipo, "fecha": fecha, "local": local, "visita": visita,
                        "final": final, "marcador": (gl, gv), "reg": None, "tiros": None, "vacia": (0, 0),
-                       "titular": [None, None], "porteros": []}
+                       "titular": [None, None], "porteros": [], "periodos": {}}
     for g, gl, gv, tl, tv in db.execute("SELECT game_id,SUM(goles_local),SUM(goles_visita),SUM(tiros_local),"
                                         "SUM(tiros_visita) FROM periodos WHERE periodo<=3 GROUP BY game_id"):
         if g in partidos:
             partidos[g]["reg"] = (gl, gv)
             partidos[g]["tiros"] = None if tl is None or tv is None else (tl, tv)
+    for g, n, gl, gv in db.execute("SELECT game_id,periodo,goles_local,goles_visita FROM periodos WHERE periodo<=3"):
+        if g in partidos:
+            partidos[g]["periodos"][n] = (gl, gv)
     for g, l, v in db.execute("SELECT game_id,local,visita FROM vacias"):
         if g in partidos:
             partidos[g]["vacia"] = (l, v)

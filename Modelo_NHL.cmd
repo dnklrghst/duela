@@ -12,4 +12,6 @@ if not defined PY (
   exit /b 1
 )
 %PY% -m sports.nhl.evaluar
+echo.
+%PY% -m sports.nhl.examen_mercados
 pause

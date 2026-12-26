@@ -228,3 +228,9 @@
   equipo). Ganador: no demostrado contra Elo (se usa Elo). Sin ventaja contra el mercado: práctica.
 - Hay que correr una vez Cargar_NHL.cmd (baja de nuevo para guardar la portería vacía) y luego Modelo_NHL.cmd.
 - Probado: descarga real y pruebas. NO probado en Windows. La página todavía no muestra NHL. Sigue: H3.
+
+## NHL H3: mercados de partido y periodos (26 dic 2026)
+- sports/nhl/mercados.py y examen_mercados.py; detalle en sports/nhl/INFORME_MERCADOS.md. Se ve con Modelo_NHL.cmd.
+- Poisson corregido por diferencia de goles. 26 de 40 mercados activos; total del partido apagado.
+- H1: el usuario da por buenas las líneas y momios guardados en su compu.
+- Probado: descarga real y pruebas. NO probado en Windows. La página todavía no muestra NHL. Sigue: H4.

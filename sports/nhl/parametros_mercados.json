@@ -1,0 +1,239 @@
+{
+ "factores": {
+  "partido": [
+   1.2982,
+   0.6178,
+   0.8354,
+   1.4699,
+   1.0
+  ],
+  "periodos": [
+   [
+    1.0748,
+    1.0727,
+    1.0743,
+    1.0
+   ],
+   [
+    0.9627,
+    0.9573,
+    0.9861,
+    1.0
+   ],
+   [
+    0.7812,
+    0.8673,
+    1.0042,
+    1.0
+   ]
+  ]
+ },
+ "usar": {
+  "moneyline": "Modelo",
+  "tres_vias": "Modelo",
+  "puck_local_-1.5": "Modelo",
+  "puck_visita_-1.5": "Modelo",
+  "total_5.5": "Liga",
+  "total_6.5": "Liga",
+  "local_2.5": "Modelo",
+  "visita_2.5": "Modelo",
+  "local_3.5": "Modelo",
+  "visita_3.5": "Modelo",
+  "p1_tres_vias": "Liga",
+  "p1_puck_local_-1.5": "Liga",
+  "p1_puck_visita_-1.5": "Modelo",
+  "p1_total_0.5": "Liga",
+  "p1_total_1.5": "Liga",
+  "p1_total_2.5": "Modelo",
+  "p1_local_0.5": "Modelo",
+  "p1_visita_0.5": "Liga",
+  "p1_local_1.5": "Liga",
+  "p1_visita_1.5": "Modelo",
+  "p2_tres_vias": "Modelo",
+  "p2_puck_local_-1.5": "Modelo",
+  "p2_puck_visita_-1.5": "Modelo",
+  "p2_total_0.5": "Liga",
+  "p2_total_1.5": "Liga",
+  "p2_total_2.5": "Liga",
+  "p2_local_0.5": "Modelo",
+  "p2_visita_0.5": "Modelo",
+  "p2_local_1.5": "Modelo",
+  "p2_visita_1.5": "Modelo",
+  "p3_tres_vias": "Modelo",
+  "p3_puck_local_-1.5": "Modelo",
+  "p3_puck_visita_-1.5": "Modelo",
+  "p3_total_0.5": "Liga",
+  "p3_total_1.5": "Liga",
+  "p3_total_2.5": "Liga",
+  "p3_local_0.5": "Modelo",
+  "p3_visita_0.5": "Modelo",
+  "p3_local_1.5": "Modelo",
+  "p3_visita_1.5": "Modelo"
+ },
+ "liga": {
+  "moneyline": [
+   0.526,
+   0.474
+  ],
+  "tres_vias": [
+   0.3993,
+   0.248,
+   0.3527
+  ],
+  "puck_local_-1.5": [
+   0.3053,
+   0.6947
+  ],
+  "puck_visita_-1.5": [
+   0.2707,
+   0.7293
+  ],
+  "total_5.5": [
+   0.576,
+   0.424
+  ],
+  "total_6.5": [
+   0.4653,
+   0.5347
+  ],
+  "local_2.5": [
+   0.6193,
+   0.3807
+  ],
+  "visita_2.5": [
+   0.6047,
+   0.3953
+  ],
+  "local_3.5": [
+   0.4107,
+   0.5893
+  ],
+  "visita_3.5": [
+   0.376,
+   0.624
+  ],
+  "p1_tres_vias": [
+   0.3353,
+   0.3547,
+   0.31
+  ],
+  "p1_puck_local_-1.5": [
+   0.1213,
+   0.8787
+  ],
+  "p1_puck_visita_-1.5": [
+   0.1093,
+   0.8907
+  ],
+  "p1_total_0.5": [
+   0.82,
+   0.18
+  ],
+  "p1_total_1.5": [
+   0.54,
+   0.46
+  ],
+  "p1_total_2.5": [
+   0.2533,
+   0.7467
+  ],
+  "p1_local_0.5": [
+   0.5947,
+   0.4053
+  ],
+  "p1_visita_0.5": [
+   0.5807,
+   0.4193
+  ],
+  "p1_local_1.5": [
+   0.2287,
+   0.7713
+  ],
+  "p1_visita_1.5": [
+   0.212,
+   0.788
+  ],
+  "p2_tres_vias": [
+   0.3733,
+   0.3,
+   0.3267
+  ],
+  "p2_puck_local_-1.5": [
+   0.1487,
+   0.8513
+  ],
+  "p2_puck_visita_-1.5": [
+   0.1367,
+   0.8633
+  ],
+  "p2_total_0.5": [
+   0.892,
+   0.108
+  ],
+  "p2_total_1.5": [
+   0.6287,
+   0.3713
+  ],
+  "p2_total_2.5": [
+   0.3253,
+   0.6747
+  ],
+  "p2_local_0.5": [
+   0.6607,
+   0.3393
+  ],
+  "p2_visita_0.5": [
+   0.6493,
+   0.3507
+  ],
+  "p2_local_1.5": [
+   0.288,
+   0.712
+  ],
+  "p2_visita_1.5": [
+   0.2527,
+   0.7473
+  ],
+  "p3_tres_vias": [
+   0.3733,
+   0.27,
+   0.3567
+  ],
+  "p3_puck_local_-1.5": [
+   0.156,
+   0.844
+  ],
+  "p3_puck_visita_-1.5": [
+   0.1533,
+   0.8467
+  ],
+  "p3_total_0.5": [
+   0.9013,
+   0.0987
+  ],
+  "p3_total_1.5": [
+   0.6507,
+   0.3493
+  ],
+  "p3_total_2.5": [
+   0.3693,
+   0.6307
+  ],
+  "p3_local_0.5": [
+   0.66,
+   0.34
+  ],
+  "p3_visita_0.5": [
+   0.6727,
+   0.3273
+  ],
+  "p3_local_1.5": [
+   0.2913,
+   0.7087
+  ],
+  "p3_visita_1.5": [
+   0.282,
+   0.718
+  ]
+ }
+}
