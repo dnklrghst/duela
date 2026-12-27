@@ -48,6 +48,11 @@
   "rol_dif": 4,
   "ajuste_marcador": 0.5
  },
+ "soccer": {
+  "cal_casos": 200,
+  "cal_dif": 0.03,
+  "cal_rel": 0.2
+ },
  "nhl": {
   "margen_momio": 0.05,
   "dif_error": 0.2,

@@ -99,7 +99,7 @@
 - Minutos esperados (titular o suplente) por la producción por minuto, ajustada por rival. Sin alineación
   confirmada, decirlo. Solo se activa lo que gane al promedio reciente.
 
-### S7. Probabilidades de jugador. Estado: PENDIENTE
+### S7. Probabilidades de jugador. Estado: HECHA (27 dic; ver sports/soccer/INFORME_PROBABILIDADES_JUGADORES.md)
 - Distribución por estadística y calibración. Con pocos partidos por jugador, casi todo saldrá "sin calibrar":
   no forzarlo.
 

@@ -351,3 +351,10 @@
 - Solo hay datos de jugadores 2026-27: ajuste antes de noviembre, examen después. Los 6 datos ganan a los promedios,
   por poco. historial.py trae jugadores una vez al día.
 - Sin ver alineaciones reales de ESPN: falta confirmar que los nombres coinciden. NO probado en Windows. Sigue: S7.
+
+## Soccer S7: probabilidades de jugador (27 dic 2026)
+- sports/soccer/probabilidad_jugadores.py, parametros_probabilidades_jugadores.json e
+  INFORME_PROBABILIDADES_JUGADORES.md; Cargar_SOCCER.cmd y Modelo_SOCCER.cmd ya lo corren. config.json: "soccer".
+- Examen nov-dic 2026: 22 de 22 mercados ganan a las tres referencias; se podría mostrar 63% de los porcentajes (69%
+  con alineación), el resto «sin calibrar». Las bandas se eligieron mirando ese examen. Sin momios: práctica.
+- No se ve aún en la página. Probado: descarga real de GitHub y pruebas. NO probado: Windows ni ESPN. Sigue: S8.

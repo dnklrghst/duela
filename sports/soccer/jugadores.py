@@ -53,7 +53,7 @@ def grupo(posicion):
 def cargar_filas(db):
     """Quien jugó al menos un minuto, en orden de fecha."""
     columnas = ("liga", "fecha", "local", "visita", "equipo", "player_id", "nombre", "posicion", "titular",
-                "minutos") + STATS
+                "minutos") + STATS + ("recibidas", "amarillas", "rojas")
     return [dict(zip(columnas, f)) for f in db.execute(
         "SELECT %s FROM jugadores WHERE minutos>0 ORDER BY fecha, liga, local" % ",".join(columnas))]
 
@@ -61,7 +61,8 @@ def cargar_filas(db):
 class Libro:
     """Lo que se sabe hasta un momento dado."""
 
-    def __init__(self):
+    def __init__(self, stats=STATS):
+        self.stats = stats    # qué datos se suman (S7 agrega otros)
         self.jugadores = {}   # (liga, id) -> {"nombre","equipo","grupo","partidos":[fila]}
         self.posicion = {}    # (liga, grupo) -> {stat: suma, "min": suma}
         self.permitido = {}   # (liga, equipo) -> [{stat: lo que le hicieron}]
@@ -78,19 +79,19 @@ class Libro:
                                                   "partidos": []})
             j["equipo"], j["grupo"] = f["equipo"], grupo(f["posicion"]) or j["grupo"]
             j["partidos"].append(f)
-            suma = self.posicion.setdefault((f["liga"], j["grupo"] or "MED"), dict.fromkeys(STATS + ("min",), 0.0))
+            suma = self.posicion.setdefault((f["liga"], j["grupo"] or "MED"), dict.fromkeys(self.stats + ("min",), 0.0))
             suma["min"] += f["minutos"]
-            for s in STATS:
+            for s in self.stats:
                 suma[s] += f[s] or 0
             self.rol[1 if f["titular"] else 0][0] += f["minutos"]
             self.rol[1 if f["titular"] else 0][1] += 1
-            x = equipos.setdefault((f["liga"], f["local"], f["visita"], f["equipo"]), dict.fromkeys(STATS, 0))
-            for s in STATS:
+            x = equipos.setdefault((f["liga"], f["local"], f["visita"], f["equipo"]), dict.fromkeys(self.stats, 0))
+            for s in self.stats:
                 x[s] += f[s] or 0
         for (liga, local, visita, equipo), x in equipos.items():
             rival = visita if equipo == local else local
             self.permitido.setdefault((liga, rival), []).append(x)
-            for s in STATS:
+            for s in self.stats:
                 for llave, d in ((( liga, s), self.liga), ((s, equipo == local), self.lado)):
                     t = d.setdefault(llave, [0.0, 0])
                     t[0] += x[s]
