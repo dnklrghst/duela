@@ -283,7 +283,9 @@ function pintar(){
  s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
  raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):vistaPartido(j));
- raiz.querySelector(".tira").scrollLeft=corrido;
+ const tira=raiz.querySelector(".tira"),activo=tira.querySelector("[aria-pressed=true]");
+ tira.scrollLeft=corrido;
+ if(activo){const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}
  abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }
 const actual=()=>datos&&datos.partidos.find(j=>j.id===elegido);

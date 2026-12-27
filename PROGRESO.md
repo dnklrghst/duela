@@ -264,3 +264,8 @@
 - sports/nhl/ventaja.py; NHL > Rendimiento. Rutina: Cargar_NHL.cmd y luego Actualizar.cmd.
 - No hay ventaja validada. Probado: pruebas y ensayo con partidos jugados y momios simulados. NO probado: Windows,
   ESPN en vivo, celular real ni página publicada. Sigue: usarlo, juntar partidos y corregir lo que salga.
+
+- Revisión NHL (26 dic 2026): 63+85+66 pruebas OK y pantalla probada con datos del 26 dic. Cambios: Actualizar.cmd refresca el historial NHL; la tira de partidos muestra el elegido; MANUAL con sección NHL. Sin probar en Windows.
+
+## Soccer: plan escrito (26 dic 2026)
+- PLAN_SOCCER.md (fuentes probadas y 11 ligas, prioridad esquinas y goles, fases S1-S9). Sigue: S1.

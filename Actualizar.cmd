@@ -18,6 +18,7 @@ set "NFL=%errorlevel%"
 if errorlevel 1 set "NFL=1"
 %PY% -m sports.nhl.recolector
 set "NHL=%errorlevel%"
+if exist datos\nhl_historial.sqlite %PY% -m sports.nhl.historial
 %PY% -m sports.nhl.pagina
 set "NHLP=%errorlevel%"
 echo.

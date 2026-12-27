@@ -34,3 +34,8 @@
 | “Aún sin entregar reporte oficial” | Normal horas antes del partido; actualiza más tarde |
 | “Sin estimado de equipos” o “No se pudo bajar” | Actualiza de nuevo más tarde |
 | Cualquier otro error | Copia TODO el texto de la ventana y pásalo a tu IA con PROGRESO.md |
+
+## NHL
+- La primera vez: Cargar_NHL.cmd (una sola vez). Después, Actualizar.cmd ya trae solo los resultados nuevos.
+- Actualiza en las 3 horas antes de los partidos: así quedan el portero confirmado y la línea de cierre.
+- La fuente de resultados suele atrasarse unos días; si la página avisa, no hay que hacer nada más que actualizar otro día.
