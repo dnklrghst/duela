@@ -358,3 +358,12 @@
 - Examen nov-dic 2026: 22 de 22 mercados ganan a las tres referencias; se podría mostrar 63% de los porcentajes (69%
   con alineación), el resto «sin calibrar». Las bandas se eligieron mirando ese examen. Sin momios: práctica.
 - No se ve aún en la página. Probado: descarga real de GitHub y pruebas. NO probado: Windows ni ESPN. Sigue: S8.
+
+## Soccer S8: candidatos en la página (27 dic 2026)
+- sports/soccer/picks.py; soccer.js: candidatos de esquinas y goles (Partido y Esquinas), candidatos de jugador,
+  anotadores y revisar mi línea (Jugadores). Sin línea ni momio real: no son picks.
+- Equipos: solo mercados activos (no tienen calibración por banda). Jugadores: solo bandas calibradas y "más de".
+- Fotos antes del partido en la tabla fotos_candidatos. PENDIENTE: calificarlas (S9 aún no lo hace).
+- Probado: pruebas y navegador a 390 px con historial real y partidos inventados. NO probado: ESPN en vivo,
+  alineaciones ni bajas reales, Windows ni celular real.
+- S7 confirmada en la compu del usuario: examen idéntico y 57 pruebas sin fallas.

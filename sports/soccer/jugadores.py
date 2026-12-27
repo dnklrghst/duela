@@ -75,7 +75,7 @@ class Libro:
         equipos = {}
         for f in filas:
             llave = (f["liga"], f["player_id"])
-            j = self.jugadores.setdefault(llave, {"nombre": f["nombre"], "equipo": f["equipo"], "grupo": None,
+            j = self.jugadores.setdefault(llave, {"id": f["player_id"], "nombre": f["nombre"], "equipo": f["equipo"], "grupo": None,
                                                   "partidos": []})
             j["equipo"], j["grupo"] = f["equipo"], grupo(f["posicion"]) or j["grupo"]
             j["partidos"].append(f)
@@ -286,7 +286,7 @@ def proyectar(libro, liga, equipo, rival, en_casa, par, activos, alineacion=None
         if len(j["partidos"]) < PREVIOS or nombre in fuera or (roles and nombre not in roles):
             continue
         titular = roles.get(nombre) if roles else None
-        x = {"n": j["nombre"], "g": j["grupo"] or "MED", "pj": len(j["partidos"]), "t": titular, "s": {}}
+        x = {"id": j["id"], "n": j["nombre"], "g": j["grupo"] or "MED", "pj": len(j["partidos"]), "t": titular, "s": {}}
         for s in STATS:
             if not aplica(s, j):
                 continue

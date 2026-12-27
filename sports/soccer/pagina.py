@@ -14,7 +14,7 @@ from pathlib import Path
 from core import util
 from sports.nfl.recolector import fecha as leer_fecha
 from sports.soccer import (esquinas as q, historial, jugadores as jg, mercados as s, modelo as m, recolector as r,
-                           ventaja)
+                           picks, probabilidad_jugadores as pj, ventaja)
 from sports.soccer.ligas import LIGAS, temporada
 
 AQUI = Path(__file__)
@@ -165,13 +165,21 @@ def previas_de(db, partido):
     return alineaciones, bajas
 
 
-def jugadores_de(libro, live, pid, liga, local, visita, par):
+def jugadores_de(libro, live, pid, liga, local, visita, par, par_prob=None):
     alineaciones, bajas = previas_de(live, pid)
     salida = {}
     for lado, equipo, rival in (("local", local, visita), ("visita", visita, local)):
         lista, confirmada = jg.proyectar(libro, liga, equipo, rival, lado == "local", par["stats"], par["activos"],
                                          alineaciones.get(equipo), bajas.get(equipo, ()))
-        salida[lado] = {"conf": confirmada, "fuera": bajas.get(equipo, []), "j": lista[:18]}
+        lista = lista[:18]
+        dudosos = []
+        fila = live.execute("SELECT datos FROM previas WHERE partido=? AND tipo='bajas' AND equipo=? "
+                            "ORDER BY visto DESC LIMIT 1", (pid, equipo)).fetchone()
+        if fila:   # en la lista pero no "out": no se sabe si juega
+            dudosos = [n for n, estado in json.loads(fila[0]) if "out" not in estado.lower()]
+        if par_prob:
+            picks.probabilidades(libro, liga, lista, rival, lado == "local", par_prob, par, dudosos)
+        salida[lado] = {"conf": confirmada, "fuera": bajas.get(equipo, []), "j": lista}
     return salida
 
 
@@ -204,11 +212,20 @@ def generar(raiz, ahora):
         par_jug = json.loads(AQUI.with_name("parametros_jugadores.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         par_jug = None
+    try:
+        par_prob = json.loads(pj.PARAMETROS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        par_prob = None
+    conf = dict(picks.AJUSTES, **((util.leer_json(Path(raiz) / "config.json", {}) or {}).get("soccer") or {}))
+    try:   # las correcciones aprendidas también cuentan para los candidatos
+        medido = ventaja.medir(raiz)[0]
+    except Exception:
+        medido = None
     live = r.abrir(raiz)
     hist = historial.abrir(raiz)
     avisos, salida, ligas = [], [], {}
     try:
-        live.executescript(ESQUEMA_FOTOS)
+        live.executescript(ESQUEMA_FOTOS + picks.ESQUEMA)
         desde = ahora - timedelta(hours=HORAS_ATRAS)
         juegos = []
         for pid, liga, inicio, local, visita, estado in live.execute(
@@ -244,7 +261,7 @@ def generar(raiz, ahora):
                 libro = None
                 if par_jug and suyos:
                     try:
-                        libro = jg.preparar(hist, liga, dia)
+                        libro = pj.libro_de(hist, liga, dia)
                     except Exception as e:  # los jugadores no tumban lo demás
                         avisos.append("%s: sin jugadores (%s)." % (v[0], str(e)[:100]))
                 for cuando, _, pid, local, visita in suyos:
@@ -255,9 +272,20 @@ def generar(raiz, ahora):
                     p["jug"] = None
                     if libro:
                         try:
-                            p["jug"] = jugadores_de(libro, live, pid, liga, local, visita, par_jug)
+                            p["jug"] = jugadores_de(libro, live, pid, liga, local, visita, par_jug, par_prob)
                         except Exception as e:
                             avisos.append("%s: sin jugadores de un partido (%s)." % (v[0], str(e)[:100]))
+                    p["cand"], p["bloqueo"], p["cand_jug"], p["anotan"] = [], [], [], []
+                    try:   # los candidatos no tumban lo demás
+                        p["cand"], p["bloqueo"] = picks.de_equipos(
+                            p, ligas[liga], (medido or {}).get("correcciones", {}), conf)
+                        if p["jug"] and par_prob:
+                            p["cand_jug"], p["anotan"] = picks.de_jugadores(p["jug"], conf)
+                        if ahora < cuando:
+                            picks.foto(live, pid, {"equipos": p["cand"], "jugadores": p["cand_jug"],
+                                                   "anotadores": p["anotan"]}, ahora)
+                    except Exception as e:
+                        avisos.append("%s: sin candidatos de un partido (%s)." % (v[0], str(e)[:100]))
                     salida.append(p)
                     if ahora < cuando:
                         foto = json.dumps({"goles": p["goles"], "esq": p["esq"], "linea": p["linea"],
@@ -279,14 +307,14 @@ def generar(raiz, ahora):
         raise ValueError("no hay historial. Corre primero Cargar_SOCCER.cmd")
     datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
              "examen_mk": par_mk.get("examen", {}),
-             "ventaja": None,
+             "ventaja": medido,
+             "jug_mercados": {m: [k for k, si in par_prob["usar"][m].items() if si] for m in pj.MODOS}
+             if par_prob else None,
              "jug_activos": par_jug["activos"] if par_jug else [],
              "examen_goles": examen(leer(Path(raiz) / "datos" / "soccer_examen.txt")),
              "examen_esq": examen(leer(Path(raiz) / "datos" / "soccer_examen_esquinas.txt"))}
-    try:  # calificar no tumba la página
-        datos["ventaja"] = ventaja.medir(raiz)[0]
-    except Exception as e:
-        avisos.append("Soccer: no se pudieron calificar los pronósticos (%s)." % str(e)[:100])
+    if medido is None:  # calificar no tumba la página
+        avisos.append("Soccer: no se pudieron calificar los pronósticos.")
     util.guardar_json(Path(raiz) / "docs" / "soccer.json", datos)
     return datos
 

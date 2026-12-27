@@ -51,7 +51,14 @@
  "soccer": {
   "cal_casos": 200,
   "cal_dif": 0.03,
-  "cal_rel": 0.2
+  "cal_rel": 0.2,
+  "pick_min": 0.7,
+  "pick_max": 0.92,
+  "jugador_min": 0.5,
+  "picks_partido": 6,
+  "picks_jugador": 8,
+  "min_minutos": 45,
+  "margen_momio": 0.05
  },
  "nhl": {
   "margen_momio": 0.05,
