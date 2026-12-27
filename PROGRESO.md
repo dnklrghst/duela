@@ -369,3 +369,8 @@
 - Probado: pruebas y navegador a 390 px con historial real y partidos inventados. NO probado: ESPN en vivo,
   alineaciones ni bajas reales, Windows ni celular real.
 - S7 confirmada en la compu del usuario: examen idéntico y 57 pruebas sin fallas.
+
+## Detalles tras la revisión final (27 dic 2026)
+- NBA: ya no se guarda el nombre de la casa en datos.json.
+- Soccer: en Jugadores se marcan a mano las bajas (solo en el navegador; no reparte minutos).
+- Soccer: la ventana avisa si una alineación trae más de 2 titulares sin reconocer. Aún no se ha visto ninguna real.

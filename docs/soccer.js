@@ -169,6 +169,23 @@ function vistaTarjetas(j){
 }
 const JSTAT=[["goles","Gol"],["asistencias","Asis"],["tiros","Tiros"],["puerta","A puerta"],["faltas","Faltas"]];
 const POS={POR:"Portero",DEF:"Defensa",MED:"Medio",DEL:"Delantero"};
+// ---- quién no juega: lo marca la persona, porque la fuente casi nunca trae bajas ----
+const leerFuera=()=>{try{const x=JSON.parse(localStorage.getItem("duela_soc_fuera"));return x&&typeof x==="object"?x:{}}catch(e){return{}}};
+let fueraMio=leerFuera();
+const juega=(j,id)=>!(fueraMio[j.id]||[]).includes(String(id));
+function marcar(j,id,fuera){
+ const lista=(fueraMio[j.id]||[]).filter(x=>x!==String(id));if(fuera)lista.push(String(id));
+ if(lista.length)fueraMio[j.id]=lista;else delete fueraMio[j.id];
+ Object.keys(fueraMio).slice(0,Math.max(0,Object.keys(fueraMio).length-60)).forEach(k=>delete fueraMio[k]);
+ try{localStorage.setItem("duela_soc_fuera",JSON.stringify(fueraMio))}catch(e){}
+}
+function quienNoJuega(j){
+ if(empezo(j))return"";
+ const todos=["local","visita"].flatMap(l=>j.jug[l].j.map(x=>({x,equipo:j[l]})));
+ const ops=todos.filter(o=>juega(j,o.x.id)).map(o=>`<option value="${esc(o.x.id)}">${esc(o.equipo+" · "+o.x.n)}</option>`).join("");
+ const fuera=todos.filter(o=>!juega(j,o.x.id)).map(o=>`<button class="ficha out" data-so="volver" data-k="${esc(o.x.id)}">${esc(o.x.n)} ✕</button>`).join("");
+ return `<div class="panel"><h3>¿Quién no juega?</h3><div class="arriba dos"><label>Marcar baja<select data-so="fuera" data-q="jug"><option value="">Elige jugador…</option>${ops}</select></label></div>${fuera}<p class="rango">La fuente casi nunca avisa lesiones: revísalo tú. Se quita de candidatos y tablas y se recuerda en este navegador. No reparte sus minutos entre los demás.</p></div>`;
+}
 // ---- candidatos (S8) ----
 const ESTAD={goles:"Goles",asistencias:"Asistencias",gol_asis:"Gol o asistencia",tiros:"Tiros",puerta:"Tiros a puerta",faltas:"Faltas cometidas",recibidas:"Faltas recibidas",tarjeta:"Tarjetas",atajadas:"Atajadas"};
 const SIN_LINEA='<p class="rango">No son picks: no hay línea ni momio real. Solo convendría si tu línea es igual y paga al menos lo de «Desde».</p>';
@@ -183,12 +200,12 @@ function candidatos(j,solo){
 function candidatosJugador(j){
  if(empezo(j))return"";
  const quien=c=>`${esc(c.n)}<small>${esc(j[c.lado_equipo])}</small>`;
- const a=(j.cand_jug||[]).map(c=>[quien(c)+`<small>Más de ${c.linea} · ${ESTAD[c.stat]}</small>`,pc(c.p),c.desde.toFixed(2)]);
- const g=(j.anotan||[]).map(c=>[quien(c),pc(c.p),justo(c.p),c.desde.toFixed(2)]);
+ const a=(j.cand_jug||[]).filter(c=>juega(j,c.id)).map(c=>[quien(c)+`<small>Más de ${c.linea} · ${ESTAD[c.stat]}</small>`,pc(c.p),c.desde.toFixed(2)]);
+ const g=(j.anotan||[]).filter(c=>juega(j,c.id)).map(c=>[quien(c),pc(c.p),justo(c.p),c.desde.toFixed(2)]);
  return `<div class="panel"><h3>Candidatos de jugador</h3>${a.length?filasCand(["Jugador","Duela","Desde"],a)+SIN_LINEA:'<p class="rango">Ningún candidato cumple en este partido.</p>'}</div><div class="panel"><h3>Anotadores</h3>${g.length?filasCand(["Jugador","Anota","Justo","Desde"],g):'<p class="rango">Sin porcentajes calibrados en este partido.</p>'}</div>`;
 }
 function eleccionJug(j){
- const todos=["local","visita"].flatMap(l=>j.jug[l].j.map(x=>({x,lado:l}))),b=borrador[j.id+"|jug"]||{};
+ const todos=["local","visita"].flatMap(l=>j.jug[l].j.filter(x=>juega(j,x.id)).map(x=>({x,lado:l}))),b=borrador[j.id+"|jug"]||{};
  const t=todos.find(o=>o.x.id===b.jugador)||todos.find(o=>o.x.g!=="POR")||todos[0];
  if(!t)return null;
  const stats=Object.keys(ESTAD).filter(s=>(s==="atajadas")===(t.x.g==="POR"));
@@ -217,11 +234,11 @@ function vistaJugadores(j){
  const celda=(x,s)=>`<td${clase(s)}>${x.s[s]==null?"—":n2(x.s[s])}</td>`;
  const equipo=(lado)=>{
   const e=j.jug[lado],nombre=j[lado],quien=x=>`<td>${esc(x.n)}<small>${POS[x.g]||""} · ${x.m} min${x.t===true?" · titular":x.t===false?" · banca":""}${x.pj<8?" · pocos partidos":""}</small></td>`;
-  const porteros=e.j.filter(x=>x.g==="POR"),campo=e.j.filter(x=>x.g!=="POR");
+  const porteros=e.j.filter(x=>x.g==="POR"&&juega(j,x.id)),campo=e.j.filter(x=>x.g!=="POR"&&juega(j,x.id));
   const aviso=e.conf?'<p class="rango">Con la alineación publicada.</p>':'<p class="nota">Sin alineación confirmada: no se sabe quién es titular.</p>';
   if(!e.j.length)return `<div class="panel"><h3>${esc(nombre)}</h3><p>Sin partidos suficientes de sus jugadores.</p></div>`;
   return `<div class="panel"><h3>${esc(nombre)}</h3>${aviso}${e.fuera.length?`<p class="rango">Fuera según la fuente: ${esc(e.fuera.join(", "))}.</p>`:""}<div class="scroll"><table class="tramos ap jug"><tr><th>Jugador</th>${JSTAT.map(([,t])=>`<th>${t}</th>`).join("")}</tr>${campo.map(x=>`<tr>${quien(x)}${JSTAT.map(([s])=>celda(x,s)).join("")}</tr>`).join("")}</table></div>${porteros.length?`<div class="scroll"><table class="tramos ap"><tr><th>Portero</th><th>Atajadas</th></tr>${porteros.map(x=>`<tr>${quien(x)}${celda(x,"atajadas")}</tr>`).join("")}</table></div>`:""}</div>`};
- return `<p class="rango">Lo que se espera de cada jugador <b>si juega</b>: un promedio, no una probabilidad. ${act.length?"":"Nada pasó el examen: se muestra su promedio reciente. "}No hay líneas de jugador para comparar.</p>`+candidatosJugador(j)+capturaJug(j)+equipo("local")+equipo("visita");
+ return `<p class="rango">Lo que se espera de cada jugador <b>si juega</b>: un promedio, no una probabilidad. ${act.length?"":"Nada pasó el examen: se muestra su promedio reciente. "}No hay líneas de jugador para comparar.</p>`+quienNoJuega(j)+candidatosJugador(j)+capturaJug(j)+equipo("local")+equipo("visita");
 }
 function vistaPartido(j){
  const l=j.linea;
@@ -296,11 +313,13 @@ const actual=()=>datos&&datos.partidos.find(j=>j.id===elegido);
 raiz.addEventListener("click",ev=>{
  const b=ev.target.closest("button[data-so]");if(!b||!datos)return;
  const que=b.dataset.so;
+ if(que==="volver"){const j=actual();if(j){marcar(j,b.dataset.k,false);const y=scrollY;pintar();scrollTo(0,y)}return}
  if(que==="vista")vista=b.dataset.k;else if(que==="liga"){liga=b.dataset.k;elegido=null}else if(que==="partido")elegido=b.dataset.k;else return;
  pintar();
 });
 raiz.addEventListener("input",ev=>{
  const k=ev.target.dataset.so,que=ev.target.dataset.q,j=actual();if(!k||!que||!j)return;
+ if(k==="fuera"){if(ev.target.value){marcar(j,ev.target.value,true);ev.target.blur();const y=scrollY;pintar();scrollTo(0,y)}return}
  const id=j.id+"|"+que;borrador[id]=Object.assign({},borrador[id],{[k]:ev.target.value});
  if(k==="quien"||k==="apuesta"||k==="jugador"||k==="stat"){if(que!=="jug")delete borrador[id].linea;const y=scrollY;pintar();scrollTo(0,y)}
  else document.getElementById("so-res-"+que).innerHTML=que==="jug"?resultadoJug(j):COSA[que]?resultado(j,que):resultadoAp(j,que);

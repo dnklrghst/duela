@@ -180,6 +180,12 @@ def jugadores_de(libro, live, pid, liga, local, visita, par, par_prob=None):
         if par_prob:
             picks.probabilidades(libro, liga, lista, rival, lado == "local", par_prob, par, dudosos)
         salida[lado] = {"conf": confirmada, "fuera": bajas.get(equipo, []), "j": lista}
+        if alineaciones.get(equipo):   # las alineaciones vienen de otra fuente: ¿coinciden los nombres?
+            titulares = [x[0] for x in alineaciones[equipo].get("titulares", [])]
+            conocidos = {jg.llano(x["nombre"]) for x in jg.plantel(libro, liga, equipo)}
+            sin = [n for n in titulares if jg.llano(n) not in conocidos]
+            if len(sin) > 2:
+                salida[lado]["sin_reconocer"] = sin
     return salida
 
 
@@ -328,6 +334,11 @@ def principal(raiz=util.RAIZ):
     util.hablar("SOCCER: página con %d partidos." % len(datos["partidos"]))
     for a in datos["avisos"]:
         util.hablar("SOCCER aviso: " + a)
+    for p in datos["partidos"]:
+        for lado in ("local", "visita"):
+            sin = ((p.get("jug") or {}).get(lado) or {}).get("sin_reconocer")
+            if sin:
+                util.hablar("SOCCER aviso: alineación de %s, nombres sin reconocer: %s" % (p[lado], ", ".join(sin)))
     return 0
 
 

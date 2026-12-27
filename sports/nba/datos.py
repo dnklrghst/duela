@@ -90,8 +90,7 @@ def leer_marcador(json_dia, dia):
             "cuartos_visita": cuartos(vis) if final else "",
             "estado": "final" if final else estado.get("state", "pre"),
             "linea": {"detalle": odds.get("details"), "spread": odds.get("spread"),
-                      "total": odds.get("overUnder"),
-                      "casa": (odds.get("provider") or {}).get("name")} if odds.get("details") else None,
+                      "total": odds.get("overUnder")} if odds.get("details") else None,
         })
     return salida
 
