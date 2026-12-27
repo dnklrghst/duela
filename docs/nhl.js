@@ -240,12 +240,27 @@ function nombreMercado(k){
  const t=x==="moneyline"?"Ganador":x==="tres_vias"?"3 vías":x.startsWith("puck_")?"PL "+x.split("_")[1]:x.replace("total_","Total ").replace("local_","Local ").replace("visita_","Visita ");
  return (p?p[1]+"º · ":"")+t;
 }
+function medicion(){
+ const v=datos.ventaja,titulo='<div class="panel"><h3>¿Hay ventaja?</h3>';
+ if(!v)return titulo+"<p>No se pudo calificar. Corre Cargar_NHL.cmd y luego Actualizar.cmd.</p></div>";
+ const tabla=(cab,filas)=>`<div class="scroll"><table class="tramos chica"><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+ const signo=x=>x==null?"—":(x>0?"+":"")+x;
+ const ap=Object.entries(v.apuestas),validas=ap.filter(([,x])=>x.estado==="validada").map(([k])=>k);
+ let s=titulo+`<p><b>${validas.length?"Validada solo en: "+validas.join(", "):"No hay ninguna ventaja comprobada."}</b></p><p class="rango">Partidos calificados: ${v.partidos} (pronósticos guardados: ${datos.fotografiados}).</p>`;
+ if(ap.length)s+=tabla(["Apuesta simulada","Casos","Retorno %","Hacia Duela","Estado"],ap.map(([k,x])=>[esc(k),x.n,signo(x.retorno),signo(x.cierre),x.estado]));
+ s+=`<p class="rango">Simulación: 1 unidad donde Duela decía que la línea publicada pagaba de más. Se valida con ${v.minimo} casos y ganancia demostrada. «Hacia Duela»: puntos que se movió la línea antes del cierre.</p></div>`;
+ const t=v.total_candidatos;
+ s+=`<div class="panel"><h3>¿Aciertan los candidatos?</h3>${t?`<p>Dijo ${t.dicho}% · pasó ${t.paso}% (${t.n} casos)</p>`+tabla(["Estadística","Casos","Dijo %","Pasó %"],Object.entries(v.candidatos).map(([k,x])=>[STAT[k],x.n,x.dicho,x.paso])):"<p>Todavía no hay candidatos calificados.</p>"}<p class="rango">Quien no jugó no cuenta (${v.anulados}). Acertar mucho no significa ganar dinero: falta saber cuánto pagaban.</p></div>`;
+ const m=Object.entries(v.mercados);
+ if(m.length)s+=`<div class="panel"><h3>Partidos nuevos calificados</h3>${tabla(["Mercado","Casos","Dijo %","Pasó %"],m.map(([k,x])=>[esc(nombreMercado(k)),x.n,x.dicho,x.paso]))}<p class="rango">El lado que Duela veía más probable.</p></div>`;
+ const c=Object.keys(v.correcciones);
+ return s+`<div class="panel"><h3>Lo que ha aprendido</h3><p>${c.length?"Corrige: "+esc(c.map(k=>nombreMercado(k)).join(", ")):"Todavía no corrige nada."}</p><p class="rango">Solo corrige con ${v.casos_min} casos en ${v.fechas_min} fechas y mejora comprobada en partidos que no usó para ajustar.</p></div>`;
+}
 function vistaRendimiento(){
  const e=datos.examen.examen,nuevos=datos.examen.nuevos,todos=Object.keys(datos.liga);
  const fila=k=>{const a=e[k],b=nuevos[k],act=datos.activos.includes(k),par=x=>x?`${n1(x.dijo)} / ${n1(x.paso)}${x.calibrado?"":" *"}`:"—";
   return `<tr class="${act?"":"apagado"}"><td>${esc(nombreMercado(k))}</td><td>${par(a)}</td><td>${par(b)}</td><td>${!act?"apagado":datos.vigilar.includes(k)?"vigilar":"activo"}</td></tr>`};
- return `<div class="panel"><h3>¿Hay ventaja?</h3><p><b>No hay ninguna ventaja comprobada.</b> No existen líneas históricas de NHL para compararse.</p><p class="rango">Pronósticos guardados antes del partido: ${datos.fotografiados}. Calificarlos es la fase H8.</p></div>
- <div class="panel"><h3>Examen 2023-2026 (4,192 partidos)</h3><div class="scroll"><table class="tramos"><tr><th>Falla en</th><th>Liga</th><th>Equipo</th><th>Elo</th><th>Modelo</th></tr><tr><td>Goles equipo</td><td>3.015</td><td>2.953</td><td>—</td><td><b>2.927</b></td></tr><tr><td>Total</td><td>5.326</td><td><b>5.325</b></td><td>—</td><td>5.305</td></tr><tr><td>Diferencia</td><td>6.805</td><td>6.542</td><td>6.507</td><td><b>6.458</b></td></tr><tr><td>Ganador</td><td>0.6903</td><td>0.6743</td><td><b>0.6729</b></td><td>0.6703</td></tr></table></div><p class="rango">Menos es mejor. En negritas, lo que usa la página (donde la mejora del modelo no quedó demostrada se usa lo simple). Simulación con partidos pasados, no apuestas reales.</p></div>
+ return medicion()+`<div class="panel"><h3>Examen 2023-2026 (4,192 partidos)</h3><div class="scroll"><table class="tramos"><tr><th>Falla en</th><th>Liga</th><th>Equipo</th><th>Elo</th><th>Modelo</th></tr><tr><td>Goles equipo</td><td>3.015</td><td>2.953</td><td>—</td><td><b>2.927</b></td></tr><tr><td>Total</td><td>5.326</td><td><b>5.325</b></td><td>—</td><td>5.305</td></tr><tr><td>Diferencia</td><td>6.805</td><td>6.542</td><td>6.507</td><td><b>6.458</b></td></tr><tr><td>Ganador</td><td>0.6903</td><td>0.6743</td><td><b>0.6729</b></td><td>0.6703</td></tr></table></div><p class="rango">Menos es mejor. En negritas, lo que usa la página (donde la mejora del modelo no quedó demostrada se usa lo simple). Simulación con partidos pasados, no apuestas reales.</p></div>
  <div class="panel"><h3>Mercados: dijo / pasó (%)</h3><p class="rango">${datos.activos.length} de ${todos.length} activos.</p><div class="scroll"><table class="tramos chica"><tr><th>Mercado</th><th>2023-2026</th><th>2026-27</th><th>Estado</th></tr>${todos.map(fila).join("")}</table></div><p class="rango">* sin calibrar. «PL»: puck line -1.5. «Local» y «Visita»: goles de ese equipo. «Vigilar»: activo, pero en 2026-27 (600 partidos) no le gana a la liga o no sale calibrado.</p></div>`;
 }
 const ICONOS={partido:'<ellipse cx="12" cy="9" rx="8" ry="3.5"/><path d="M4 9v6c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V9"/>',

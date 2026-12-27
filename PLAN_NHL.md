@@ -131,8 +131,16 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 - Probado: pruebas, historial real 2011-2027 con partidos, líneas y lesionados INVENTADOS, navegador a 390 px. NO
   probado: Windows, ESPN en vivo, celular real ni página publicada.
 
-### H8. Calificar, aprender y medir ventaja. Estado: PENDIENTE
+### H8. Calificar, aprender y medir ventaja. Estado: HECHA (26 dic 2026)
 - Como en NBA y NFL: corregir solo con suficientes casos y mejora fuera de muestra.
+
+- Hecho: sports/nhl/ventaja.py (lo corre pagina.py en cada Actualizar), NHL > Rendimiento y tests/test_ventaja.py.
+- Califica la última foto antes del partido. Corrige (mercados de dos vías y jugadores) con 200 casos, 15 fechas y
+  mejora en la segunda mitad. Las fotos se guardan sin corregir. Ventaja: apuesta simulada, compuerta de 200 casos.
+- Hace falta Cargar_NHL.cmd (resultados) antes de Actualizar.cmd; para el cierre, Actualizar en las 3 h previas.
+- Los datos están en datos/nhl.sqlite (no se sube a GitHub): si se borra, se pierde la medición.
+- Probado: pruebas, ensayo con 165 partidos reales ya jugados (fotos y momios simulados) y navegador a 390 px. NO
+  probado: Windows, ESPN en vivo, celular real, página publicada ni fotos guardadas de verdad antes de un partido.
 
 ## Mejoras para después (no antes de H8)
 xg propio desde la jugada por jugada, líneas y compañeros en el hielo, y lo que salga de las investigaciones

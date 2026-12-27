@@ -244,6 +244,12 @@ def generar(raiz, ahora):
         db.close()
 
     avisos, salida = [], []
+    medido, correcciones = None, {}
+    try:   # calificar y aprender nunca debe impedir publicar
+        from sports.nhl import ventaja
+        medido, correcciones = ventaja.medir(raiz)
+    except Exception as e:
+        avisos.append("No se pudieron calificar los pronósticos (%s)." % str(e)[:150])
     if sin_jugadores:
         avisos.append("No se pudieron calcular los jugadores (%s)." % sin_jugadores)
     ultimo = partidos[-1]["fecha"]
@@ -304,7 +310,7 @@ def generar(raiz, ahora):
             jugadores = None
             if jug:
                 try:
-                    jugadores = picks.de_partido(*jug, j, lados, bajas, conf)
+                    jugadores = picks.de_partido(*jug, j, lados, bajas, conf, correcciones)
                     salida[-1]["jugadores"] = jugadores
                     if ahora < j["inicio"]:
                         picks.foto(live, j["id"], jugadores, ahora)
@@ -316,6 +322,12 @@ def generar(raiz, ahora):
                                      "goles": elegida["goles"], "p": dict(zip(activos, elegida["p"])),
                                      "p_base": dict(zip(activos, base["p"])), "linea": linea}, ahora)
         live.commit()
+        # la corrección se aplica después de guardar las fotos, que se quedan sin corregir
+        for partido in salida:
+            for fila in partido["combos"]:
+                for c in fila:
+                    c["p"] = [p if isinstance(p, list) else round(ventaja.corregir(p, correcciones[n]), 4)
+                              if n in correcciones else p for n, p in zip(activos, c["p"])]
         fotografiados = live.execute("SELECT COUNT(DISTINCT partido) FROM fotos").fetchone()[0]
     finally:
         live.close()
@@ -327,7 +339,7 @@ def generar(raiz, ahora):
     datos = {"generado": ahora.isoformat(timespec="seconds"), "historial": ultimo, "avisos": avisos,
              "ajustes": conf, "activos": activos, "liga": ajustes["liga"], "vigilar": vigilar(tablas, activos),
              "calibradas": picks.calibradas(jug[2]) if jug else {},
-             "examen": tablas, "fotografiados": fotografiados, "partidos": salida}
+             "examen": tablas, "fotografiados": fotografiados, "ventaja": medido, "partidos": salida}
     util.guardar_json(Path(raiz) / "docs" / "nhl.json", datos)
     return datos
 

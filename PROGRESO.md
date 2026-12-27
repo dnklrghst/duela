@@ -259,3 +259,8 @@
 - Sin líneas reales de jugador: nada es pick ni demuestra ventaja. Se guardan fotos antes del partido para H8.
 - Probado: pruebas y navegador a 390 px con historial real y partidos inventados. NO probado: Windows, ESPN en vivo,
   celular real ni página publicada. Sigue: H8.
+
+## NHL H8: calificar, aprender y medir (26 dic 2026). Plan NHL completo.
+- sports/nhl/ventaja.py; NHL > Rendimiento. Rutina: Cargar_NHL.cmd y luego Actualizar.cmd.
+- No hay ventaja validada. Probado: pruebas y ensayo con partidos jugados y momios simulados. NO probado: Windows,
+  ESPN en vivo, celular real ni página publicada. Sigue: usarlo, juntar partidos y corregir lo que salga.

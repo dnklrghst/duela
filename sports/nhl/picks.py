@@ -82,9 +82,23 @@ def diferencias(lista, cuantas=6):
     return [{"id": i, "stat": s} for _, i, s in sorted(salida, reverse=True)[:cuantas]]
 
 
-def de_partido(estado, par, prob, juego, lados, bajas, conf):
+def corregida(esc, stat, correcciones):
+    """Aplica las correcciones aprendidas (H8) a las líneas probadas, sin que una línea más alta salga más probable."""
+    from sports.nhl.ventaja import corregir
+    esc = list(esc)
+    for linea in pj.LINEAS[stat]:
+        d = correcciones.get(pj.nombre(stat, linea))
+        if d and int(linea) < len(esc):
+            esc[int(linea)] = round(corregir(esc[int(linea)], d), 3)
+    for i in range(1, len(esc)):
+        esc[i] = min(esc[i], esc[i - 1])
+    return esc
+
+
+def de_partido(estado, par, prob, juego, lados, bajas, conf, correcciones=None):
     """Lo de un partido. lados = los porteros que arma pagina.py; bajas = {equipo: [[nombre, pos, estado]]}."""
     local, visita = juego["local"], juego["visita"]
+    correcciones = correcciones or {}
     lista, porteros, filas, fuera, confusos = [], {}, [], [], []
     for lado, equipo, rival in (("visita", visita, local), ("local", local, visita)):
         suyas = bajas.get(equipo, [])
@@ -97,7 +111,7 @@ def de_partido(estado, par, prob, juego, lados, bajas, conf):
                     "min10": round(sum(f[-1] for f in j.rec) / len(j.rec) / 60, 1),
                     "mu": {k: round(x[k], 3) for k in pr.STATS},
                     "prom": {k: round(x["reciente"][k], 2) for k in pr.STATS},
-                    "s": {k: escalera(prob["dist"][k], x[k]) for k in pr.STATS}}
+                    "s": {k: corregida(escalera(prob["dist"][k], x[k]), k, correcciones) for k in pr.STATS}}
             lista.append(fila)
             if not x["duda"]:
                 filas += [(x["id"], k, fila["s"][k]) for k in pr.STATS]
@@ -108,7 +122,8 @@ def de_partido(estado, par, prob, juego, lados, bajas, conf):
                 continue
             mu = pr.atajadas(estado.portero(o["id"], equipo, rival, lado == "local"), par["atajadas"])
             porteros[o["id"]] = {"n": o["nombre"], "e": equipo, "mu": round(mu, 2),
-                                 "s": {"atajadas": escalera(prob["dist"]["atajadas"], mu)}}
+                                 "s": {"atajadas": corregida(escalera(prob["dist"]["atajadas"], mu), "atajadas",
+                                                          correcciones)}}
             # candidato de atajadas solo con portero confirmado
             if anunciado and anunciado["confirmado"] and anunciado["indice"] == i and len(p["rec"]) >= pr.MIN_PREVIOS:
                 filas.append((o["id"], "atajadas", porteros[o["id"]]["s"]["atajadas"]))

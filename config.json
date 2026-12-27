@@ -59,6 +59,8 @@
   "cal_dif": 0.03,
   "pick_min": 0.7,
   "pick_max": 0.92,
-  "picks_por_partido": 10
+  "picks_por_partido": 10,
+  "aprender_casos": 200,
+  "aprender_fechas": 15
  }
 }
