@@ -106,5 +106,5 @@
 ### S8. Candidatos en la página. Estado: PENDIENTE
 - Como NHL H7: candidatos (primero esquinas y goles), anotadores, revisar mi línea.
 
-### S9. Calificar, aprender y medir. Estado: PENDIENTE
+### S9. Calificar, aprender y medir. Estado: HECHA (27 dic, adelantada a S6-S8). Sin líneas de esquinas ni tarjetas: ahí no se mide ventaja.
 - Como sports/nhl/ventaja.py. Ventaja solo si se demuestra contra líneas guardadas.

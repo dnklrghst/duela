@@ -13,7 +13,7 @@ from pathlib import Path
 
 from core import util
 from sports.nfl.recolector import fecha as leer_fecha
-from sports.soccer import esquinas as q, historial, mercados as s, modelo as m, recolector as r
+from sports.soccer import esquinas as q, historial, mercados as s, modelo as m, recolector as r, ventaja
 from sports.soccer.ligas import LIGAS, temporada
 
 AQUI = Path(__file__)
@@ -240,8 +240,13 @@ def generar(raiz, ahora):
         raise ValueError("no hay historial. Corre primero Cargar_SOCCER.cmd")
     datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
              "examen_mk": par_mk.get("examen", {}),
+             "ventaja": None,
              "examen_goles": examen(leer(Path(raiz) / "datos" / "soccer_examen.txt")),
              "examen_esq": examen(leer(Path(raiz) / "datos" / "soccer_examen_esquinas.txt"))}
+    try:  # calificar no tumba la página
+        datos["ventaja"] = ventaja.medir(raiz)[0]
+    except Exception as e:
+        avisos.append("Soccer: no se pudieron calificar los pronósticos (%s)." % str(e)[:100])
     util.guardar_json(Path(raiz) / "docs" / "soccer.json", datos)
     return datos
 

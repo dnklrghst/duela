@@ -23,6 +23,9 @@ PATRON = re.compile(
 def leer_texto(texto):
     """Devuelve {fecha: {equipo: [jugadores] o None si no ha entregado}}."""
     t = " ".join(texto.split())
+    # Los apellidos largos con guion llegan partidos en dos renglones ("Gilgeous- Alexander") o con otro tipo de guion
+    t = re.sub("[\u00ad\u2010\u2011\u2012\u2013]", "-", t)
+    t = re.sub(r"(?<=[A-Za-z])- ?(?=[A-Z][a-z])", "-", t)
     t = re.sub(r"Injury Report: \S+ \S+ [AP]M Page \d+ of \d+", " ", t)
     salida, fecha, equipo = {}, None, None
     for m in PATRON.finditer(t):

@@ -332,3 +332,16 @@
 - Cargar_SOCCER.cmd y Modelo_SOCCER.cmd ahora corren también evaluar_mercados.
 - Falta confirmar en la compu del usuario (Liga MX 3 vías y doble salieron activos aquí con historial incompleto).
 - 42 pruebas de soccer, 63 NBA, 85 NFL, 66 NHL pasan. NO probado en Windows. Sigue: S6, y S9 para calificar las fotos.
+
+## Soccer S9: calificar, aprender y medir (27 dic 2026)
+- sports/soccer/ventaja.py; panel en Rendimiento. Califica la última foto antes del inicio; ventaja simulada contra líneas guardadas.
+- Probado solo con fotos de ejemplo. Falta ver partidos reales calificados en la compu del usuario.
+- El usuario nota que casi todo sale ~10 esquinas y ~2-3 goles: probado un modelo con mucho más contexto; en esquinas
+  no mejora y en goles apenas. No se cambió. Lo que podría aportar (alineaciones, árbitro) no tiene historia.
+- 47 pruebas de soccer, 63 NBA, 85 NFL, 66 NHL pasan. NO probado en Windows. Sigue: S6.
+
+## Arreglo NBA: apellido cortado en el reporte oficial (27 dic 2026)
+- "Gilgeous-Alexander" se leyó como "Shai Alexander" y Duela lo contó como si jugara (OKC en HOU, 27 dic).
+- oficial.py une el guion partido; datos.py iguala cada baja con la plantilla y avisa si no puede.
+- La proyección y los picks guardados de ese partido están mal: tomarlo en cuenta al calificar.
+- 65 pruebas NBA pasan. No se pudo abrir el PDF desde aquí; confirmar en la compu del usuario.

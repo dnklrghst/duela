@@ -242,6 +242,31 @@ def en_dos_equipos(db):
                 "SELECT MAX(nombre), GROUP_CONCAT(equipo) FROM plantillas GROUP BY id HAVING COUNT(*)>1 ORDER BY 1")]
 
 
+def con_plantilla(db, equipo, lista):
+    """Iguala cada baja con el nombre de la plantilla. Devuelve (lista, nombres dudosos).
+    Si el PDF trae un nombre cortado ("Shai Alexander"), se usa el jugador que coincide en nombre y final del apellido.
+    Sin esto, la baja no se descuenta y nadie se entera."""
+    from sports.nba.proyeccion import clave
+    plantilla = {clave(n): n for n, in db.execute("SELECT nombre FROM plantillas WHERE equipo=?", (equipo,))}
+    salida, dudosos = [], []
+    for x in lista:
+        k = clave(x["jugador"])
+        if k not in plantilla:
+            nombre, _, apellido = k.partition(" ")
+            iguales = []
+            for otra, real in plantilla.items():
+                suyo, _, resto = otra.partition(" ")
+                if suyo == nombre and apellido and (resto.endswith(" " + apellido) or resto.endswith("-" + apellido)):
+                    iguales.append(real)
+            if len(iguales) == 1:
+                x = dict(x, jugador=iguales[0])
+            elif any(otra.split()[0] == nombre and set(apellido.replace("-", " ").split())
+                     & set(otra.replace("-", " ").split()[1:]) for otra in plantilla):
+                dudosos.append(x["jugador"])
+        salida.append(x)
+    return salida, dudosos
+
+
 def reporte_oficial(ahora, jornada, fuentes, bajar=oficial.bajar_reporte, leer=oficial.leer_pdf):
     """{equipo: lista o None} del reporte oficial para la jornada."""
     nombre_fuente = "Reporte oficial NBA (PDF)"
@@ -522,6 +547,11 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
             "descanso": {p[l]: contexto.descanso(db, p[l], p["local"], jornada) for l in ("visita", "local")},
             "bajas": {p[l]: todas.get(p[l + "_nombre"], []) for l in ("visita", "local")},
         } for p in partidos]
+        for fila in partidos_pag:
+            for equipo, lista in fila["bajas"].items():
+                fila["bajas"][equipo], dudosos = con_plantilla(db, equipo, lista)
+                avisos.extend("%s (%s): no pude saber quién es en la plantilla; revisa a mano." % (n, equipo)
+                              for n in dudosos)
         proyectar(db, partidos, partidos_pag, jornada, ahora, avisos, cfg.get("picks"))
         try:  # las estadísticas nunca deben impedir la actualización
             tabla = equipos.estadisticas(db, temporada_de(jornada), jornada)

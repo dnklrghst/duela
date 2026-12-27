@@ -41,6 +41,8 @@
 - Cargar_SOCCER.cmd carga el historial y después ajusta el modelo de goles (no hace falta correrlo cada día).
   Modelo_SOCCER.cmd repite solo el ajuste.
 - La pestaña Soccer tiene Partido, Mitades, Esquinas, Tarjetas y Rendimiento. «Apagado» = no usarlo para decidir.
+- Rendimiento muestra cómo le fue a los pronósticos ya jugados. Corre Actualizar.cmd antes de los partidos
+  (para guardar el pronóstico) y después (para calificarlo).
 - Tarjetas: Duela cuenta 1 por amarilla y 1 por roja; revisa cómo las cuenta tu casa.
 - Datos: open-matchday (https://github.com/oladeeayo/open-matchday, uso no comercial), football-data.co.uk,
   Club-Football-Match-Data (xgabora), openfootball y ESPN.

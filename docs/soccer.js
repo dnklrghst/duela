@@ -42,7 +42,9 @@ function apuesta(d,l,activos,pre,clave,linea){
  const quien={t:"total",l:"local",v:"visita"}[clave[0]],u=usa((quien==="total"?"total ":"equipo ")+linea.toFixed(1));
  const x=deLinea(u.x[quien],linea,clave[1]==="m"?"mas":"menos");return sale(u,x.p,x.empate);
 }
-if(typeof module!=="undefined"){module.exports={deLinea,veredicto,apuesta};return}
+// Corrección aprendida de los partidos ya calificados (solo existe si demostró mejorar)
+function corregir(p,d){return d&&p>0&&p<1?1/(1+Math.exp(-(Math.log(p/(1-p))+d))):p}
+if(typeof module!=="undefined"){module.exports={deLinea,veredicto,apuesta,corregir};return}
 
 // ---- página ----
 const raiz=document.getElementById("soccer"),main=document.querySelector("main");
@@ -72,16 +74,17 @@ const borrador={};
 function mercado(j,que,quien,linea){
  const tipo=quien==="total"?"total":"equipo",g=datos.ligas[j.liga];
  const activo=(que==="tj"?g.mk:g[que]).includes((que==="tj"?"tj ":"")+tipo+" "+linea.toFixed(1));
- if(que==="tj")return{dist:(activo?j.tj.d:j.tj.l)[quien],activo};
+ const ajuste=activo&&datos.ventaja&&datos.ventaja.correcciones[({goles:"",esq:"esq ",tj:"tj "})[que]+tipo+" "+linea.toFixed(1)]||0;
+ if(que==="tj")return{dist:(activo?j.tj.d:j.tj.l)[quien],activo,ajuste};
  const d=que==="goles"?(activo?j.dg:j.lg):(activo?j.de:j.le);
- return{dist:d[quien],activo};
+ return{dist:d[quien],activo,ajuste};
 }
 const nombre=(j,quien)=>quien==="total"?"Total del partido":j[quien];
 function tabla(j,que){
  const filas=["total","local","visita"].map(quien=>{
   const tipo=quien==="total"?"total":"equipo";
   return `<tr><th colspan="4">${esc(nombre(j,quien))}</th></tr>`+LINEAS[que][tipo].map(l=>{
-   const m=mercado(j,que,quien,l),mas=deLinea(m.dist,l,"mas").p,cel=p=>`${pc(p)}${m.activo?` <small>(${justo(p)})</small>`:""}`;
+   const m=mercado(j,que,quien,l),mas=corregir(deLinea(m.dist,l,"mas").p,m.ajuste),cel=p=>`${pc(p)}${m.activo?` <small>(${justo(p)})</small>`:""}`;
    return `<tr class="${m.activo?"":"apagado"}"><td>${l}</td><td>${cel(mas)}</td><td>${cel(1-mas)}</td><td>${m.activo?"activo":"apagado"}</td></tr>`}).join("");
  }).join("");
  return `<div class="scroll"><table class="tramos"><tr><th>Línea</th><th>Más de</th><th>Menos de</th><th></th></tr>${filas}</table></div><p class="rango">Entre paréntesis, el momio justo. «Apagado»: Duela no le ganó a los promedios; el porcentaje en gris es el promedio de la liga.</p>`;
@@ -94,6 +97,7 @@ function resultado(j,que){
  const c=eleccion(j,que),t=String(c.linea).trim().replace(",","."),l=Number(t);
  if(!t||!(l>=0)||(2*l)%1)return `<p class="rango">Escribe la línea (ejemplo ${EJEMPLO[que]}).</p>`;
  const m=mercado(j,que,c.quien,l),x=deLinea(m.dist,l,c.lado),momio=momioDe(c.momio);
+ if(m.ajuste)x.p=corregir(x.p,c.lado==="mas"?m.ajuste:-m.ajuste);
  let s=m.activo?`<p><b>${pc(x.p)}</b> de ganar${x.empate>.0005?` · ${pc(x.empate)} de empate (se devuelve)`:""} · momio justo ${justo(x.p/(1-x.empate))}</p>`:`<p class="rango">Promedio de la liga: ${pc(x.p)}.</p>`;
  if(!momio)return s+`<p class="rango">${c.momio?"El momio debe ser mayor que 1 (ejemplo 1.91).":"Escribe el momio para ver si conviene."}</p>`;
  const lin=j.linea,otra=que==="goles"&&c.quien==="total"&&lin&&lin.total===l&&lin.mas!=null?(c.lado==="mas"?lin.mas:1-lin.mas):null;
@@ -166,6 +170,26 @@ function vistaEsquinas(j){
  const a=datos.ligas[j.liga].aviso;
  return (a?`<p class="nota">${esc(a)}</p>`:"")+encabezado(j,true)+captura(j,"esq")+`<div class="panel"><h3>Esquinas</h3>${tabla(j,"esq")}</div>`;
 }
+function nombreCalificado(k){
+ const p=/^(1t|2t|tj|esq) (.*)$/.exec(k),x=p?p[2]:k,antes={"1t":"1ª mitad","2t":"2ª mitad",tj:"Tarjetas",esq:"Esquinas"};
+ const t=x==="tres"?"Ganador (opción más probable)":x==="ambos"?"Ambos anotan":"Más de "+x.split(" ")[1]+(x.startsWith("equipo")?" (un equipo)":" (total)");
+ return (p?antes[p[1]]:"Goles")+" · "+t;
+}
+function calificados(){
+ const v=datos.ventaja,titulo='<div class="panel"><h3>Cómo le ha ido de verdad</h3>';
+ if(!v)return titulo+"<p>No se pudo calificar.</p></div>";
+ if(!v.partidos)return titulo+`<p>Todavía no hay partidos calificados. Pronósticos guardados antes del partido: ${v.fotografiados}. Se califican cuando Actualizar.cmd trae el resultado.</p></div>`;
+ const tabla=(cab,filas)=>`<div class="scroll"><table class="tramos ap"><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+ const g=v.ligas[liga]||{},de=(q,t)=>{const x=g[q];if(!x)return"";
+  return `<p><b>${t} en ${esc(datos.ligas[liga].nombre)}</b> (${x.n} partidos): Duela esperaba ${n1(x.esperado)} por partido y hubo ${n1(x.real)}.</p>`+(x.altos?`<p class="rango">Cuando esperaba más (${n1(x.altos[0])}) hubo ${n1(x.altos[1])}; cuando esperaba menos (${n1(x.bajos[0])}) hubo ${n1(x.bajos[1])}.</p>`:'<p class="rango">Aún son pocos para saber si distingue unos partidos de otros.</p>')};
+ let s=titulo+`<p class="rango">${v.partidos} partidos calificados de ${v.fotografiados} pronósticos guardados.</p>${de("goles","Goles")}${de("esquinas","Esquinas")}</div>`;
+ const ap=Object.entries(v.apuestas),validas=ap.filter(([,x])=>x.estado==="validada").map(([k])=>k),signo=x=>x==null?"—":(x>0?"+":"")+x;
+ s+=`<div class="panel"><h3>¿Hay ventaja?</h3><p><b>${validas.length?"Validada solo en: "+validas.map(esc).join(", "):"No hay ninguna ventaja comprobada."}</b></p>`;
+ s+=ap.length?tabla(["Apuesta simulada","Casos","Retorno %","Estado"],ap.map(([k,x])=>[esc(k),x.n,signo(x.retorno),x.estado])):'<p class="rango">Ninguna apuesta simulada todavía.</p>';
+ s+=`<p class="rango">1 unidad donde Duela decía que la línea publicada pagaba de más, en todas las ligas. Se valida con ${v.minimo} casos y ganancia demostrada. De esquinas y tarjetas no hay líneas guardadas: ahí no se puede medir.</p></div>`;
+ const n=Object.keys(v.correcciones).length;
+ return s+`<div class="panel"><h3>Todas las ligas: dijo y pasó</h3><details><summary>Ver por mercado</summary>${tabla(["Mercado","Casos","Dijo","Pasó"],Object.entries(v.mercados).map(([k,x])=>[esc(nombreCalificado(k)),x.n,n1(x.dicho)+"%",n1(x.paso)+"%"]))}</details><p class="rango">${n?n+" mercados con corrección aprendida.":`Sin correcciones aprendidas: hacen falta ${v.casos_min} casos en ${v.fechas_min} fechas y que la corrección demuestre mejorar.`}</p></div>`;
+}
 function vistaRendimiento(){
  const g=datos.ligas[liga],bloque=(titulo,activos,ex,claves=activos)=>{
   const filas=Object.entries(ex&&ex[liga]||{}).map(([k,[dijo,paso]])=>`<tr class="${claves.includes(k)?"":"apagado"}"><td>${esc(NOMBRES[k]||k)}</td><td>${n1(dijo)}%</td><td>${n1(paso)}%</td><td>${claves.includes(k)?"activo":"apagado"}</td></tr>`).join("");
@@ -174,7 +198,7 @@ function vistaRendimiento(){
   const ex=(datos.examen_mk||{})[liga]||{};
   return [["Resultado",k=>!/^(1t|2t|tj) /.test(k)],["1ª mitad",k=>k.startsWith("1t ")],["2ª mitad",k=>k.startsWith("2t ")],["Tarjetas",k=>k.startsWith("tj ")]].map(([t,es])=>bloque(t,g.mk.filter(es),{[liga]:Object.fromEntries(Object.entries(ex).filter(([k])=>es(k)).map(([k,v])=>[k.replace(/^(1t|2t|tj) /,""),v]))},g.mk.filter(es).map(k=>k.replace(/^(1t|2t|tj) /,"")))).join("");
  };
- return (n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
+ return calificados()+(n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
  +bloque("Goles",g.goles,datos.examen_goles)+bloque("Esquinas",g.esq,datos.examen_esq)+otros()
  +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>';
 }
