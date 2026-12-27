@@ -16,4 +16,6 @@ echo.
 %PY% -m sports.nhl.examen_mercados
 echo.
 %PY% -m sports.nhl.evaluar_jugadores
+echo.
+%PY% -m sports.nhl.probabilidad_jugadores
 pause

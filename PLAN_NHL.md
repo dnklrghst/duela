@@ -106,8 +106,19 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
   los porteros en pagina.py. Vigilar hits contra el promedio de 82.
 - Probado: descarga real 2011-2027, ajuste, examen y pruebas. NO probado en Windows.
 
-### H6. Probabilidades de jugador. Estado: PENDIENTE
+### H6. Probabilidades de jugador. Estado: HECHA (26 dic 2026)
 - Elegir distribución por estadística según calibración (Poisson, binomial negativa o empírica).
+
+- Hecho: sports/nhl/probabilidad_jugadores.py, parametros_probabilidades.json, INFORME_PROBABILIDADES.md y
+  tests/test_probabilidades.py. Modelo_NHL.cmd corre también este examen.
+- Poisson: goles y puntos. Binomial negativa: tiros, asistencias, bloqueos, hits. Empírica: atajadas. 20 de 20
+  mercados activos en el examen 2024-2026.
+- Para H7: usar de_equipo() y de_portero() de probabilidad_jugadores.py (ya quitan lesionados con ids_fuera y marcan
+  "duda"). Mostrar los nombres "confusos". Picks solo en bandas con calibrado=true (parametros "bandas"; la banda es
+  la del lado más probable). Líneas distintas a las probadas no tienen calibración: rotularlas. El portero sale
+  solo si se sabe cuál abre.
+- Probado: descarga real 2011-2027, ajuste, examen y pruebas. NO probado en Windows ni el emparejado con nombres
+  reales de lesionados de ESPN.
 
 ### H7. Picks de jugador en la página. Estado: PENDIENTE
 - Alta probabilidad, diferencias contra su promedio, anotadores y revisar mi línea. Quitar bajas conocidas.

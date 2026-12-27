@@ -54,6 +54,8 @@
   "alerta_mercado": 0.12,
   "dias_historial_viejo": 3,
   "goles_min": 1.8,
-  "goles_max": 5.0
+  "goles_max": 5.0,
+  "cal_casos": 200,
+  "cal_dif": 0.03
  }
 }

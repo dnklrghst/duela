@@ -247,3 +247,9 @@
 - 2023-2026: las 8 ganan al promedio del jugador (10 y 82 partidos). Arena y power play no aportaron.
 - Todavía no se ven en la página (H6 y H7).
 - Probado: pruebas (63 NBA, 85 NFL, 47 NHL) y examen con datos reales. NO probado en Windows. Sigue: H6.
+
+## NHL H6: probabilidades de jugador (26 dic 2026)
+- sports/nhl/probabilidad_jugadores.py; detalle en sports/nhl/INFORME_PROBABILIDADES.md (Modelo_NHL.cmd).
+- 2024-2026: los 20 mercados ganan a la frecuencia reciente del jugador; unas pocas bandas sin calibrar. Líneas de
+  prueba, sin momios: práctica. Todavía no se ven en la página (H7).
+- Probado: descarga real, examen y pruebas. NO probado en Windows ni con lesionados reales de ESPN. Sigue: H7.
