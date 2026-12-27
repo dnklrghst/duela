@@ -13,6 +13,15 @@
   tarjeta, atajadas del portero.
 - Todo se califica a 90 minutos más reposición. Prórroga y penales NO cuentan (liguilla, Champions).
 
+## Análisis y contexto (pedido del usuario; aplica a S2, S3 y S5)
+- Cada liga se ajusta por separado. Liga MX cambia mucho entre torneos: probar cuánto pesa lo reciente y cuánto
+  la historia, con frenos para torneos cortos.
+- Cruzar datos: ataque de un equipo contra defensa del rival, local o visitante, tiros con goles y esquinas.
+- Contexto a probar: días de descanso y partidos entre semana, bajas y alineaciones, cambio de técnico, altitud,
+  liguilla o eliminatoria, ida y vuelta, clásicos, equipos que ya no juegan por nada, ascendidos, árbitro.
+- Un factor entra al número solo si hay datos y mejora el examen. Si no, se muestra como nota junto al partido,
+  sin mover la probabilidad.
+
 ## Datos (revisado el 26 dic 2026 desde GitHub, gratis)
 | Fuente | Trae | Límites |
 |---|---|---|
