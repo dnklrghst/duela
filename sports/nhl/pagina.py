@@ -234,6 +234,9 @@ def generar(raiz, ahora):
         partidos = [p for p in m.cargar_partidos(db) if len(p["periodos"]) == 3]
         temporada = historial.temporada_actual(dia_este(ahora))
         plantillas = porteros_de(db, temporada)
+        # primer partido del calendario ya pasado y sin resultado: en un descanso de la liga no hay ninguno
+        falta = db.execute("SELECT MIN(fecha) FROM partidos WHERE estado<>'final' AND fecha>? AND fecha<?",
+                           (partidos[-1]["fecha"], dia_este(ahora).isoformat())).fetchone()[0]
         jug, sin_jugadores = None, None
         try:   # si fallan los jugadores, los partidos salen igual
             from sports.nhl import picks, proyecciones
@@ -253,8 +256,7 @@ def generar(raiz, ahora):
     if sin_jugadores:
         avisos.append("No se pudieron calcular los jugadores (%s)." % sin_jugadores)
     ultimo = partidos[-1]["fecha"]
-    atraso = (dia_este(ahora) - date.fromisoformat(ultimo)).days
-    if atraso > conf["dias_historial_viejo"]:
+    if falta and (dia_este(ahora) - date.fromisoformat(falta)).days > conf["dias_historial_viejo"]:
         avisos.append("El historial llega hasta el %s. Corre Cargar_NHL.cmd y luego Actualizar.cmd "
                       "(la fuente a veces se atrasa unos días)." % ultimo)
 

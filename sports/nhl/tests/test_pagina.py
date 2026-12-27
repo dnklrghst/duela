@@ -92,6 +92,20 @@ class Pagina(unittest.TestCase):
             self.assertEqual(pg.principal(self.tmp), 1)
         self.assertEqual(util.leer_json(self.tmp / "docs" / "nhl.json"), {"viejo": 1})
 
+    def test_avisa_solo_si_faltan_resultados(self):
+        def avisa():
+            return any("historial llega" in a for a in pg.generar(self.tmp, AHORA)["avisos"])
+
+        historial_de_prueba(self.tmp)   # su último partido es muy anterior a AHORA
+        proximo(self.tmp)
+        self.assertFalse(avisa())       # descanso: el calendario no tiene partidos en medio
+        db = historial.abrir(self.tmp)
+        with db:
+            db.execute("INSERT INTO partidos(game_id,season,fecha,local,visita,estado) "
+                       "VALUES('p',2027,'2027-02-20','AAA','BBB','pre')")
+        db.close()
+        self.assertTrue(avisa())
+
     def test_nombres_de_portero(self):
         self.assertTrue(pg.mismo("J. Swayman", "Jeremy Swayman"))
         self.assertTrue(pg.mismo("U. Luukkonen", "Ukko-Pekka Luukkonen"))
