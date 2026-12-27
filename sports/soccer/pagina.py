@@ -1,0 +1,210 @@
+"""Soccer S5: arma docs/soccer.json para la pestaña de la página. Solo biblioteca estándar.
+
+Usa los ajustes guardados por Modelo_SOCCER.cmd; no ajusta nada aquí. La página calcula cualquier línea con las
+distribuciones que se escriben. En los mercados apagados se muestra el promedio de la liga.
+Cada pronóstico hecho antes del partido se guarda como foto que no se puede modificar (para calificar después).
+"""
+import json
+import math
+import re
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+from core import util
+from sports.nfl.recolector import fecha as leer_fecha
+from sports.soccer import esquinas as q, historial, modelo as m, recolector as r
+from sports.soccer.ligas import LIGAS, temporada
+
+AQUI = Path(__file__)
+HORAS_ATRAS = 3
+DIAS_ADELANTE = 7
+ALERTA_NIVEL = 0.5     # esquinas de diferencia (total) para avisar que la liga se está saliendo del modelo
+ESQUEMA_FOTOS = """
+CREATE TABLE IF NOT EXISTS fotos(partido TEXT, visto TEXT, datos TEXT, PRIMARY KEY(partido, visto));
+CREATE TRIGGER IF NOT EXISTS fotos_fijas BEFORE UPDATE ON fotos BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS fotos_completas BEFORE DELETE ON fotos BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+"""
+
+
+def corta(dist, n):
+    return [round(v, 4) for v in dist[:n]]
+
+
+def goles(x, y, rho):
+    mat = m.matriz(x, y, rho)
+    n = len(mat)
+    total = [0.0] * (2 * n - 1)
+    for i in range(n):
+        for j in range(n):
+            total[i + j] += mat[i][j]
+    return {"total": corta(total, 13), "local": corta([sum(f) for f in mat], 9),
+            "visita": corta([sum(mat[i][j] for i in range(n)) for j in range(n)], 9)}
+
+
+def esquinas(el, ev, r_equipo, r_total):
+    return {"total": corta(q.distribucion(el + ev, r_total), 31), "local": corta(q.distribucion(el, r_equipo), 23),
+            "visita": corta(q.distribucion(ev, r_equipo), 23)}
+
+
+def examen(texto):
+    """{liga: {mercado: [dijo, pasó]}} de las tablas 'examen' del informe que escriben los evaluadores."""
+    nombres, salida, actual = {v[0]: k for k, v in LIGAS.items()}, {}, None
+    for renglon in texto.splitlines():
+        if not renglon.startswith(" "):
+            titulo = renglon.split(":")[0]
+            nombre, _, que = titulo.partition(" · ")
+            actual = nombres.get(nombre) if que.startswith("examen") else None
+            continue
+        x = re.match(r"\s+((?:total|equipo) [\d.]+)\s.*?([\d.]+)/\s*([\d.]+)%", renglon)
+        if x and actual:
+            salida.setdefault(actual, {})[x.group(1)] = [float(x.group(2)), float(x.group(3))]
+    return salida
+
+
+def leer(ruta):
+    try:
+        return Path(ruta).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return ""
+
+
+def preparar_liga(db, liga, par_goles, par_esq, fecha):
+    """Todo lo que se sabe de una liga antes de 'fecha': (estado de goles, de esquinas, referencias, nivel)."""
+    partidos = [p for p in m.cargar_partidos(db, liga) if p["fecha"] < fecha]
+    if not partidos:
+        return None
+    conf = par_goles["modelo"]
+    ref_g = m.referencias(partidos + [dict(partidos[-1], fecha=fecha)])[-1]["liga"]
+    _, g = m.recorrer(partidos, conf)
+    g.avanzar(temporada(liga, fecha), fecha)
+    jugados = {}
+    for p in partidos:
+        if p["temporada"] >= temporada(liga, fecha) - 1:
+            for e in (p["local"], p["visita"]):
+                jugados[e] = jugados.get(e, 0) + 1
+    salida = {"goles": g, "ref_goles": ref_g, "rho": conf.get("rho", 0.0), "jugados": jugados,
+              "ultimo": partidos[-1]["fecha"], "esq": None, "nivel": None}
+    con = [p for p in q.cargar_partidos(db, liga, conf) if p["fecha"] < fecha]
+    if not con or not par_esq:
+        return salida
+    esperados, estado = q.recorrer(con, par_esq["modelo"])
+    ref_e = q.referencias(con + [dict(con[-1], fecha=fecha)], par_esq["equipo_n"])[-1]["liga"]
+    estado.avanzar(temporada(liga, fecha), fecha)
+    ult = list(zip(con, esperados))[-q.NIVEL_N:]
+    salida.update(esq=estado, ref_esq=ref_e, par_esq=par_esq, nivel={
+        "n": len(ult), "hasta": con[-1]["fecha"],
+        "real": round(sum(p["esquinas_local"] + p["esquinas_visita"] for p, _ in ult) / len(ult), 2),
+        "modelo": round(sum(sum(x) for _, x in ult) / len(ult), 2)})
+    return salida
+
+
+def pronostico(x, local, visita, dia):
+    g = x["goles"]
+    a, b = g.esperados(local, visita, dia)
+    salida = {"goles": [round(a, 2), round(b, 2)], "dg": goles(a, b, x["rho"]),
+              "lg": goles(*x["ref_goles"], x["rho"]), "esq": None}
+    if x["esq"] is not None:
+        par = x["par_esq"]
+        ventaja = math.log(a / b) - math.log(g.casa.media() / max(g.fuera.media(), 0.2))
+        c, d = x["esq"].esperados(local, visita, ventaja)
+        salida.update(esq=[round(c, 2), round(d, 2)], de=esquinas(c, d, par["r_equipo"], par["r_total"]),
+                      le=esquinas(*x["ref_esq"], par["r_liga"][0], par["r_liga"][1]))
+    return salida
+
+
+def linea_de(db, partido):
+    fila = db.execute("SELECT %s,visto FROM lineas WHERE partido=? ORDER BY visto DESC LIMIT 1" % ",".join(r.CAMPOS),
+                      (partido,)).fetchone()
+    if not fila:
+        return None
+    x = dict(zip(r.CAMPOS + ("visto",), fila))
+
+    def dec(a):
+        return None if not a else 1 + (a / 100 if a > 0 else 100 / -a)
+
+    a, b = dec(x["precio_over"]), dec(x["precio_under"])
+    return {"total": x["total"], "visto": x["visto"],
+            "mas": round((1 / a) / (1 / a + 1 / b), 4) if a and b else None}
+
+
+def generar(raiz, ahora):
+    par_goles = json.loads(AQUI.with_name("parametros.json").read_text(encoding="utf-8"))
+    try:
+        par_esq = json.loads(AQUI.with_name("parametros_esquinas.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        par_esq = {"ligas": {}, "activos": {}}
+    live = r.abrir(raiz)
+    hist = historial.abrir(raiz)
+    avisos, salida, ligas = [], [], {}
+    try:
+        live.executescript(ESQUEMA_FOTOS)
+        desde = ahora - timedelta(hours=HORAS_ATRAS)
+        juegos = []
+        for pid, liga, inicio, local, visita, estado in live.execute(
+                "SELECT id,liga,inicio,local,visita,estado FROM partidos"):
+            cuando = leer_fecha(inicio)
+            if liga in LIGAS and cuando and desde <= cuando <= ahora + timedelta(days=DIAS_ADELANTE) \
+                    and estado in ("pre", "in", "final"):
+                juegos.append((cuando, liga, pid, local, visita))
+        juegos.sort()
+        for liga, v in LIGAS.items():
+            act_g = par_goles.get("activos", {}).get(liga, [])
+            act_e = par_esq.get("activos", {}).get(liga, [])
+            ligas[liga] = {"nombre": v[0], "goles": act_g, "esq": act_e, "nivel": None, "aviso": None}
+            suyos = [j for j in juegos if j[1] == liga]
+            dia = max(suyos[0][0] if suyos else ahora, ahora).date().isoformat()
+            try:
+                x = preparar_liga(hist, liga, par_goles["ligas"][liga], par_esq["ligas"].get(liga), dia)
+                if not x:
+                    avisos.append("%s: sin historial. Corre Cargar_SOCCER.cmd." % v[0])
+                    continue
+                ligas[liga].update(ultimo=x["ultimo"], nivel=x["nivel"])
+                n = x["nivel"]
+                if n and abs(n["real"] - n["modelo"]) >= ALERTA_NIVEL:
+                    ligas[liga]["aviso"] = ("En los últimos %d partidos hubo %.1f esquinas por partido y Duela esperaba "
+                                            "%.1f: se está quedando %s." % (n["n"], n["real"], n["modelo"],
+                                                                            "corto" if n["real"] > n["modelo"]
+                                                                            else "largo"))
+                for cuando, _, pid, local, visita in suyos:
+                    p = pronostico(x, local, visita, cuando.date().isoformat())
+                    p.update(id=pid, liga=liga, inicio=cuando.isoformat(timespec="minutes"), local=local,
+                             visita=visita, linea=linea_de(live, pid),
+                             nuevos=[e for e in (local, visita) if x["jugados"].get(e, 0) < 5])
+                    salida.append(p)
+                    if ahora < cuando:
+                        foto = json.dumps({"goles": p["goles"], "esq": p["esq"], "linea": p["linea"]})
+                        ultima = live.execute("SELECT datos FROM fotos WHERE partido=? ORDER BY visto DESC LIMIT 1",
+                                              (pid,)).fetchone()
+                        if not ultima or ultima[0] != foto:
+                            live.execute("INSERT OR IGNORE INTO fotos VALUES(?,?,?)",
+                                         (pid, ahora.isoformat(timespec="seconds"), foto))
+            except Exception as e:  # una liga que falle no detiene a las demás
+                avisos.append("%s: no se pudo calcular (%s)." % (v[0], str(e)[:100]))
+        live.commit()
+    finally:
+        hist.close()
+        live.close()
+    if not any("ultimo" in x for x in ligas.values()):
+        raise ValueError("no hay historial. Corre primero Cargar_SOCCER.cmd")
+    datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
+             "examen_goles": examen(leer(Path(raiz) / "datos" / "soccer_examen.txt")),
+             "examen_esq": examen(leer(Path(raiz) / "datos" / "soccer_examen_esquinas.txt"))}
+    util.guardar_json(Path(raiz) / "docs" / "soccer.json", datos)
+    return datos
+
+
+def principal(raiz=util.RAIZ):
+    try:
+        datos = generar(raiz, util.ahora_utc())
+    except Exception as e:
+        util.hablar("SOCCER: no se pudo armar la página (%s). Los demás deportes siguen normal." % str(e)[:200])
+        return 1
+    util.hablar("SOCCER: página con %d partidos." % len(datos["partidos"]))
+    for a in datos["avisos"]:
+        util.hablar("SOCCER aviso: " + a)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal())

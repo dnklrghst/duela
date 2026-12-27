@@ -38,7 +38,9 @@
 ## Soccer
 - La primera vez: Cargar_SOCCER.cmd (baja unos 60 MB). Repítelo cada semana para traer los resultados nuevos.
 - Actualizar.cmd guarda las líneas y alineaciones. La alineación solo sale poco antes del partido.
-- Todavía no hay pronósticos ni pestaña de Soccer.
+- Cargar_SOCCER.cmd carga el historial y después ajusta el modelo de goles (no hace falta correrlo cada día).
+  Modelo_SOCCER.cmd repite solo el ajuste.
+- Todavía no hay pronósticos de la semana ni pestaña de Soccer.
 - Datos: open-matchday (https://github.com/oladeeayo/open-matchday, uso no comercial), football-data.co.uk,
   Club-Football-Match-Data (xgabora), openfootball y ESPN.
 

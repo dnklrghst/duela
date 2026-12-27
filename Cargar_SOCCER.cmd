@@ -12,4 +12,16 @@ if not defined PY (
   exit /b 1
 )
 %PY% -m sports.soccer.historial
+if errorlevel 1 (
+  echo.
+  echo No se ajusto el modelo porque la carga quedo incompleta. Vuelve a abrir este archivo.
+  pause
+  exit /b 1
+)
+echo.
+echo SOCCER: ajustando el modelo de goles, tarda unos minutos. No cierres la ventana.
+%PY% -m sports.soccer.evaluar --ajustar
+echo.
+echo SOCCER: ajustando el modelo de esquinas...
+%PY% -m sports.soccer.evaluar_esquinas --ajustar
 pause

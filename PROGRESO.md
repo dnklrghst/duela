@@ -298,3 +298,30 @@
 - Pendiente: alineaciones aún sin ver (0). Descanso de MX y ARG sigue corto (315 y 206). Vélez - Belgrano
   (20 nov 2026) queda dudoso: ninguna fuente da el 1-1 que sugieren los minutos. Partidos con tiempo extra
   sin diferencia de marcador conservan estadísticas de 120 minutos (revisar en S3 y S6).
+
+## Soccer S2: modelo de goles, revisado e instalado sobre la S1 corregida (26 dic 2026)
+- sports/soccer/modelo.py, evaluar.py, parametros.json, INFORME_MODELO.md y Modelo_SOCCER.cmd.
+- Europa verificada: 16 mercados le ganan a las tres referencias; el ajuste usa solo hasta 2022-23.
+- Liga MX y Argentina: el examen original usó datos malos. Todo apagado hasta correr
+  Cargar_SOCCER.cmd (ahora ajusta solo) y revisar datos/soccer_examen.txt que mande el usuario.
+- Descanso no mejora: no entra. El mercado histórico sale mejor que el modelo. No pronostica la semana todavía.
+- 27 pruebas de soccer pasan. NO probado en Windows. Sigue: cerrar MX y ARG; después S3 (esquinas).
+
+## Soccer S2 cerrada (27 dic 2026)
+- Examen en la compu del usuario con datos corregidos: 16 de 77 mercados activos (Europa). Liga MX (1017 partidos) y
+  Argentina (1673): ninguno gana con claridad a las tres referencias.
+- parametros.json bueno es el de la compu del usuario (lo escribió Cargar_SOCCER.cmd): no reemplazarlo.
+- Sigue: S3 (esquinas), que ya tiene datos de Liga MX y Argentina.
+
+## Soccer S3: modelo de esquinas (27 dic 2026)
+- sports/soccer/esquinas.py, evaluar_esquinas.py, parametros_esquinas.json, INFORME_ESQUINAS.md.
+- Europa: 53 de 121 mercados activos (41 por equipo, 12 totales). Los totales casi no mejoran al promedio.
+- Examen en la compu del usuario: 58 de 121 activos (MX 1, ARG 4). Liga MX se queda corta en esquinas
+  (dijo 53.8% / pasó 64.7% en más de 9.5, 2026). Ver INFORME_ESQUINAS.md.
+- 32 pruebas de soccer, 63 NBA, 85 NFL, 66 NHL pasan. NO probado en Windows. Sigue: S4 (o adelantar S5).
+
+## Soccer S5 y corrección de nivel de esquinas (27 dic 2026)
+- docs/soccer.js, sports/soccer/pagina.py (docs/soccer.json + fotos inmutables en datos/soccer.sqlite).
+- Actualizar.cmd trae resultados recientes (historial --al-dia) y arma la pestaña.
+- Esquinas: parámetro 'nivel' por liga. Europa 56/121. Falta verificar Liga MX en la compu del usuario.
+- 36 pruebas de soccer. NO probado en Windows. Sigue: S4, y S9 para calificar las fotos.

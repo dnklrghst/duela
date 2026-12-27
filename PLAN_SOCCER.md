@@ -67,14 +67,15 @@
   con SOCCER), y si football-data respondió.
 - Listo cuando: marcadores cuadran entre fuentes y el usuario manda sus líneas SOCCER.
 
-### S2. Modelo de goles. Estado: PENDIENTE
+### S2. Modelo de goles. Estado: HECHA (cerrada el 27 dic; ver sports/soccer/INFORME_MODELO.md)
 - Goles esperados por equipo: ataque, defensa (goles y tiros a puerta), localía por liga, descanso, ascendidos.
   Poisson con corrección de marcadores bajos (Dixon-Coles).
 - Mercados: total 1.5, 2.5, 3.5, 4.5 y por equipo 0.5, 1.5, 2.5.
 - Examen por liga contra: promedio de liga, promedio del equipo, Elo y momios históricos (solo como vara: se
   espera que los momios ganen; reportarlo así).
 
-### S3. Modelo de esquinas. Estado: PENDIENTE
+### S3. Modelo de esquinas. Estado: HECHA (27 dic; examen completo en la compu del
+### usuario: 58 de 121 mercados activos, ver sports/soccer/INFORME_ESQUINAS.md). Pendiente: Liga MX se queda corta.
 - Modelo propio (no salido de los goles): esquinas que saca y que concede cada equipo, local o visitante, rival,
   tiros. Probar Poisson contra binomial negativa; el total puede no ser la suma de dos conteos independientes.
 - Mercados: total 7.5 a 12.5, por equipo 2.5 a 6.5 y cualquier línea que escriba el usuario.
@@ -88,7 +89,8 @@
 - Mitades con su propia parte (donde haya marcador al descanso). Tarjetas con su propio conteo.
 - Champions: solo si hay forma honesta de comparar ligas.
 
-### S5. Pestaña Soccer en la página. Estado: PENDIENTE
+### S5. Pestaña Soccer en la página. Estado: HECHA con goles y esquinas (27 dic, adelantada a S4).
+### Faltan las secciones Jugadores (S6/S7) y Mitades (S4).
 - Activar el botón "Soccer pronto". Selector de liga; secciones Partido, Esquinas, Jugadores, Mitades,
   Rendimiento. Goles y esquinas primero. Revisar mi línea (también de esquinas).
 - Crédito a las fuentes al pie. Se ve bien en celular. La tira muestra el partido elegido.

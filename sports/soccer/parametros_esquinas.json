@@ -1,0 +1,353 @@
+{
+ "ligas": {
+  "MX": {
+   "modelo": {
+    "k": 0.015,
+    "arrastre": 0.9,
+    "peso_esquinas": 0.4,
+    "pausa": 0.65,
+    "favorito": 0.16,
+    "liga_n": 2400,
+    "nivel": 1.0,
+    "asc_ataque": 0.0,
+    "asc_defensa": 0.0
+   },
+   "equipo_n": 10,
+   "r_equipo": 6,
+   "r_total": 9,
+   "r_liga": [
+    6,
+    6
+   ],
+   "r_ref_equipo": [
+    6,
+    6
+   ]
+  },
+  "ARG": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 1.0,
+    "peso_esquinas": 1.0,
+    "pausa": 0.65,
+    "favorito": 0.3,
+    "liga_n": 1200,
+    "nivel": 0.0,
+    "asc_ataque": 0.0012,
+    "asc_defensa": 0.0012
+   },
+   "equipo_n": 38,
+   "r_equipo": 12,
+   "r_total": 25,
+   "r_liga": [
+    9,
+    25
+   ],
+   "r_ref_equipo": [
+    9,
+    25
+   ]
+  },
+  "ENG1": {
+   "modelo": {
+    "k": 0.003,
+    "arrastre": 0.8,
+    "peso_esquinas": 0.6,
+    "pausa": 1.0,
+    "favorito": 0.3,
+    "liga_n": 2400,
+    "nivel": 0.0,
+    "asc_ataque": -0.0037,
+    "asc_defensa": 0.0166
+   },
+   "equipo_n": 57,
+   "r_equipo": 12,
+   "r_total": 70,
+   "r_liga": [
+    9,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "ENG2": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 0.5,
+    "peso_esquinas": 0.6,
+    "pausa": 0.9,
+    "favorito": 0.23,
+    "liga_n": 1200,
+    "nivel": 0.25,
+    "asc_ataque": 0.007,
+    "asc_defensa": 0.0036
+   },
+   "equipo_n": 57,
+   "r_equipo": 18,
+   "r_total": 70,
+   "r_liga": [
+    12,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "ESP": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 0.65,
+    "peso_esquinas": 0.8,
+    "pausa": 0.9,
+    "favorito": 0.23,
+    "liga_n": 300,
+    "nivel": 0.0,
+    "asc_ataque": -0.0174,
+    "asc_defensa": -0.0105
+   },
+   "equipo_n": 38,
+   "r_equipo": 12,
+   "r_total": 150,
+   "r_liga": [
+    9,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "ITA": {
+   "modelo": {
+    "k": 0.003,
+    "arrastre": 0.65,
+    "peso_esquinas": 1.0,
+    "pausa": 0.65,
+    "favorito": 0.3,
+    "liga_n": 1200,
+    "nivel": 0.0,
+    "asc_ataque": -0.0074,
+    "asc_defensa": 0.0053
+   },
+   "equipo_n": 57,
+   "r_equipo": 12,
+   "r_total": 70,
+   "r_liga": [
+    9,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "GER": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 0.65,
+    "peso_esquinas": 0.6,
+    "pausa": 1.0,
+    "favorito": 0.3,
+    "liga_n": 1200,
+    "nivel": 0.25,
+    "asc_ataque": -0.0036,
+    "asc_defensa": 0.0128
+   },
+   "equipo_n": 38,
+   "r_equipo": 12,
+   "r_total": 70,
+   "r_liga": [
+    9,
+    40
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "FRA": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 0.5,
+    "peso_esquinas": 0.6,
+    "pausa": 0.9,
+    "favorito": 0.23,
+    "liga_n": 1200,
+    "nivel": 0.0,
+    "asc_ataque": 0.0048,
+    "asc_defensa": 0.0253
+   },
+   "equipo_n": 76,
+   "r_equipo": 12,
+   "r_total": 70,
+   "r_liga": [
+    9,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  },
+  "NED": {
+   "modelo": {
+    "k": 0.003,
+    "arrastre": 0.8,
+    "peso_esquinas": 0.6,
+    "pausa": 0.65,
+    "favorito": 0.4,
+    "liga_n": 2400,
+    "nivel": 0.25,
+    "asc_ataque": 0.0144,
+    "asc_defensa": -0.0096
+   },
+   "equipo_n": 38,
+   "r_equipo": 12,
+   "r_total": 40,
+   "r_liga": [
+    6,
+    40
+   ],
+   "r_ref_equipo": [
+    9,
+    40
+   ]
+  },
+  "POR": {
+   "modelo": {
+    "k": 0.005,
+    "arrastre": 0.5,
+    "peso_esquinas": 0.8,
+    "pausa": 1.0,
+    "favorito": 0.3,
+    "liga_n": 1200,
+    "nivel": 0.5,
+    "asc_ataque": 0.0323,
+    "asc_defensa": -0.0018
+   },
+   "equipo_n": 28,
+   "r_equipo": 12,
+   "r_total": 70,
+   "r_liga": [
+    9,
+    70
+   ],
+   "r_ref_equipo": [
+    9,
+    70
+   ]
+  },
+  "BEL": {
+   "modelo": {
+    "k": 0.007,
+    "arrastre": 0.5,
+    "peso_esquinas": 0.6,
+    "pausa": 0.65,
+    "favorito": 0.4,
+    "liga_n": 600,
+    "nivel": 0.0,
+    "asc_ataque": 0.0117,
+    "asc_defensa": 0.0068
+   },
+   "equipo_n": 28,
+   "r_equipo": 18,
+   "r_total": 70,
+   "r_liga": [
+    12,
+    70
+   ],
+   "r_ref_equipo": [
+    12,
+    70
+   ]
+  }
+ },
+ "activos": {
+  "MX": [
+   "equipo 2.5"
+  ],
+  "ARG": [
+   "total 10.5",
+   "total 11.5",
+   "equipo 4.5",
+   "equipo 5.5"
+  ],
+  "ENG1": [
+   "total 9.5",
+   "total 10.5",
+   "total 11.5",
+   "total 12.5",
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "ENG2": [
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "ESP": [
+   "total 7.5",
+   "total 8.5",
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "ITA": [
+   "total 7.5",
+   "total 8.5",
+   "total 9.5",
+   "total 10.5",
+   "total 11.5",
+   "total 12.5",
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "GER": [
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "FRA": [
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "NED": [
+   "total 10.5",
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "POR": [
+   "total 8.5",
+   "total 9.5",
+   "equipo 2.5",
+   "equipo 3.5",
+   "equipo 4.5",
+   "equipo 5.5",
+   "equipo 6.5"
+  ],
+  "BEL": [
+   "equipo 4.5",
+   "equipo 5.5"
+  ]
+ }
+}

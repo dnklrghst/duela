@@ -1,0 +1,305 @@
+{
+ "ligas": {
+  "MX": {
+   "modelo": {
+    "k": 0.012,
+    "arrastre": 1.0,
+    "peso_goles": 0.85,
+    "pausa": 0.9,
+    "asc_ataque": -0.1002,
+    "asc_defensa": 0.0327,
+    "rho": -0.05
+   },
+   "elo": {
+    "k": 5,
+    "casa": 0,
+    "arrastre": 1.0,
+    "nuevo": -60,
+    "goles": 0.1936
+   },
+   "equipo_n": 38,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0185,
+    "desc_defensa": 0.0051
+   }
+  },
+  "ARG": {
+   "modelo": {
+    "k": 0.018,
+    "arrastre": 0.9,
+    "peso_goles": 0.65,
+    "pausa": 0.8,
+    "asc_ataque": -0.0579,
+    "asc_defensa": 0.0612,
+    "rho": -0.06
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 0.95,
+    "nuevo": -60,
+    "goles": 0.1805
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": 0.0428,
+    "desc_defensa": 0.0083
+   }
+  },
+  "ENG1": {
+   "modelo": {
+    "k": 0.025,
+    "arrastre": 1.0,
+    "peso_goles": 0.45,
+    "pausa": 1.0,
+    "asc_ataque": -0.1038,
+    "asc_defensa": 0.0588,
+    "rho": -0.04
+   },
+   "elo": {
+    "k": 12,
+    "casa": 0,
+    "arrastre": 0.95,
+    "nuevo": -60,
+    "goles": 0.1788
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": 0.0208,
+    "desc_defensa": -0.0415
+   }
+  },
+  "ENG2": {
+   "modelo": {
+    "k": 0.025,
+    "arrastre": 0.6,
+    "peso_goles": 0.45,
+    "pausa": 1.0,
+    "asc_ataque": 0.028,
+    "asc_defensa": -0.0347,
+    "rho": -0.03
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 0.65,
+    "nuevo": 0,
+    "goles": 0.2492
+   },
+   "equipo_n": 38,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": 0.0039,
+    "desc_defensa": -0.0112
+   }
+  },
+  "ESP": {
+   "modelo": {
+    "k": 0.012,
+    "arrastre": 1.0,
+    "peso_goles": 0.65,
+    "pausa": 1.0,
+    "asc_ataque": -0.1102,
+    "asc_defensa": 0.0504,
+    "rho": -0.03
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 1.0,
+    "nuevo": -60,
+    "goles": 0.1796
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0121,
+    "desc_defensa": -0.007
+   }
+  },
+  "ITA": {
+   "modelo": {
+    "k": 0.018,
+    "arrastre": 1.0,
+    "peso_goles": 0.45,
+    "pausa": 1.0,
+    "asc_ataque": -0.0509,
+    "asc_defensa": 0.0731,
+    "rho": -0.08
+   },
+   "elo": {
+    "k": 12,
+    "casa": 0,
+    "arrastre": 0.95,
+    "nuevo": -120,
+    "goles": 0.1592
+   },
+   "equipo_n": 38,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0028,
+    "desc_defensa": -0.0118
+   }
+  },
+  "GER": {
+   "modelo": {
+    "k": 0.018,
+    "arrastre": 1.0,
+    "peso_goles": 0.45,
+    "pausa": 1.0,
+    "asc_ataque": -0.0697,
+    "asc_defensa": 0.0075,
+    "rho": -0.09
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 0.95,
+    "nuevo": -60,
+    "goles": 0.1939
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0005,
+    "desc_defensa": -0.0222
+   }
+  },
+  "FRA": {
+   "modelo": {
+    "k": 0.018,
+    "arrastre": 1.0,
+    "peso_goles": 0.65,
+    "pausa": 1.0,
+    "asc_ataque": -0.0747,
+    "asc_defensa": 0.0181,
+    "rho": -0.08
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 0.8,
+    "nuevo": -60,
+    "goles": 0.24
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0285,
+    "desc_defensa": -0.0189
+   }
+  },
+  "NED": {
+   "modelo": {
+    "k": 0.012,
+    "arrastre": 1.0,
+    "peso_goles": 0.65,
+    "pausa": 1.0,
+    "asc_ataque": -0.0892,
+    "asc_defensa": 0.0048,
+    "rho": -0.08
+   },
+   "elo": {
+    "k": 12,
+    "casa": 0,
+    "arrastre": 1.0,
+    "nuevo": -120,
+    "goles": 0.1594
+   },
+   "equipo_n": 38,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": 0.0018,
+    "desc_defensa": 0.0092
+   }
+  },
+  "POR": {
+   "modelo": {
+    "k": 0.012,
+    "arrastre": 1.0,
+    "peso_goles": 0.65,
+    "pausa": 1.0,
+    "asc_ataque": -0.0669,
+    "asc_defensa": 0.0397,
+    "rho": 0.01
+   },
+   "elo": {
+    "k": 5,
+    "casa": 0,
+    "arrastre": 0.95,
+    "nuevo": -60,
+    "goles": 0.2247
+   },
+   "equipo_n": 76,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0081,
+    "desc_defensa": 0.0064
+   }
+  },
+  "BEL": {
+   "modelo": {
+    "k": 0.018,
+    "arrastre": 0.9,
+    "peso_goles": 0.65,
+    "pausa": 1.0,
+    "asc_ataque": -0.0579,
+    "asc_defensa": 0.0721,
+    "rho": -0.06
+   },
+   "elo": {
+    "k": 8,
+    "casa": 0,
+    "arrastre": 0.8,
+    "nuevo": -60,
+    "goles": 0.2325
+   },
+   "equipo_n": 57,
+   "con_tiros": true,
+   "descanso_medido": {
+    "desc_ataque": -0.0107,
+    "desc_defensa": -0.0021
+   }
+  }
+ },
+ "activos": {
+  "MX": [],
+  "ARG": [],
+  "ENG1": [
+   "equipo 2.5"
+  ],
+  "ENG2": [],
+  "ESP": [
+   "total 1.5",
+   "total 2.5",
+   "total 3.5",
+   "total 4.5",
+   "equipo 1.5",
+   "equipo 2.5"
+  ],
+  "ITA": [
+   "equipo 2.5"
+  ],
+  "GER": [
+   "equipo 1.5",
+   "equipo 2.5"
+  ],
+  "FRA": [
+   "equipo 2.5"
+  ],
+  "NED": [
+   "total 3.5",
+   "equipo 1.5",
+   "equipo 2.5"
+  ],
+  "POR": [
+   "equipo 2.5"
+  ],
+  "BEL": [
+   "equipo 1.5"
+  ]
+ }
+}

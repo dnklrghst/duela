@@ -424,6 +424,31 @@ def cargar(raiz, ahora, hablar=util.hablar, bajar=bajar_texto, consulta=None):
     return 0
 
 
+def al_dia(raiz, ahora, hablar=util.hablar, bajar=bajar_texto, consulta=None):
+    """Solo los resultados recientes, para que la página no se atrase. Lo usa Actualizar.cmd (rápido).
+    La primera carga sigue siendo de Cargar_SOCCER.cmd."""
+    db = abrir(raiz)
+    consulta = consulta or Consulta(Path(raiz) / "datos" / "cache_soccer", pausa=0.5, espera=8)
+    sin_pareja, fallas = set(), 0
+    try:
+        actual = temporada("ENG1", ahora.date().isoformat()) % 100
+        sufijo = "%02d%02d" % (actual, (actual + 1) % 100)
+        for liga, v in LIGAS.items():
+            try:
+                filas = leer_open(bajar(OPEN % (v[2], "results", sufijo)), liga, sin_pareja)
+                with db:
+                    guardar(db, filas, "open-matchday")
+            except Exception:
+                fallas += 1
+            if liga in ("MX", "ARG"):
+                huecos_espn(db, liga, consulta, ahora, sin_pareja, hablar, ahora.date() - timedelta(days=45))
+    finally:
+        db.close()
+    if fallas:
+        hablar("SOCCER aviso: %d ligas no trajeron resultados recientes; se usa lo que había." % fallas)
+    return 1 if fallas else 0
+
+
 def resumen(db, hablar):
     for liga, v in LIGAS.items():
         n, desde, hasta, esquinas, descanso = db.execute(
@@ -448,4 +473,4 @@ def resumen(db, hablar):
 
 
 if __name__ == "__main__":
-    sys.exit(cargar(util.RAIZ, util.ahora_utc()))
+    sys.exit((al_dia if "--al-dia" in sys.argv else cargar)(util.RAIZ, util.ahora_utc()))
