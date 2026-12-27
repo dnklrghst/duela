@@ -103,7 +103,7 @@
 - Distribución por estadística y calibración. Con pocos partidos por jugador, casi todo saldrá "sin calibrar":
   no forzarlo.
 
-### S8. Candidatos en la página. Estado: HECHA (27 dic; falta calificar los candidatos ya guardados)
+### S8. Candidatos en la página. Estado: HECHA (27 dic, con calificación de candidatos)
 - Como NHL H7: candidatos (primero esquinas y goles), anotadores, revisar mi línea.
 
 ### S9. Calificar, aprender y medir. Estado: HECHA (27 dic, adelantada a S6-S8). Sin líneas de esquinas ni tarjetas: ahí no se mide ventaja.

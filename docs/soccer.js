@@ -253,6 +253,14 @@ function calificados(){
  const n=Object.keys(v.correcciones).length;
  return s+`<div class="panel"><h3>Todas las ligas: dijo y pasó</h3><details><summary>Ver por mercado</summary>${tabla(["Mercado","Casos","Dijo","Pasó"],Object.entries(v.mercados).map(([k,x])=>[esc(nombreCalificado(k)),x.n,n1(x.dicho)+"%",n1(x.paso)+"%"]))}</details><p class="rango">${n?n+" mercados con corrección aprendida.":`Sin correcciones aprendidas: hacen falta ${v.casos_min} casos en ${v.fechas_min} fechas y que la corrección demuestre mejorar.`}</p></div>`;
 }
+function aciertosCandidatos(){
+ const c=datos.ventaja&&datos.ventaja.candidatos,titulo='<div class="panel"><h3>¿Aciertan los candidatos?</h3>';
+ if(!c)return"";
+ const de=k=>k==="esquinas"?"Esquinas":k==="goles"?"Goles":k==="anotador"?"Anotadores":"Jugador · "+ESTAD[k.split(" ")[1]];
+ const filas=Object.entries(c.grupos).map(([k,x])=>[esc(de(k))+(x.n<200?"<small>pocos casos</small>":""),x.n,n1(x.dicho)+"%",n1(x.paso)+"%"]);
+ return titulo+(filas.length?filasCand(["Grupo","Casos","Dijo","Pasó"],filas):"<p>Todavía no hay candidatos calificados.</p>")
+  +`<p class="rango">Todas las ligas. Partidos calificados: ${c.partidos} de ${c.fotografiados} con candidatos guardados. Quien no jugó no cuenta (${c.anulados}).${c.sin_jugadores?` Faltan datos de jugadores en ${c.sin_jugadores} partidos.`:""} Acertar mucho no es ganar dinero: no se sabe cuánto pagaban.</p></div>`;
+}
 function vistaRendimiento(){
  const g=datos.ligas[liga],bloque=(titulo,activos,ex,claves=activos)=>{
   const filas=Object.entries(ex&&ex[liga]||{}).map(([k,[dijo,paso]])=>`<tr class="${claves.includes(k)?"":"apagado"}"><td>${esc(NOMBRES[k]||k)}</td><td>${n1(dijo)}%</td><td>${n1(paso)}%</td><td>${claves.includes(k)?"activo":"apagado"}</td></tr>`).join("");
@@ -261,7 +269,7 @@ function vistaRendimiento(){
   const ex=(datos.examen_mk||{})[liga]||{};
   return [["Resultado",k=>!/^(1t|2t|tj) /.test(k)],["1ª mitad",k=>k.startsWith("1t ")],["2ª mitad",k=>k.startsWith("2t ")],["Tarjetas",k=>k.startsWith("tj ")]].map(([t,es])=>bloque(t,g.mk.filter(es),{[liga]:Object.fromEntries(Object.entries(ex).filter(([k])=>es(k)).map(([k,v])=>[k.replace(/^(1t|2t|tj) /,""),v]))},g.mk.filter(es).map(k=>k.replace(/^(1t|2t|tj) /,"")))).join("");
  };
- return calificados()+(n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
+ return aciertosCandidatos()+calificados()+(n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
  +bloque("Goles",g.goles,datos.examen_goles)+bloque("Esquinas",g.esq,datos.examen_esq)+otros()
  +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>';
 }

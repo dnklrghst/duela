@@ -150,6 +150,72 @@ def _lineas_de_conteo(casos, prefijo, pred, lados, totales, equipos):
             casos.setdefault("%sequipo %.1f" % (prefijo, t), []).append((pred["_fecha"], pred[lado][t], real > t))
 
 
+def _jugaron(hist, liga, inicio, local, visita):
+    """{player_id: fila} de quienes jugaron, o None si todavía no hay datos de jugadores de ese partido."""
+    dias = [(inicio.date() + timedelta(days=d)).isoformat() for d in (-1, 0, 1)]
+    cur = hist.execute("SELECT player_id,minutos,goles,asistencias,tiros,puerta,faltas,recibidas,amarillas,rojas,"
+                       "atajadas FROM jugadores WHERE liga=? AND local=? AND visita=? AND fecha IN (?,?,?)",
+                       (liga, local, visita, *dias))
+    columnas = [c[0] for c in cur.description]
+    filas = [dict(zip(columnas, f)) for f in cur]
+    return {f["player_id"]: f for f in filas if (f["minutos"] or 0) > 0} if filas else None
+
+
+def _de_jugador(fila, stat):
+    partes = {"gol_asis": ("goles", "asistencias"), "tarjeta": ("amarillas", "rojas")}.get(stat, (stat,))
+    valores = [fila.get(c) for c in partes]
+    return None if None in valores else sum(valores)
+
+
+def calificar_candidatos(live, hist):
+    """S8: califica la última foto de candidatos anterior al inicio. Quien no jugó no cuenta."""
+    res = {"fotografiados": 0, "partidos": 0, "anulados": 0, "sin_jugadores": 0, "grupos": {}}
+    if not live.execute("SELECT 1 FROM sqlite_master WHERE name='fotos_candidatos'").fetchone():
+        return res
+    casos = {}
+    for pid, liga, texto, local, visita in live.execute(
+            "SELECT id,liga,inicio,local,visita FROM partidos WHERE id IN (SELECT partido FROM fotos_candidatos)"
+            ).fetchall():
+        inicio = leer_fecha(texto)
+        if not inicio:
+            continue
+        foto = next((json.loads(datos) for visto, datos in live.execute(
+            "SELECT visto,datos FROM fotos_candidatos WHERE partido=? ORDER BY visto DESC", (pid,))
+            if datetime.fromisoformat(visto) < inicio), None)
+        if not foto or not any(foto.values()):
+            continue
+        res["fotografiados"] += 1
+        juego = _real(hist, liga, inicio, local, visita)
+        if not juego:
+            continue
+        res["partidos"] += 1
+        for c in foto["equipos"]:
+            raiz_ = "goles" if c["que"] == "goles" else "esquinas"
+            a, b = juego[raiz_ + "_local"], juego[raiz_ + "_visita"]
+            if a is None or b is None:
+                continue
+            real = {"total": a + b, "local": a, "visita": b}[c["quien"]]   # líneas con .5: no hay empate
+            casos.setdefault(raiz_, []).append((c["p"], (real > c["linea"]) == (c["lado"] == "mas")))
+        jugaron = _jugaron(hist, liga, inicio, local, visita)
+        if jugaron is None:
+            res["sin_jugadores"] += bool(foto["jugadores"] or foto["anotadores"])
+            continue
+        for grupo, lista in (("jugador", foto["jugadores"]), ("anotador", foto["anotadores"])):
+            for c in lista:
+                fila = jugaron.get(c["id"])
+                if not fila:
+                    res["anulados"] += 1
+                    continue
+                real = _de_jugador(fila, c.get("stat", "goles"))
+                if real is None:
+                    continue
+                clave = "anotador" if grupo == "anotador" else "jugador " + c["stat"]
+                casos.setdefault(clave, []).append((c["p"], real > c.get("linea", 0.5)))
+    res["grupos"] = {k: {"n": len(v), "dicho": round(100 * sum(p for p, _ in v) / len(v), 1),
+                         "paso": round(100 * sum(y for _, y in v) / len(v), 1)} for k, v in sorted(casos.items())}
+    return res
+
+
 def medir(raiz, par=None):
     """(resumen para la página, {mercado: corrección activa})."""
     cfg = util.leer_json(Path(raiz) / "config.json", {}) or {}
@@ -229,6 +295,7 @@ def medir(raiz, par=None):
                 if (tipo, i) in finales and finales[tipo, i][2] == valor:  # positivo = se movió hacia Duela
                     mov = sin_margen(finales[tipo, i][1], i) - sin_margen(todos, i)
                 apuestas.setdefault(tipo, []).append((dia, ganancia(tipo, i, valor, momio, a, b), mov))
+        candidatos = calificar_candidatos(live, hist)
     finally:
         hist.close()
         live.close()
@@ -262,7 +329,7 @@ def medir(raiz, par=None):
     # solo se corrige lo que la página usa: líneas de goles, esquinas y tarjetas del partido
     activas = aprender({k: v for k, v in casos.items()
                         if not k.startswith(("1t ", "2t ")) and k not in ("tres", "ambos")}, conf)
-    return ({"partidos": partidos, "fotografiados": fotografiados, "minimo": APUESTAS_MIN,
+    return ({"candidatos": candidatos, "partidos": partidos, "fotografiados": fotografiados, "minimo": APUESTAS_MIN,
              "mercados": {k: grupo(v) for k, v in casos.items()},
              "apuestas": {k: apostado(v) for k, v in apuestas.items()}, "ligas": ligas,
              "correcciones": activas, "casos_min": conf["aprender_casos"],

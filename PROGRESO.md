@@ -363,7 +363,9 @@
 - sports/soccer/picks.py; soccer.js: candidatos de esquinas y goles (Partido y Esquinas), candidatos de jugador,
   anotadores y revisar mi línea (Jugadores). Sin línea ni momio real: no son picks.
 - Equipos: solo mercados activos (no tienen calibración por banda). Jugadores: solo bandas calibradas y "más de".
-- Fotos antes del partido en la tabla fotos_candidatos. PENDIENTE: calificarlas (S9 aún no lo hace).
+- Fotos antes del partido en la tabla fotos_candidatos.
+- Calificación (ventaja.py): Rendimiento > "¿Aciertan los candidatos?". Quien no jugó no cuenta. Sin momios: no
+  mide ventaja. Probado con pruebas; falta verlo con partidos reales.
 - Probado: pruebas y navegador a 390 px con historial real y partidos inventados. NO probado: ESPN en vivo,
   alineaciones ni bajas reales, Windows ni celular real.
 - S7 confirmada en la compu del usuario: examen idéntico y 57 pruebas sin fallas.
