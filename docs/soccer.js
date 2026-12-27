@@ -160,6 +160,20 @@ function vistaTarjetas(j){
  const [a,b]=j.tj.esperadas;
  return `<div class="panel"><h3>Tarjetas esperadas</h3><p>${esc(j.local)} <b>${n1(a)}</b> · ${esc(j.visita)} <b>${n1(b)}</b> · total <b>${n1(a+b)}</b></p><p class="rango">Cada amarilla y cada roja cuentan 1. Revisa cómo las cuenta tu casa. No hay datos del árbitro.</p></div>`+captura(j,"tj")+`<div class="panel"><h3>Tarjetas</h3>${tabla(j,"tj")}</div>`;
 }
+const JSTAT=[["goles","Gol"],["asistencias","Asis"],["tiros","Tiros"],["puerta","A puerta"],["faltas","Faltas"]];
+const POS={POR:"Portero",DEF:"Defensa",MED:"Medio",DEL:"Delantero"};
+function vistaJugadores(j){
+ if(!j.jug)return '<div class="panel">Sin datos de jugadores para este partido.</div>';
+ const act=datos.jug_activos,clase=s=>act.includes(s)?"":' class="apagado"';
+ const celda=(x,s)=>`<td${clase(s)}>${x.s[s]==null?"—":n2(x.s[s])}</td>`;
+ const equipo=(lado)=>{
+  const e=j.jug[lado],nombre=j[lado],quien=x=>`<td>${esc(x.n)}<small>${POS[x.g]||""} · ${x.m} min${x.t===true?" · titular":x.t===false?" · banca":""}${x.pj<8?" · pocos partidos":""}</small></td>`;
+  const porteros=e.j.filter(x=>x.g==="POR"),campo=e.j.filter(x=>x.g!=="POR");
+  const aviso=e.conf?'<p class="rango">Con la alineación publicada.</p>':'<p class="nota">Sin alineación confirmada: no se sabe quién es titular.</p>';
+  if(!e.j.length)return `<div class="panel"><h3>${esc(nombre)}</h3><p>Sin partidos suficientes de sus jugadores.</p></div>`;
+  return `<div class="panel"><h3>${esc(nombre)}</h3>${aviso}${e.fuera.length?`<p class="rango">Fuera según la fuente: ${esc(e.fuera.join(", "))}.</p>`:""}<div class="scroll"><table class="tramos ap jug"><tr><th>Jugador</th>${JSTAT.map(([,t])=>`<th>${t}</th>`).join("")}</tr>${campo.map(x=>`<tr>${quien(x)}${JSTAT.map(([s])=>celda(x,s)).join("")}</tr>`).join("")}</table></div>${porteros.length?`<div class="scroll"><table class="tramos ap"><tr><th>Portero</th><th>Atajadas</th></tr>${porteros.map(x=>`<tr>${quien(x)}${celda(x,"atajadas")}</tr>`).join("")}</table></div>`:""}</div>`};
+ return `<p class="rango">Lo que se espera de cada jugador <b>si juega</b>: un promedio, no una probabilidad. ${act.length?"":"Nada pasó el examen: se muestra su promedio reciente. "}No hay líneas de jugador para comparar.</p>`+equipo("local")+equipo("visita");
+}
 function vistaPartido(j){
  const l=j.linea;
  const linea=l&&l.total!=null?`<div class="panel"><h3>Línea publicada</h3><p>Total de goles <b>${l.total}</b>${l.mas!=null?` · la línea le da ${pc(l.mas)} al «más de»`:""}</p><p class="rango">Guardada ${hace(horas(l.visto))}.</p></div>`:"";
@@ -202,7 +216,7 @@ function vistaRendimiento(){
  +bloque("Goles",g.goles,datos.examen_goles)+bloque("Esquinas",g.esq,datos.examen_esq)+otros()
  +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>';
 }
-const ICONOS={mitades:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',tarjetas:'<path d="M7 3h10v18H7z"/>',partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',esquinas:'<path d="M6 21V3l11 4-11 4M3 21h9"/>',rendimiento:'<path d="M5 20v-6M12 20V5M19 20v-10"/>'};
+const ICONOS={jugadores:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',mitades:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',tarjetas:'<path d="M7 3h10v18H7z"/>',partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',esquinas:'<path d="M6 21V3l11 4-11 4M3 21h9"/>',rendimiento:'<path d="M5 20v-6M12 20V5M19 20v-10"/>'};
 const CREDITO='<p class="rango">Datos: open-matchday (uso no comercial), Club-Football-Match-Data de xgabora, openfootball y ESPN.</p>';
 function pintar(){
  if(!datos){raiz.innerHTML=`<h1>Soccer</h1><div class="panel">${falla||"Cargando…"}</div>`;return}
@@ -211,12 +225,12 @@ function pintar(){
  let s=`<h1>Soccer</h1><p class="estado"><b class="${h>24?"mal":h>2?"aviso":"ok"}">● ${h>24?"Datos muy viejos":h>2?"Datos vencidos":"Datos al día"}</b> · actualizado ${hace(h)}</p><p class="nota">Práctica: no hay ninguna ventaja demostrada en soccer.</p>`;
  s+=datos.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
  s+=`<div class="ligas">${claves.map(k=>`<button data-so="liga" data-k="${k}" aria-pressed="${k===liga}">${esc(datos.ligas[k].nombre)} · ${de(k).length}</button>`).join("")}</div>`;
- const nav=`<nav aria-label="Secciones de soccer">${[["partido","Partido"],["mitades","Mitades"],["esquinas","Esquinas"],["tarjetas","Tarjetas"],["rendimiento","Rendimiento"]].map(([v,t])=>`<button data-so="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
+ const nav=`<nav aria-label="Secciones de soccer">${[["partido","Partido"],["mitades","Mitades"],["esquinas","Esquinas"],["tarjetas","Tarjetas"],["jugadores","Jugadores"],["rendimiento","Rendimiento"]].map(([v,t])=>`<button data-so="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
  const lista=de(liga);let j=lista.find(x=>x.id===elegido);
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j?j.id:null}
  if(j)s+=`<div class="tira">${lista.map(x=>`<button data-so="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}"><span>${esc(x.local)}</span><span>${esc(x.visita)}</span><small>${esc(fecha(x.inicio,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,ligas=raiz.querySelector(".ligas"),lx=ligas?ligas.scrollLeft:0;
- raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="esquinas"?vistaEsquinas(j):vista==="mitades"?vistaMitades(j):vista==="tarjetas"?vistaTarjetas(j):vistaPartido(j))+CREDITO;
+ raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="esquinas"?vistaEsquinas(j):vista==="mitades"?vistaMitades(j):vista==="tarjetas"?vistaTarjetas(j):vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
  raiz.querySelector(".ligas").scrollLeft=lx;
  const tira=raiz.querySelector(".tira"),activo=tira&&tira.querySelector("[aria-pressed=true]");
  if(activo){tira.scrollLeft=corrido;const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}

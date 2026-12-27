@@ -1,0 +1,42 @@
+{
+ "stats": {
+  "goles": {
+   "peso": 0.95,
+   "k": 8,
+   "rival": 0.25
+  },
+  "asistencias": {
+   "peso": 0.9,
+   "k": 16,
+   "rival": 0.0
+  },
+  "tiros": {
+   "peso": 0.9,
+   "k": 2,
+   "rival": 0.75
+  },
+  "puerta": {
+   "peso": 0.9,
+   "k": 4,
+   "rival": 0.5
+  },
+  "faltas": {
+   "peso": 0.9,
+   "k": 4,
+   "rival": 0.75
+  },
+  "atajadas": {
+   "peso": 1.0,
+   "k": 32,
+   "rival": 0.75
+  }
+ },
+ "activos": [
+  "goles",
+  "asistencias",
+  "tiros",
+  "puerta",
+  "faltas",
+  "atajadas"
+ ]
+}

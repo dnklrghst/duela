@@ -345,3 +345,9 @@
 - oficial.py une el guion partido; datos.py iguala cada baja con la plantilla y avisa si no puede.
 - La proyección y los picks guardados de ese partido están mal: tomarlo en cuenta al calificar.
 - 65 pruebas NBA pasan. No se pudo abrir el PDF desde aquí; confirmar en la compu del usuario.
+
+## Soccer S6: proyecciones de jugador (27 dic 2026)
+- sports/soccer/jugadores.py, parametros_jugadores.json, INFORME_JUGADORES.md; sección Jugadores en la página.
+- Solo hay datos de jugadores 2026-27: ajuste antes de noviembre, examen después. Los 6 datos ganan a los promedios,
+  por poco. historial.py trae jugadores una vez al día.
+- Sin ver alineaciones reales de ESPN: falta confirmar que los nombres coinciden. NO probado en Windows. Sigue: S7.

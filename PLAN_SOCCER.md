@@ -90,12 +90,12 @@
 - Champions: solo si hay forma honesta de comparar ligas.
 
 ### S5. Pestaña Soccer en la página. Estado: HECHA con goles y esquinas (27 dic, adelantada a S4).
-### Falta la sección Jugadores (S6/S7). Mitades y Tarjetas se agregaron en S4.
+### Mitades y Tarjetas se agregaron en S4; Jugadores en S6.
 - Activar el botón "Soccer pronto". Selector de liga; secciones Partido, Esquinas, Jugadores, Mitades,
   Rendimiento. Goles y esquinas primero. Revisar mi línea (también de esquinas).
 - Crédito a las fuentes al pie. Se ve bien en celular. La tira muestra el partido elegido.
 
-### S6. Proyecciones de jugador. Estado: PENDIENTE
+### S6. Proyecciones de jugador. Estado: HECHA (27 dic). Solo hay temporada 2026-27: ajuste antes de noviembre, examen después.
 - Minutos esperados (titular o suplente) por la producción por minuto, ajustada por rival. Sin alineación
   confirmada, decirlo. Solo se activa lo que gane al promedio reciente.
 

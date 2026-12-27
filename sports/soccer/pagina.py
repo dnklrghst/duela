@@ -13,7 +13,8 @@ from pathlib import Path
 
 from core import util
 from sports.nfl.recolector import fecha as leer_fecha
-from sports.soccer import esquinas as q, historial, mercados as s, modelo as m, recolector as r, ventaja
+from sports.soccer import (esquinas as q, historial, jugadores as jg, mercados as s, modelo as m, recolector as r,
+                           ventaja)
 from sports.soccer.ligas import LIGAS, temporada
 
 AQUI = Path(__file__)
@@ -152,6 +153,28 @@ def pronostico(x, local, visita, dia):
     return salida
 
 
+def previas_de(db, partido):
+    """(alineaciones {equipo: ...}, bajas {equipo: [nombres que no juegan]}); vale lo último visto."""
+    alineaciones, bajas = {}, {}
+    for tipo, equipo, datos in db.execute("SELECT tipo,equipo,datos FROM previas WHERE partido=? ORDER BY visto",
+                                          (partido,)):
+        if tipo == "alineacion":
+            alineaciones[equipo] = json.loads(datos)
+        elif tipo == "bajas":
+            bajas[equipo] = [n for n, estado in json.loads(datos) if "out" in estado.lower()]
+    return alineaciones, bajas
+
+
+def jugadores_de(libro, live, pid, liga, local, visita, par):
+    alineaciones, bajas = previas_de(live, pid)
+    salida = {}
+    for lado, equipo, rival in (("local", local, visita), ("visita", visita, local)):
+        lista, confirmada = jg.proyectar(libro, liga, equipo, rival, lado == "local", par["stats"], par["activos"],
+                                         alineaciones.get(equipo), bajas.get(equipo, ()))
+        salida[lado] = {"conf": confirmada, "fuera": bajas.get(equipo, []), "j": lista[:18]}
+    return salida
+
+
 def linea_de(db, partido):
     fila = db.execute("SELECT %s,visto FROM lineas WHERE partido=? ORDER BY visto DESC LIMIT 1" % ",".join(r.CAMPOS),
                       (partido,)).fetchone()
@@ -177,6 +200,10 @@ def generar(raiz, ahora):
         par_mk = json.loads(AQUI.with_name("parametros_mercados.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         par_mk = {"ligas": {}, "activos": {}, "examen": {}}
+    try:
+        par_jug = json.loads(AQUI.with_name("parametros_jugadores.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        par_jug = None
     live = r.abrir(raiz)
     hist = historial.abrir(raiz)
     avisos, salida, ligas = [], [], {}
@@ -214,11 +241,23 @@ def generar(raiz, ahora):
                                             "%.1f: se está quedando %s." % (n["n"], n["real"], n["modelo"],
                                                                             "corto" if n["real"] > n["modelo"]
                                                                             else "largo"))
+                libro = None
+                if par_jug and suyos:
+                    try:
+                        libro = jg.preparar(hist, liga, dia)
+                    except Exception as e:  # los jugadores no tumban lo demás
+                        avisos.append("%s: sin jugadores (%s)." % (v[0], str(e)[:100]))
                 for cuando, _, pid, local, visita in suyos:
                     p = pronostico(x, local, visita, cuando.date().isoformat())
                     p.update(id=pid, liga=liga, inicio=cuando.isoformat(timespec="minutes"), local=local,
                              visita=visita, linea=linea_de(live, pid),
                              nuevos=[e for e in (local, visita) if x["jugados"].get(e, 0) < 5])
+                    p["jug"] = None
+                    if libro:
+                        try:
+                            p["jug"] = jugadores_de(libro, live, pid, liga, local, visita, par_jug)
+                        except Exception as e:
+                            avisos.append("%s: sin jugadores de un partido (%s)." % (v[0], str(e)[:100]))
                     salida.append(p)
                     if ahora < cuando:
                         foto = json.dumps({"goles": p["goles"], "esq": p["esq"], "linea": p["linea"],
@@ -241,6 +280,7 @@ def generar(raiz, ahora):
     datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
              "examen_mk": par_mk.get("examen", {}),
              "ventaja": None,
+             "jug_activos": par_jug["activos"] if par_jug else [],
              "examen_goles": examen(leer(Path(raiz) / "datos" / "soccer_examen.txt")),
              "examen_esq": examen(leer(Path(raiz) / "datos" / "soccer_examen_esquinas.txt"))}
     try:  # calificar no tumba la página

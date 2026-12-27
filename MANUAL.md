@@ -40,7 +40,8 @@
 - Actualizar.cmd guarda las líneas y alineaciones. La alineación solo sale poco antes del partido.
 - Cargar_SOCCER.cmd carga el historial y después ajusta el modelo de goles (no hace falta correrlo cada día).
   Modelo_SOCCER.cmd repite solo el ajuste.
-- La pestaña Soccer tiene Partido, Mitades, Esquinas, Tarjetas y Rendimiento. «Apagado» = no usarlo para decidir.
+- La pestaña Soccer tiene Partido, Mitades, Esquinas, Tarjetas, Jugadores y Rendimiento. «Apagado» = no usarlo para decidir.
+- Jugadores: promedio esperado si el jugador juega; no es una probabilidad. Los datos se traen una vez al día.
 - Rendimiento muestra cómo le fue a los pronósticos ya jugados. Corre Actualizar.cmd antes de los partidos
   (para guardar el pronóstico) y después (para calificarlo).
 - Tarjetas: Duela cuenta 1 por amarilla y 1 por roja; revisa cómo las cuenta tu casa.

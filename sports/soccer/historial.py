@@ -424,6 +424,21 @@ def cargar(raiz, ahora, hablar=util.hablar, bajar=bajar_texto, consulta=None):
     return 0
 
 
+def jugadores_del_dia(db, liga, fechas, sufijo, ahora, sin_pareja, bajar):
+    """Los datos de jugador pesan más: se bajan una sola vez al día. Si fallan, los resultados ya quedaron."""
+    clave, hoy = "jugadores:" + liga, ahora.date().toordinal()
+    fila = db.execute("SELECT partidos FROM cargas WHERE clave=?", (clave,)).fetchone()
+    if fila and fila[0] == hoy:
+        return
+    try:
+        jug = leer_jugadores(bajar(OPEN % (LIGAS[liga][2], "players", sufijo)))
+        with db:
+            guardar_jugadores(db, liga, jug, fechas, sin_pareja)
+            db.execute("INSERT OR REPLACE INTO cargas VALUES(?,?)", (clave, hoy))
+    except Exception:
+        pass  # se reintenta en la siguiente corrida
+
+
 def al_dia(raiz, ahora, hablar=util.hablar, bajar=bajar_texto, consulta=None):
     """Solo los resultados recientes, para que la página no se atrase. Lo usa Actualizar.cmd (rápido).
     La primera carga sigue siendo de Cargar_SOCCER.cmd."""
@@ -437,7 +452,8 @@ def al_dia(raiz, ahora, hablar=util.hablar, bajar=bajar_texto, consulta=None):
             try:
                 filas = leer_open(bajar(OPEN % (v[2], "results", sufijo)), liga, sin_pareja)
                 with db:
-                    guardar(db, filas, "open-matchday")
+                    fechas = guardar(db, filas, "open-matchday")
+                jugadores_del_dia(db, liga, fechas, sufijo, ahora, sin_pareja, bajar)
             except Exception:
                 fallas += 1
             if liga in ("MX", "ARG"):
