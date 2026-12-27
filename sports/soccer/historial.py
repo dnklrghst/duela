@@ -33,6 +33,7 @@ FOOTBALL_DATA = "https://www.football-data.co.uk/new/%s.csv"
 PRIORIDAD = {"open-matchday": 1, "football-data": 2, "espn": 3, "xgabora": 4, "openfootball": 5}
 MARGEN_DIAS = 3  # las fuentes anotan la fecha en horarios distintos
 ESPN_DESDE = date(2019, 7, 1)
+VERSION_BASE = 2  # la 1 guardó fechas volteadas y nombres repetidos de México y Argentina
 
 # columna aquí -> (open-matchday, Matches.csv)
 ESTADISTICAS = {"tiros": ("shots", "Shots"), "puerta": ("target", "Target"), "faltas": ("fouls", "Fouls"),
@@ -64,8 +65,15 @@ CREATE TABLE IF NOT EXISTS cargas(clave TEXT PRIMARY KEY, partidos INTEGER);
 def abrir(raiz):
     ruta = Path(raiz) / "datos" / "soccer_historial.sqlite"
     ruta.parent.mkdir(parents=True, exist_ok=True)
+    if ruta.exists():
+        db = sqlite3.connect(str(ruta), timeout=20)
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        db.close()
+        if version < VERSION_BASE:  # se aparta, no se borra; la carga la vuelve a armar
+            ruta.replace(ruta.with_name("soccer_historial_viejo.sqlite"))
     db = sqlite3.connect(str(ruta), timeout=20)
     db.executescript(ESQUEMA)
+    db.execute("PRAGMA user_version=%d" % VERSION_BASE)
     return db
 
 
@@ -141,6 +149,34 @@ def leer_jugadores(texto):
     return salida
 
 
+def voltear(fecha):
+    """'2012-01-09' -> '2012-09-01'. Con día 13 o mayor no hay nada que voltear."""
+    try:
+        anio, mes, dia = fecha.split("-")
+        return "%s-%s-%s" % (anio, dia, mes) if int(dia) <= 12 else fecha
+    except ValueError:
+        return fecha
+
+
+def fin_de_semana(fechas):
+    dias = []
+    for f in fechas:
+        try:
+            dias.append(date.fromisoformat(f).weekday() >= 4)  # viernes a domingo
+        except ValueError:
+            continue
+    return sum(dias) / len(dias) if dias else 0
+
+
+def corregir_fechas(partidos):
+    """En Matches.csv, México y Argentina traen día y mes volteados cuando el día es 12 o menor.
+    Solo se corrige si se nota: volteadas caen mucho más en fin de semana. Si la fuente lo arregla, no se toca."""
+    dudosas = [p["fecha"] for p in partidos if p["fecha"][8:] <= "12"]
+    if fin_de_semana([voltear(f) for f in dudosas]) - fin_de_semana(dudosas) > 0.15:
+        for p in partidos:
+            p["fecha"] = voltear(p["fecha"])
+
+
 def leer_xgabora(texto, sin_pareja):
     """{liga: partidos} de Matches.csv."""
     divisiones = {v[3]: k for k, v in LIGAS.items()}
@@ -163,6 +199,8 @@ def leer_xgabora(texto, sin_pareja):
         p = partido(liga, x["MatchDate"], x["HomeTeam"], x["AwayTeam"], sin_pareja, **datos)
         if p and p["goles_local"] is not None:
             salida[liga].append(p)
+    for liga in ("MX", "ARG"):
+        corregir_fechas(salida[liga])
     return salida
 
 
@@ -286,13 +324,21 @@ def huecos_espn(db, liga, consulta, ahora, sin_pareja, hablar, desde=ESPN_DESDE)
         if db.execute("SELECT 1 FROM cargas WHERE clave=?", (clave,)).fetchone():
             continue
         try:
-            datos = consulta.pedir(espn.tablero(LIGAS[liga][5], primero, ultimo), guardar=False)[0]
-            partidos = [partido(liga, x["fecha"], x["local"], x["visita"], sin_pareja, **x["datos"])
-                        for x in espn.leer_resultados(datos)]
-            partidos = [p for p in partidos if p]
+            datos = consulta.pedir(espn.tablero(LIGAS[liga][5], primero), guardar=False)[0]
+            partidos, raros = [], False
+            for x in espn.leer_resultados(datos):
+                # Un nombre desconocido duplicaría un partido que ya está: no se guarda hasta emparejarlo
+                nuevos = [n for n in (x["local"], x["visita"]) if not canonico(LIGAS[liga][1], n)[1]]
+                if nuevos:
+                    sin_pareja.update((liga, n) for n in nuevos)
+                    raros = True
+                    continue
+                p = partido(liga, x["fecha"], x["local"], x["visita"], sin_pareja, **x["datos"])
+                if p:
+                    partidos.append(p)
             with db:
                 guardar(db, partidos, "espn")
-                if ultimo < hoy - timedelta(days=30) and partidos:
+                if ultimo < hoy - timedelta(days=30) and partidos and not raros:
                     db.execute("INSERT OR REPLACE INTO cargas VALUES(?,?)", (clave, len(partidos)))
             total, fallas = total + len(partidos), 0
         except Exception as e:
@@ -382,6 +428,10 @@ def resumen(db, hablar):
         hablar("SOCCER %s: %d partidos (%s a %s), %d con esquinas, %d con descanso, %d registros de jugador; "
                "marcadores comparados %d, distintos %d." % (v[0], n, desde, hasta, esquinas, descanso, jugadores,
                                                             comparados, distintos))
+    for liga in ("MX", "ARG"):  # ejemplos de marcadores que no cuadran, para poder revisarlos
+        for x in db.execute("SELECT fecha,local,visita,fuente_a,marcador_a,fuente_b,marcador_b FROM diferencias "
+                            "WHERE liga=? ORDER BY fecha DESC LIMIT 5", (liga,)):
+            hablar("SOCCER %s distinto: %s %s - %s: %s %s / %s %s" % ((LIGAS[liga][0],) + x))
     for liga in ("MX", "ARG"):  # huecos conocidos: que se vean
         n = db.execute("SELECT COUNT(*) FROM partidos WHERE liga=? AND temporada=2025", (liga,)).fetchone()[0]
         hablar("SOCCER %s: temporada %s, %d partidos guardados%s."

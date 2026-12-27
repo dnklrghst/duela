@@ -90,6 +90,31 @@ class Recolector(unittest.TestCase):
         self.assertEqual(self.correr(Falsa([], ErrorFuente("403", 403))), 1)
         self.assertIn("SOCCER Liga MX: la fuente no respondió.", self.dicho)
 
+    def test_pide_meses_y_nunca_rangos(self):
+        pedidas = []
+
+        class Apunta(Falsa):
+            def pedir(self, url, vigencia_s=0, guardar=True):
+                pedidas.append(url)
+                return super().pedir(url)
+        self.correr(Apunta([evento()]))
+        calendarios = [u for u in pedidas if "/mex.1/scoreboard" in u]
+        self.assertEqual([u.split("dates=")[1] for u in calendarios], ["202612", "202701"])
+        self.assertTrue(all("limit=500" in u for u in calendarios))
+
+    def test_si_falla_un_mes_se_guarda_el_otro(self):
+        class Medio(Falsa):
+            def pedir(self, url, vigencia_s=0, guardar=True):
+                if url.endswith("202701"):
+                    raise ErrorFuente("error 400", 400)
+                return super().pedir(url)
+        self.assertEqual(self.correr(Medio([evento()])), 2)
+        self.assertEqual(self.filas("SELECT COUNT(*) FROM lineas"), [(1,)])
+
+    def test_no_guarda_partidos_fuera_de_la_ventana(self):
+        self.correr(Falsa([evento(inicio="2027-01-20T01:00Z")]))
+        self.assertEqual(self.filas("SELECT COUNT(*) FROM partidos"), [(0,)])
+
     def test_resultados_solo_90_minutos(self):
         normal, penales = evento("1", "post", True), evento("2", "post", True)
         penales["status"]["type"]["name"] = "STATUS_FINAL_PEN"

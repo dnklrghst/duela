@@ -279,3 +279,15 @@
 - Huecos: Liga MX 2025-26 entera y Argentina 2025 casi completa (hay 240 partidos); descanso y esquinas viejas de
   ambas; jugadores de temporadas pasadas (no programado). No se guardan líneas de esquinas.
 - Falta para cerrar: que el usuario mande sus líneas SOCCER. Sigue: S2 (modelo de goles).
+
+## Soccer S1: revisión con la salida del usuario (26 dic 2026)
+- ESPN daba error 400: desde sep 2026 rechaza rangos de fechas. Ahora se pide por mes (recolector e historial).
+  Causa confirmada con reportes públicos; NO probado contra ESPN en vivo. No se habían guardado líneas.
+- Matches.csv trae México y Argentina con día y mes volteados (día 12 o menor). Se corrige solo si se nota.
+  Contra openfootball 2024-25 (Liga MX) coinciden 101 en vez de 82, 0 marcadores distintos. Eso inflaba los totales.
+- "Estudiantes Rio Cuarto" ya se empareja. La base de historial vieja se aparta sola y se arma de nuevo.
+- ESPN no guarda partidos con nombres desconocidos (evita duplicados); los reporta.
+- 19 pruebas de soccer, 63, 85 y 66 de NBA, NFL y NHL: pasan. Carga real desde GitHub dos veces: sin duplicar.
+  NO probado: ESPN, football-data, Windows.
+- Falta: que el usuario mande las líneas SOCCER nuevas y datos/soccer_muestra_espn.json. Con football-data, los
+  huecos de Liga MX 2025-26 y Argentina 2025 sí se llenan (salida del usuario). Sigue: S2 (modelo de goles).

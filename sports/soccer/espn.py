@@ -13,8 +13,10 @@ ESTADISTICAS = {"wonCorners": "esquinas", "totalShots": "tiros", "shotsOnTarget"
 CASAS = ("provider", "links", "link", "logos", "logo")  # no se guardan nombres de casas
 
 
-def tablero(liga, desde, hasta):
-    return "%s%s/scoreboard?limit=500&dates=%s-%s" % (BASE, liga, desde.strftime("%Y%m%d"), hasta.strftime("%Y%m%d"))
+def tablero(liga, mes):
+    """Un mes completo. Desde sep 2026 ESPN rechaza con error 400 los rangos AAAAMMDD-AAAAMMDD.
+    Sin 'limit' corta la lista en 100 partidos sin avisar."""
+    return "%s%s/scoreboard?limit=500&dates=%s" % (BASE, liga, mes.strftime("%Y%m"))
 
 
 def resumen_url(liga, partido):

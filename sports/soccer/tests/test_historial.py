@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import shutil
+import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -99,6 +100,46 @@ class Historial(unittest.TestCase):
         self.assertEqual(self.correr(nada), 1)
         self.assertEqual(self.filas("SELECT COUNT(*) FROM partidos"), [(1,)])
         self.assertEqual(self.filas("SELECT COUNT(*) FROM jugadores"), [(1,)])
+
+    def test_espn_no_duplica_con_un_nombre_desconocido(self):
+        def lado(donde, nombre):
+            return {"homeAway": donde, "team": {"displayName": nombre}, "score": "1"}
+
+        class Espn:
+            def pedir(self, url, vigencia_s=0, guardar=True):
+                return {"events": [{"id": "1", "date": "2026-08-02T00:00Z",
+                                    "status": {"type": {"state": "post", "completed": True}},
+                                    "competitions": [{"competitors": [lado("home", "Club America"),
+                                                                      lado("away", "Equipo Raro")]}]}]}, False, ""
+        db, raros = h.abrir(self.tmp), set()
+        self.addCleanup(db.close)
+        h.huecos_espn(db, "MX", Espn(), AHORA, raros, self.dicho.append, h.date(2026, 8, 1))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM partidos").fetchone(), (0,))
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM cargas").fetchone(), (0,))
+        self.assertEqual(raros, {("MX", "Equipo Raro")})
+
+    def test_corrige_fechas_volteadas_solo_si_se_nota(self):
+        def leer(division, fechas):
+            texto = texto_csv(COL_X, [{"Division": division, "MatchDate": f, "HomeTeam": "A", "AwayTeam": "B",
+                                       "FTHome": "1", "FTAway": "0"} for f in fechas])
+            return [p["fecha"] for v in h.leer_xgabora(texto, set()).values() for p in v]
+        # sábados 1 sep, 6 oct y 3 nov de 2012, escritos al revés; el 22 sep viene bien
+        self.assertEqual(leer("MEX", ["2012-01-09", "2012-06-10", "2012-03-11", "2012-09-22"]),
+                         ["2012-09-01", "2012-10-06", "2012-11-03", "2012-09-22"])
+        bien = ["2012-09-01", "2012-10-06", "2012-11-03"]
+        self.assertEqual(leer("MEX", bien), bien)
+        self.assertEqual(leer("E0", ["2012-01-09"]), ["2012-01-09"])
+
+    def test_la_base_vieja_se_aparta_sin_borrarse(self):
+        (self.tmp / "datos").mkdir()
+        vieja = sqlite3.connect(str(self.tmp / "datos" / "soccer_historial.sqlite"))
+        vieja.execute("CREATE TABLE marca(x)")
+        vieja.commit()
+        vieja.close()
+        for _ in range(2):
+            h.abrir(self.tmp).close()
+        self.assertTrue((self.tmp / "datos" / "soccer_historial_viejo.sqlite").exists())
+        self.assertEqual(self.filas("SELECT name FROM sqlite_master WHERE name='marca'"), [])
 
     def test_temporadas(self):
         self.assertEqual(h.temporada("ENG1", "2020-08-01"), 2019)

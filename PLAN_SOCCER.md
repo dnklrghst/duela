@@ -26,7 +26,7 @@
 | Fuente | Trae | Límites |
 |---|---|---|
 | raw.githubusercontent.com/oladeeayo/open-matchday/master/data/<liga>/ | temporada actual, se actualiza diario: results_2627.csv (marcador, tiros, esquinas, tarjetas), players_2627.csv (minutos, goles, asistencias, tiros, faltas, tarjetas, atajadas), goals_2627.csv | Solo temporada actual. Liga MX: jul-dic 2026 y SIN marcador al descanso. Uso no comercial y con crédito (ver su DISCLAIMER). Proyecto de una sola persona |
-| raw.githubusercontent.com/xgabora/Club-Football-Match-Data/main/data/Matches.csv (45 MB) | Europa 2000 a sep 2026 (códigos E0, E1, SP1, I1, D1, F1, N1, P1, B1) con descanso y momios; MEX y ARG 2012 a dic 2024 | MEX y ARG sin descanso, esquinas ni tiros. Esquinas de N1, P1 y B1 solo desde 2017. Actualización ocasional |
+| raw.githubusercontent.com/xgabora/Club-Football-Match-Data/main/data/Matches.csv (45 MB) | Europa 2000 a sep 2026 (códigos E0, E1, SP1, I1, D1, F1, N1, P1, B1) con descanso y momios; MEX y ARG 2012 a dic 2024 | MEX y ARG sin descanso, esquinas ni tiros, y con día y mes volteados (historial.py lo corrige). Esquinas de N1, P1 y B1 solo desde 2017. Actualización ocasional |
 | raw.githubusercontent.com/openfootball/football.json/master/<temporada>/<liga>.json | marcador final y al descanso; mx.1 2024-25 | No hay mx.1 de 2025-26 ni 2026-27 |
 
 - Carpetas de open-matchday (todas revisadas): MEX_1_liga-mx, ARG_1_liga-profesional, ENG_1_premier-league,
@@ -57,7 +57,8 @@
 
 ## Fases
 
-### S1. Datos y guardado de líneas. Estado: HECHA (26 dic; falta confirmar en la compu del usuario, ver PROGRESO.md)
+### S1. Datos y guardado de líneas. Estado: HECHA (revisada y corregida el 26 dic; falta confirmar en la compu del
+### usuario que ESPN ya responde y guarda líneas, ver PROGRESO.md)
 - Cargar_SOCCER.cmd: historial de las 11 ligas en datos/soccer_historial.sqlite (partidos y jugadores); correr dos
   veces no duplica.
 - Guardar antes de cada partido líneas y momios publicados, alineaciones y bajas (ESPN). Lo llama Actualizar.cmd.

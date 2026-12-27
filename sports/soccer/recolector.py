@@ -96,6 +96,25 @@ def previa(db, pid, tipo, equipo, datos, ahora):
                    (pid, ahora.isoformat(timespec="seconds"), tipo, equipo, texto))
 
 
+def calendario(consulta, clave, desde, hasta):
+    """(partidos entre 'desde' y 'hasta', errores). Pide cada mes aparte: si uno falla, se usa el otro."""
+    meses = sorted({(d.year, d.month): d for d in
+                    (desde + timedelta(days=i) for i in range((hasta - desde).days + 1))}.items())
+    eventos, fallas = {}, []
+    for _, dia in meses:
+        try:
+            datos = consulta.pedir(espn.tablero(clave, dia), guardar=False)[0]
+            if not isinstance(datos.get("events"), list):
+                raise ValueError("cambió el formato del calendario")
+        except Exception as e:
+            fallas.append(e)
+            continue
+        for ev, comp, lados, estado, final in espn.eventos(datos):
+            if desde.isoformat() <= str(ev["date"])[:10] <= hasta.isoformat():
+                eventos[str(ev["id"])] = (ev, comp, lados, estado, final)
+    return (None if len(fallas) == len(meses) else list(eventos.values())), fallas
+
+
 def recolectar(raiz, consulta, ahora, hablar=util.hablar, reloj=time.monotonic):
     """0 = todo bien; 1 = no se pudo nada; 2 = solo funcionó una parte."""
     db = abrir(raiz)
@@ -111,18 +130,16 @@ def recolectar(raiz, consulta, ahora, hablar=util.hablar, reloj=time.monotonic):
         for liga, v in LIGAS.items():
             if bloqueada:
                 break
-            try:
-                datos = consulta.pedir(espn.tablero(v[5], ahora.date() - timedelta(days=2),
-                                                    ahora.date() + timedelta(days=DIAS_ADELANTE)), guardar=False)[0]
-                if not isinstance(datos.get("events"), list):
-                    raise ValueError("cambió el formato del calendario")
-            except Exception as e:
+            eventos, fallas = calendario(consulta, v[5], ahora.date() - timedelta(days=2),
+                                         ahora.date() + timedelta(days=DIAS_ADELANTE))
+            for e in fallas:
                 errores.append("%s: %s" % (v[0], str(e)[:100]))
-                bloqueada = getattr(e, "codigo", None) in (403, 429)
+                bloqueada = bloqueada or getattr(e, "codigo", None) in (403, 429)
+            if eventos is None:
                 continue
             respondieron.add(liga)
             with db:
-                for ev, comp, lados, estado, final in espn.eventos(datos):
+                for ev, comp, lados, estado, final in eventos:
                     nombres = guardar_partido(db, liga, ev, lados, estado, final, sin_pareja)
                     t = hora()
                     if not antes_de_empezar(ev, estado, t):

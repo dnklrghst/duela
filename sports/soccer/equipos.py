@@ -49,7 +49,7 @@ Colón|Colon Santa Fe
 Defensa y Justicia
 Deportivo Riestra|Dep. Riestra
 Estudiantes de La Plata|Estudiantes L.P.|Estudiantes
-Estudiantes de Río Cuarto
+Estudiantes de Río Cuarto|Estudiantes Rio Cuarto
 Gimnasia (Mendoza)|Gimnasia y Esgrima (Mendoza)
 Gimnasia La Plata|Gimnasia L.P.|Gimnasia de La Plata
 Godoy Cruz
