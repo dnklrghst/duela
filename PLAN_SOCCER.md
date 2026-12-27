@@ -84,13 +84,13 @@
   Las esquinas varían mucho entre partidos: si la mejora es pequeña, decirlo.
 - Liga MX y Argentina: activar solo si hay historial suficiente; si no, rotular "pocos datos".
 
-### S4. Resto de mercados. Estado: PENDIENTE
+### S4. Resto de mercados. Estado: HECHA (27 dic). Champions no: no hay forma honesta de comparar ligas.
 - 3 vías, doble oportunidad, empate no apuesta, hándicap (con devolución), ambos anotan.
 - Mitades con su propia parte (donde haya marcador al descanso). Tarjetas con su propio conteo.
 - Champions: solo si hay forma honesta de comparar ligas.
 
 ### S5. Pestaña Soccer en la página. Estado: HECHA con goles y esquinas (27 dic, adelantada a S4).
-### Faltan las secciones Jugadores (S6/S7) y Mitades (S4).
+### Falta la sección Jugadores (S6/S7). Mitades y Tarjetas se agregaron en S4.
 - Activar el botón "Soccer pronto". Selector de liga; secciones Partido, Esquinas, Jugadores, Mitades,
   Rendimiento. Goles y esquinas primero. Revisar mi línea (también de esquinas).
 - Crédito a las fuentes al pie. Se ve bien en celular. La tira muestra el partido elegido.

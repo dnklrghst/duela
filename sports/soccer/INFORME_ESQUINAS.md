@@ -45,8 +45,11 @@ En total: **58 de 121 mercados activos** (53 de Europa, igual que arriba; 1 de L
   pesa se ajusta por liga con temporadas hasta 2022-23 (0 = no corrige).
 - En Europa, con la corrección: 56 de 121 activos (antes 53). La pusieron Championship, Bundesliga, Eredivisie y
   Primeira Liga. Las tablas de arriba son de ANTES de la corrección.
-- Liga MX: NO verificada todavía; hay que correr Modelo_SOCCER.cmd y ver datos/soccer_examen_esquinas.txt.
+- Verificado en la compu del usuario: 61 de 121 activos. **Liga MX casi no mejora** (sigue solo equipo 2.5). En
+  2026, más de 9.5 totales: dijo 55.7% y pasó 64.7% (antes dijo 53.8%). En el examen queda igual.
   Como se diseñó después de ver ese examen, el examen ya no es del todo ciego para este cambio.
+- Sospecha sin probar: en Liga MX el historial viene de ESPN y 2026 de open-matchday; podrían contar las esquinas
+  distinto. No explica todo: con datos de ESPN también se quedaba corto, aunque menos.
 - La página avisa sola si en los últimos 100 partidos hubo 0.5 esquinas o más de diferencia con lo esperado, y
   en esa liga no da veredicto favorable de esquinas.
 

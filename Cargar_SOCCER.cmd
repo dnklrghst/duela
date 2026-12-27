@@ -24,4 +24,7 @@ echo SOCCER: ajustando el modelo de goles, tarda unos minutos. No cierres la ven
 echo.
 echo SOCCER: ajustando el modelo de esquinas...
 %PY% -m sports.soccer.evaluar_esquinas --ajustar
+echo.
+echo SOCCER: ajustando resultado, mitades y tarjetas, tarda unos minutos...
+%PY% -m sports.soccer.evaluar_mercados --ajustar
 pause

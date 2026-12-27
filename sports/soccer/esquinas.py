@@ -75,7 +75,8 @@ class Estado:
         f = self.c.get("favorito", 0.0) * ventaja
         x = self.casa.media() * math.exp(a_l + d_v + f) * self.factor
         y = self.fuera.media() * math.exp(a_v + d_l - f) * self.factor
-        return min(12.0, max(1.0, x)), min(12.0, max(1.0, y))
+        minimo = self.c.get("minimo", 1.0)  # las tarjetas usan un piso más bajo
+        return min(12.0, max(minimo, x)), min(12.0, max(minimo, y))
 
     def actualizar(self, p, esperado):
         c, lados = self.c, (p["local"], p["visita"])
@@ -117,7 +118,7 @@ def recorrer(partidos, conf):
     return salida, estado
 
 
-def referencias(partidos, equipo_n=38):
+def referencias(partidos, equipo_n=38, minimo=1.0):
     """Promedio de la liga y promedio del equipo (lo que saca y concede), con lo anterior nada más."""
     salida, casa, fuera, equipos = [], m.Ventana(5.4, m.LIGA_N), m.Ventana(4.4, m.LIGA_N), {}
 
@@ -130,8 +131,8 @@ def referencias(partidos, equipo_n=38):
             ventaja, todos = (c - f) / 2, (c + f) / 2
             (af_l, ac_l), (af_v, ac_v) = de(p["local"]), de(p["visita"])
             val = lambda v: v.media() if v.cola else todos
-            salida.append({"liga": (c, f), "equipo": (max(1.0, (val(af_l) + val(ac_v)) / 2 + ventaja),
-                                                      max(1.0, (val(af_v) + val(ac_l)) / 2 - ventaja))})
+            salida.append({"liga": (c, f), "equipo": (max(minimo, (val(af_l) + val(ac_v)) / 2 + ventaja),
+                                                      max(minimo, (val(af_v) + val(ac_l)) / 2 - ventaja))})
         for p in grupo:
             x = (p["esquinas_local"], p["esquinas_visita"])
             casa.sumar(x[0])

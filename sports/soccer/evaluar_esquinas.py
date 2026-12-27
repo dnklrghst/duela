@@ -59,7 +59,7 @@ def elegir_r(partidos, esperados, idx):
     return (min(REJILLA_R, key=lambda r: error(r, False)), min(REJILLA_R, key=lambda r: error(r, True)))
 
 
-def ajustar_liga(partidos):
+def ajustar_liga(partidos, rejilla=REJILLA, inicio=INICIO):
     """None si no hay suficientes partidos viejos para ajustar."""
     vistos = [p for p in partidos if p["temporada"] <= ULTIMA_AJUSTE]
     idx = indices_ajuste(vistos)
@@ -69,7 +69,8 @@ def ajustar_liga(partidos):
     def medir(conf):
         return error_media(vistos, q.recorrer(vistos, conf)[0], idx)
 
-    conf = mejorar(INICIO, REJILLA, medir)
+    conf = mejorar(inicio, rejilla, medir)
+    minimo = inicio.get("minimo", 1.0)
     # Punto de partida de los ascendidos
     for _ in range(2):
         esperados = q.recorrer(vistos, conf)[0]
@@ -82,11 +83,11 @@ def ajustar_liga(partidos):
         como_goles = [dict(p, goles_local=p["esquinas_local"], goles_visita=p["esquinas_visita"]) for p in vistos]
         conf["asc_ataque"] = round(conf.get("asc_ataque", 0) + 0.7 * razon(como_goles, esperados, idx, nuevos), 4)
         conf["asc_defensa"] = round(conf.get("asc_defensa", 0) + 0.7 * razon(como_goles, esperados, idx, nuevos, True), 4)
-    conf = mejorar(conf, REJILLA, medir, 1)
+    conf = mejorar(conf, rejilla, medir, 1)
 
     equipo_n = min(REJILLA_EQUIPO, key=lambda n: error_media(
-        vistos, [r["equipo"] for r in q.referencias(vistos, n)], idx))
-    ref = q.referencias(vistos, equipo_n)
+        vistos, [r["equipo"] for r in q.referencias(vistos, n, minimo)], idx))
+    ref = q.referencias(vistos, equipo_n, minimo)
     par = {"modelo": conf, "equipo_n": equipo_n}
     par["r_equipo"], par["r_total"] = elegir_r(vistos, q.recorrer(vistos, conf)[0], idx)
     # las referencias tienen su propia dispersión: comparación pareja

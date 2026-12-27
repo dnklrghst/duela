@@ -13,7 +13,7 @@ from pathlib import Path
 
 from core import util
 from sports.nfl.recolector import fecha as leer_fecha
-from sports.soccer import esquinas as q, historial, modelo as m, recolector as r
+from sports.soccer import esquinas as q, historial, mercados as s, modelo as m, recolector as r
 from sports.soccer.ligas import LIGAS, temporada
 
 AQUI = Path(__file__)
@@ -39,7 +39,15 @@ def goles(x, y, rho):
         for j in range(n):
             total[i + j] += mat[i][j]
     return {"total": corta(total, 13), "local": corta([sum(f) for f in mat], 9),
-            "visita": corta([sum(mat[i][j] for i in range(n)) for j in range(n)], 9)}
+            "visita": corta([sum(mat[i][j] for i in range(n)) for j in range(n)], 9),
+            # diferencia de goles (local menos visita) de -10 a 10, para ganador y hándicap
+            "margen": [round(s.margen(mat).get(k, 0.0), 4) for k in range(-10, 11)],
+            "ambos": round(s.resultado(mat)["ambos"], 4)}
+
+
+def tarjetas(x, y, r_equipo, r_total):
+    return {"total": corta(q.distribucion(x + y, r_total), 16), "local": corta(q.distribucion(x, r_equipo), 11),
+            "visita": corta(q.distribucion(y, r_equipo), 11)}
 
 
 def esquinas(el, ev, r_equipo, r_total):
@@ -99,14 +107,45 @@ def preparar_liga(db, liga, par_goles, par_esq, fecha):
     return salida
 
 
+def preparar_mercados(db, liga, x, par, conf_goles, fecha):
+    """Agrega a 'x' los estados de cada mitad y de tarjetas. 'par' es la parte de parametros_mercados.json."""
+    for mitad in s.MITADES:
+        p = par.get(mitad, {}).get(liga)
+        partidos = [j for j in s.cargar_mitad(db, liga, mitad) if j["fecha"] < fecha]
+        if not p or not partidos:
+            continue
+        ref = m.referencias(partidos + [dict(partidos[-1], fecha=fecha)])[-1]["liga"]
+        _, estado = m.recorrer(partidos, p["modelo"])
+        estado.avanzar(temporada(liga, fecha), fecha)
+        x[mitad] = (estado, ref, p["modelo"].get("rho", 0.0))
+    p = par.get("tj", {}).get(liga)
+    partidos = [j for j in s.cargar_tarjetas(db, liga, conf_goles) if j["fecha"] < fecha]
+    if p and partidos:
+        _, estado = q.recorrer(partidos, p["modelo"])
+        ref = q.referencias(partidos + [dict(partidos[-1], fecha=fecha)], p["equipo_n"], s.PISO_TARJETAS)[-1]["liga"]
+        estado.avanzar(temporada(liga, fecha), fecha)
+        x["tj"] = (estado, ref, p)
+
+
 def pronostico(x, local, visita, dia):
     g = x["goles"]
     a, b = g.esperados(local, visita, dia)
     salida = {"goles": [round(a, 2), round(b, 2)], "dg": goles(a, b, x["rho"]),
-              "lg": goles(*x["ref_goles"], x["rho"]), "esq": None}
+              "lg": goles(*x["ref_goles"], x["rho"]), "esq": None, "1t": None, "2t": None, "tj": None}
+    ventaja = math.log(a / b) - math.log(g.casa.media() / max(g.fuera.media(), 0.2))
+    for mitad in s.MITADES:
+        if mitad in x:
+            estado, ref, rho = x[mitad]
+            c, d = estado.esperados(local, visita, dia)
+            salida[mitad] = {"goles": [round(c, 2), round(d, 2)], "d": goles(c, d, rho), "l": goles(*ref, rho)}
+    if "tj" in x:
+        estado, ref, par = x["tj"]
+        c, d = estado.esperados(local, visita, ventaja)
+        salida["tj"] = {"esperadas": [round(c, 2), round(d, 2)],
+                        "d": tarjetas(c, d, par["r_equipo"], par["r_total"]),
+                        "l": tarjetas(*ref, par["r_liga"][0], par["r_liga"][1])}
     if x["esq"] is not None:
         par = x["par_esq"]
-        ventaja = math.log(a / b) - math.log(g.casa.media() / max(g.fuera.media(), 0.2))
         c, d = x["esq"].esperados(local, visita, ventaja)
         salida.update(esq=[round(c, 2), round(d, 2)], de=esquinas(c, d, par["r_equipo"], par["r_total"]),
                       le=esquinas(*x["ref_esq"], par["r_liga"][0], par["r_liga"][1]))
@@ -134,6 +173,10 @@ def generar(raiz, ahora):
         par_esq = json.loads(AQUI.with_name("parametros_esquinas.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         par_esq = {"ligas": {}, "activos": {}}
+    try:
+        par_mk = json.loads(AQUI.with_name("parametros_mercados.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        par_mk = {"ligas": {}, "activos": {}, "examen": {}}
     live = r.abrir(raiz)
     hist = historial.abrir(raiz)
     avisos, salida, ligas = [], [], {}
@@ -151,7 +194,8 @@ def generar(raiz, ahora):
         for liga, v in LIGAS.items():
             act_g = par_goles.get("activos", {}).get(liga, [])
             act_e = par_esq.get("activos", {}).get(liga, [])
-            ligas[liga] = {"nombre": v[0], "goles": act_g, "esq": act_e, "nivel": None, "aviso": None}
+            ligas[liga] = {"nombre": v[0], "goles": act_g, "esq": act_e, "mk": par_mk["activos"].get(liga, []),
+                           "nivel": None, "aviso": None}
             suyos = [j for j in juegos if j[1] == liga]
             dia = max(suyos[0][0] if suyos else ahora, ahora).date().isoformat()
             try:
@@ -160,6 +204,10 @@ def generar(raiz, ahora):
                     avisos.append("%s: sin historial. Corre Cargar_SOCCER.cmd." % v[0])
                     continue
                 ligas[liga].update(ultimo=x["ultimo"], nivel=x["nivel"])
+                try:
+                    preparar_mercados(hist, liga, x, par_mk["ligas"], par_goles["ligas"][liga]["modelo"], dia)
+                except Exception as e:  # mitades y tarjetas no tumban goles ni esquinas
+                    avisos.append("%s: sin mitades o tarjetas (%s)." % (v[0], str(e)[:100]))
                 n = x["nivel"]
                 if n and abs(n["real"] - n["modelo"]) >= ALERTA_NIVEL:
                     ligas[liga]["aviso"] = ("En los últimos %d partidos hubo %.1f esquinas por partido y Duela esperaba "
@@ -173,7 +221,10 @@ def generar(raiz, ahora):
                              nuevos=[e for e in (local, visita) if x["jugados"].get(e, 0) < 5])
                     salida.append(p)
                     if ahora < cuando:
-                        foto = json.dumps({"goles": p["goles"], "esq": p["esq"], "linea": p["linea"]})
+                        foto = json.dumps({"goles": p["goles"], "esq": p["esq"], "linea": p["linea"],
+                                           "1t": p["1t"] and p["1t"]["goles"], "2t": p["2t"] and p["2t"]["goles"],
+                                           "tj": p["tj"] and p["tj"]["esperadas"], "rho": x["rho"],
+                                           "activos": act_g + ligas[liga]["mk"]})
                         ultima = live.execute("SELECT datos FROM fotos WHERE partido=? ORDER BY visto DESC LIMIT 1",
                                               (pid,)).fetchone()
                         if not ultima or ultima[0] != foto:
@@ -188,6 +239,7 @@ def generar(raiz, ahora):
     if not any("ultimo" in x for x in ligas.values()):
         raise ValueError("no hay historial. Corre primero Cargar_SOCCER.cmd")
     datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
+             "examen_mk": par_mk.get("examen", {}),
              "examen_goles": examen(leer(Path(raiz) / "datos" / "soccer_examen.txt")),
              "examen_esq": examen(leer(Path(raiz) / "datos" / "soccer_examen_esquinas.txt"))}
     util.guardar_json(Path(raiz) / "docs" / "soccer.json", datos)

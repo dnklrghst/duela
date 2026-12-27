@@ -40,7 +40,8 @@
 - Actualizar.cmd guarda las líneas y alineaciones. La alineación solo sale poco antes del partido.
 - Cargar_SOCCER.cmd carga el historial y después ajusta el modelo de goles (no hace falta correrlo cada día).
   Modelo_SOCCER.cmd repite solo el ajuste.
-- Todavía no hay pronósticos de la semana ni pestaña de Soccer.
+- La pestaña Soccer tiene Partido, Mitades, Esquinas, Tarjetas y Rendimiento. «Apagado» = no usarlo para decidir.
+- Tarjetas: Duela cuenta 1 por amarilla y 1 por roja; revisa cómo las cuenta tu casa.
 - Datos: open-matchday (https://github.com/oladeeayo/open-matchday, uso no comercial), football-data.co.uk,
   Club-Football-Match-Data (xgabora), openfootball y ESPN.
 

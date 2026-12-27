@@ -174,6 +174,7 @@ main.en-soc>nav,main.en-soc>#cabeza,main.en-soc>section{display:none}
 #soccer .ligas button[aria-pressed=true]{background:var(--acento);color:var(--fondo);border-color:var(--acento)}
 #soccer .tira button{max-width:200px;text-align:left}#soccer .tira span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
 #soccer tr.apagado td{opacity:.55}
+#soccer table.ap td,#soccer table.ap th{white-space:normal;padding-left:2px;padding-right:2px}#soccer table.ap td:first-child,#soccer table.ap th:first-child{text-align:left;width:52%}#soccer table.ap small{display:block}
 </style>
 </head>
 <body>
@@ -562,7 +563,7 @@ try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dat
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
 <script src="nhl.js?v=4"></script>
-<script src="soccer.js?v=1"></script>
+<script src="soccer.js?v=2"></script>
 <script src="nfl.js?v=7"></script>
 </body>
 </html>

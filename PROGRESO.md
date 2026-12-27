@@ -323,5 +323,12 @@
 ## Soccer S5 y corrección de nivel de esquinas (27 dic 2026)
 - docs/soccer.js, sports/soccer/pagina.py (docs/soccer.json + fotos inmutables en datos/soccer.sqlite).
 - Actualizar.cmd trae resultados recientes (historial --al-dia) y arma la pestaña.
-- Esquinas: parámetro 'nivel' por liga. Europa 56/121. Falta verificar Liga MX en la compu del usuario.
+- Esquinas: parámetro 'nivel' por liga. Europa 56/121. Verificado en la compu del usuario: 61/121; Liga MX casi no mejora (ver informe).
 - 36 pruebas de soccer. NO probado en Windows. Sigue: S4, y S9 para calificar las fotos.
+
+## Soccer S4: resultado, mitades y tarjetas (27 dic 2026)
+- sports/soccer/mercados.py, evaluar_mercados.py, parametros_mercados.json, INFORME_MERCADOS.md; página con Mitades y Tarjetas.
+- Activos: resultado 22 de 55, mitades 0 de 220, tarjetas 23 de 81. Champions no se hizo.
+- Cargar_SOCCER.cmd y Modelo_SOCCER.cmd ahora corren también evaluar_mercados.
+- Falta confirmar en la compu del usuario (Liga MX 3 vías y doble salieron activos aquí con historial incompleto).
+- 42 pruebas de soccer, 63 NBA, 85 NFL, 66 NHL pasan. NO probado en Windows. Sigue: S6, y S9 para calificar las fotos.
