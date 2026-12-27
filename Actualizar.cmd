@@ -21,6 +21,8 @@ set "NHL=%errorlevel%"
 if exist datos\nhl_historial.sqlite %PY% -m sports.nhl.historial
 %PY% -m sports.nhl.pagina
 set "NHLP=%errorlevel%"
+%PY% -m sports.soccer.recolector
+set "SOC=%errorlevel%"
 echo.
 %PY% actualizar.py %*
 set "COD=%errorlevel%"
@@ -35,6 +37,10 @@ if "%NHL%"=="1" (
 if not "%NHLP%"=="0" (
   echo.
   echo AVISO NHL: no se actualizo la pestana NHL. Corre Cargar_NHL.cmd y vuelve a correr Actualizar.cmd.
+)
+if "%SOC%"=="1" (
+  echo.
+  echo AVISO SOCCER: no se pudo guardar. Sube en esta ventana, copia las lineas que empiezan con SOCCER y mandalas.
 )
 if not "%COD%"=="0" (
   echo.

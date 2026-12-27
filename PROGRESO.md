@@ -269,3 +269,13 @@
 
 ## Soccer: plan escrito (26 dic 2026)
 - PLAN_SOCCER.md (fuentes probadas y 11 ligas, prioridad esquinas y goles, fases S1-S9). Sigue: S1.
+
+## Soccer S1: datos y líneas (26 dic 2026)
+- sports/soccer/: historial.py (Cargar_SOCCER.cmd, datos/soccer_historial.sqlite) y recolector.py (lo llama
+  Actualizar.cmd, datos/soccer.sqlite). Equivalencias de nombres en equipos.py.
+- Probado con descarga real de GitHub: 93,034 partidos y 65,792 registros de jugador; correr dos veces no duplica;
+  6,821 marcadores comparados, 1 distinto (Union Berlin - Bochum, 14 dic 2024). Argentina sin comparar.
+- NO probado: ESPN ni football-data (bloqueadas), Windows. La lectura de ESPN se escribió sin ver una respuesta real.
+- Huecos: Liga MX 2025-26 entera y Argentina 2025 casi completa (hay 240 partidos); descanso y esquinas viejas de
+  ambas; jugadores de temporadas pasadas (no programado). No se guardan líneas de esquinas.
+- Falta para cerrar: que el usuario mande sus líneas SOCCER. Sigue: S2 (modelo de goles).

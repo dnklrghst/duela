@@ -35,6 +35,13 @@
 | “Sin estimado de equipos” o “No se pudo bajar” | Actualiza de nuevo más tarde |
 | Cualquier otro error | Copia TODO el texto de la ventana y pásalo a tu IA con PROGRESO.md |
 
+## Soccer
+- La primera vez: Cargar_SOCCER.cmd (baja unos 60 MB). Repítelo cada semana para traer los resultados nuevos.
+- Actualizar.cmd guarda las líneas y alineaciones. La alineación solo sale poco antes del partido.
+- Todavía no hay pronósticos ni pestaña de Soccer.
+- Datos: open-matchday (https://github.com/oladeeayo/open-matchday, uso no comercial), football-data.co.uk,
+  Club-Football-Match-Data (xgabora), openfootball y ESPN.
+
 ## NHL
 - La primera vez: Cargar_NHL.cmd (una sola vez). Después, Actualizar.cmd ya trae solo los resultados nuevos.
 - Actualiza en las 3 horas antes de los partidos: así quedan el portero confirmado y la línea de cierre.

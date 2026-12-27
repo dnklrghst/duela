@@ -22,6 +22,10 @@ echo.
 echo Pruebas de NHL:
 %PY% -m unittest discover -s sports/nhl/tests -t .
 if errorlevel 1 set "COD=1"
+echo.
+echo Pruebas de SOCCER:
+%PY% -m unittest discover -s sports/soccer/tests -t .
+if errorlevel 1 set "COD=1"
 if not "%COD%"=="0" (
   echo.
   echo Algo fallo. Copia todo el texto de esta ventana y mandalo para revisarlo.

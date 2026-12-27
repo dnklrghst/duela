@@ -57,7 +57,7 @@
 
 ## Fases
 
-### S1. Datos y guardado de líneas. Estado: PENDIENTE
+### S1. Datos y guardado de líneas. Estado: HECHA (26 dic; falta confirmar en la compu del usuario, ver PROGRESO.md)
 - Cargar_SOCCER.cmd: historial de las 11 ligas en datos/soccer_historial.sqlite (partidos y jugadores); correr dos
   veces no duplica.
 - Guardar antes de cada partido líneas y momios publicados, alineaciones y bajas (ESPN). Lo llama Actualizar.cmd.
