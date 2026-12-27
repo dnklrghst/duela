@@ -120,8 +120,16 @@ Base: https://github.com/sportsdataverse/sportsdataverse-data/releases/download/
 - Probado: descarga real 2011-2027, ajuste, examen y pruebas. NO probado en Windows ni el emparejado con nombres
   reales de lesionados de ESPN.
 
-### H7. Picks de jugador en la página. Estado: PENDIENTE
+### H7. Picks de jugador en la página. Estado: HECHA (26 dic 2026)
 - Alta probabilidad, diferencias contra su promedio, anotadores y revisar mi línea. Quitar bajas conocidas.
+
+- Hecho: sports/nhl/picks.py (lo usa pagina.py), sección Jugadores en docs/nhl.js y tests/test_picks.py.
+- Sin líneas reales: se llaman "candidatos" (70-92%, solo bandas calibradas, máximo 2 por jugador y 3 por
+  estadística), con "paga bien desde". Atajadas solo con portero confirmado. "Día a día" no es candidato.
+- Para H8: tabla fotos_jugadores en datos/nhl.sqlite (candidatos y proyección de todos; no se puede cambiar).
+  Calificar la última foto antes del partido; quien no jugó no cuenta.
+- Probado: pruebas, historial real 2011-2027 con partidos, líneas y lesionados INVENTADOS, navegador a 390 px. NO
+  probado: Windows, ESPN en vivo, celular real ni página publicada.
 
 ### H8. Calificar, aprender y medir ventaja. Estado: PENDIENTE
 - Como en NBA y NFL: corregir solo con suficientes casos y mejora fuera de muestra.

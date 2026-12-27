@@ -20,7 +20,7 @@ HORAS_ATRAS = 6       # un partido ya empezado se sigue mostrando este rato
 PORTEROS_MAX = 3      # porteros por equipo que se pueden elegir
 TIROS_MIN = 1         # un portero sin tiros recibidos no tiene nivel
 AJUSTES = {"margen_momio": 0.05, "dif_error": 0.2, "alerta_mercado": 0.12, "dias_historial_viejo": 3,
-           "goles_min": 1.8, "goles_max": 5.0}   # se pueden cambiar en config.json, apartado "nhl"
+           "goles_min": 1.8, "goles_max": 5.0, "pick_min": 0.70, "pick_max": 0.92, "picks_por_partido": 10}   # se pueden cambiar en config.json, apartado "nhl"
 INFORME = Path(__file__).with_name("INFORME_MERCADOS.md")
 
 ESQUEMA_FOTOS = """
@@ -234,10 +234,18 @@ def generar(raiz, ahora):
         partidos = [p for p in m.cargar_partidos(db) if len(p["periodos"]) == 3]
         temporada = historial.temporada_actual(dia_este(ahora))
         plantillas = porteros_de(db, temporada)
+        jug, sin_jugadores = None, None
+        try:   # si fallan los jugadores, los partidos salen igual
+            from sports.nhl import picks, proyecciones
+            jug = picks.preparar(proyecciones.cargar(db))
+        except Exception as e:
+            sin_jugadores = str(e)[:150]
     finally:
         db.close()
 
     avisos, salida = [], []
+    if sin_jugadores:
+        avisos.append("No se pudieron calcular los jugadores (%s)." % sin_jugadores)
     ultimo = partidos[-1]["fecha"]
     atraso = (dia_este(ahora) - date.fromisoformat(ultimo)).days
     if atraso > conf["dias_historial_viejo"]:
@@ -247,6 +255,8 @@ def generar(raiz, ahora):
     live = r.abrir(raiz)
     try:
         live.executescript(ESQUEMA_FOTOS)
+        if jug:
+            live.executescript(picks.ESQUEMA)
         juegos = proximos(live, ahora)
         if juegos:
             corte = max(dia_este(ahora), date.fromisoformat(ultimo) + timedelta(days=1)).isoformat()
@@ -291,6 +301,15 @@ def generar(raiz, ahora):
                            "visita": j["visita"], "porteros": lados, "seguidos": seguidos,
                            "bajas": {e: bajas[e] for e in (j["visita"], j["local"]) if e in bajas},
                            "linea": linea, "combos": combos, "avisos": notas})
+            jugadores = None
+            if jug:
+                try:
+                    jugadores = picks.de_partido(*jug, j, lados, bajas, conf)
+                    salida[-1]["jugadores"] = jugadores
+                    if ahora < j["inicio"]:
+                        picks.foto(live, j["id"], jugadores, ahora)
+                except Exception as e:
+                    notas.append("No se pudieron calcular los jugadores (%s)." % str(e)[:100])
             if ahora < j["inicio"]:
                 foto(live, j["id"], {"porteros": [lados[x]["opciones"][lados[x]["elegido"]]["id"]
                                                   for x in ("local", "visita")],
@@ -307,6 +326,7 @@ def generar(raiz, ahora):
         tablas = {"examen": {}, "nuevos": {}}
     datos = {"generado": ahora.isoformat(timespec="seconds"), "historial": ultimo, "avisos": avisos,
              "ajustes": conf, "activos": activos, "liga": ajustes["liga"], "vigilar": vigilar(tablas, activos),
+             "calibradas": picks.calibradas(jug[2]) if jug else {},
              "examen": tablas, "fotografiados": fotografiados, "partidos": salida}
     util.guardar_json(Path(raiz) / "docs" / "nhl.json", datos)
     return datos

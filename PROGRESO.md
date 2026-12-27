@@ -253,3 +253,9 @@
 - 2024-2026: los 20 mercados ganan a la frecuencia reciente del jugador; unas pocas bandas sin calibrar. Líneas de
   prueba, sin momios: práctica. Todavía no se ven en la página (H7).
 - Probado: descarga real, examen y pruebas. NO probado en Windows ni con lesionados reales de ESPN. Sigue: H7.
+
+## NHL H7: jugadores en la página (26 dic 2026)
+- sports/nhl/picks.py; NHL > Jugadores: candidatos, anotadores, distinto a su promedio y revisar mi línea.
+- Sin líneas reales de jugador: nada es pick ni demuestra ventaja. Se guardan fotos antes del partido para H8.
+- Probado: pruebas y navegador a 390 px con historial real y partidos inventados. NO probado: Windows, ESPN en vivo,
+  celular real ni página publicada. Sigue: H8.

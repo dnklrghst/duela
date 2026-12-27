@@ -28,7 +28,19 @@ function veredicto(p,momio,linea,activo,vigilado,ajustes){
  if(vigilado)return["aviso","DUDOSO: este mercado está fallando en partidos nuevos."];
  return["ok","Paga más de lo justo según Duela. Ventaja NO comprobada: tómalo como práctica."];
 }
-if(typeof module!=="undefined"){module.exports={deLaLinea,probabilidad,veredicto};return}
+// escalera = [prob. de más de 0, de más de 1, ...]; sirve para líneas enteras y con medio
+function deJugador(escalera,linea,lado){
+ const s=k=>k<0?1:escalera[k]??0,k=Math.floor(linea),mas=s(k),empate=linea===k?Math.max(0,s(k-1)-mas):0;
+ return{p:lado==="mas"?mas:Math.max(0,1-mas-empate),empate,mas};
+}
+// calibradas = bandas confiables de ese mercado (la banda es la del lado más probable)
+function juicioJugador(x,momio,calibradas,ajustes){
+ if(!calibradas)return["aviso","SIN CALIBRAR: esta línea no se ha probado. Sin veredicto."];
+ const q=Math.max(x.mas,1-x.mas),b=String(Math.floor(Math.min(q,.999)*10)*10);
+ if(!calibradas.includes(b))return["aviso","SIN CALIBRAR en este rango de probabilidad. Sin veredicto."];
+ return veredicto(x.p/(1-x.empate),momio,null,true,false,ajustes);
+}
+if(typeof module!=="undefined"){module.exports={deLaLinea,probabilidad,veredicto,deJugador,juicioJugador};return}
 
 // ---- página ----
 const EQ={ANA:["Ducks","#b85a12"],BOS:["Bruins","#8a6d00"],BUF:["Sabres","#003087"],CAR:["Hurricanes","#ce1126"],CBJ:["Blue Jackets","#002654"],CGY:["Flames","#c8102e"],CHI:["Blackhawks","#cf0a2c"],COL:["Avalanche","#6f263d"],DAL:["Stars","#006847"],DET:["Red Wings","#ce1126"],EDM:["Oilers","#cf4520"],FLA:["Panthers","#c8102e"],LAK:["Kings","#444c55"],MIN:["Wild","#154734"],MTL:["Canadiens","#af1e2d"],NJD:["Devils","#ce1126"],NSH:["Predators","#a57a00"],NYI:["Islanders","#00539b"],NYR:["Rangers","#0038a8"],OTT:["Senators","#c52032"],PHI:["Flyers","#d24303"],PIT:["Penguins","#8c6d1f"],SEA:["Kraken","#355464"],SJS:["Sharks","#006d75"],STL:["Blues","#002f87"],TBL:["Lightning","#002868"],TOR:["Maple Leafs","#00205b"],UTA:["Mammoth","#3c7fb1"],VAN:["Canucks","#00205b"],VGK:["Golden Knights","#85714d"],WPG:["Jets","#041e42"],WSH:["Capitals","#c8102e"]};
@@ -154,7 +166,7 @@ function contraLinea(j){
 }
 function bajas(j){
  const filas=Object.entries(j.bajas);
- return `<details id="nhl-bajas"><summary>Lesionados (${filas.reduce((s,[,x])=>s+x.length,0)})</summary><p class="rango">Duela todavía no los descuenta.</p>${filas.map(([e,x])=>`<p>${badge(e)}<br>${x.map(b=>`<span class="ficha ${/day/i.test(b[2])?"duda":"out"}">${esc(b[0])} · ${esc(b[2])}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")||"<p>Sin datos de lesionados para este partido.</p>"}</details>`;
+ return `<details id="nhl-bajas"><summary>Lesionados (${filas.reduce((s,[,x])=>s+x.length,0)})</summary><p class="rango">No cambian el pronóstico del partido. En Jugadores se quitan los que no juegan.</p>${filas.map(([e,x])=>`<p>${badge(e)}<br>${x.map(b=>`<span class="ficha ${/day/i.test(b[2])?"duda":"out"}">${esc(b[0])} · ${esc(b[2])}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")||"<p>Sin datos de lesionados para este partido.</p>"}</details>`;
 }
 const avisos=j=>j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
 function vistaPartido(j){
@@ -171,9 +183,57 @@ function vistaPeriodos(j){
  <div class="panel"><h3>Quién gana el ${n}º periodo</h3><div class="tres${tres.activo?"":" apagado"}">${cajas}</div>${tres.activo?"":'<p class="rango">Apagado: aquí Duela no le gana al promedio de la liga.</p>'}</div>`
  +captura(j,n)+`<div class="panel"><h3>Mercados del ${n}º periodo</h3>${tablaMercados(j,n)}</div>`;
 }
+const STAT={tiros:"Tiros a puerta",goles:"Goles",asistencias:"Asistencias",puntos:"Puntos",bloqueos:"Tiros bloqueados",hits:"Hits",atajadas:"Atajadas"};
+const quien=(d,id)=>d.porteros[id]||d.lista.find(x=>x.id===id);
+const desde=p=>((1+datos.ajustes.margen_momio)/p).toFixed(2);
+const cabeza=(x,extra)=>`${badge(x.e)} <b>${esc(x.n)}</b>${x.duda?' <em class="ficha duda">día a día</em>':""}${extra||""}`;
+function tarjetas(d){
+ if(!d.candidatos.length)return '<p class="rango">Ningún candidato cumple en este partido.</p>';
+ return d.candidatos.map(c=>{const x=quien(d,c.id),mu=c.stat==="atajadas"?x.mu:x.mu[c.stat];
+  return `<div class="lin"><div class="cab"><span>${cabeza(x)}</span><b>${pc(c.p)}</b></div><p>${c.lado==="mas"?"Más":"Menos"} de ${c.linea} · ${STAT[c.stat].toLowerCase()}</p><p class="rango">Proyección ${n2(mu)}${x.prom?` · últimos 10: ${n2(x.prom[c.stat])}`:""} · momio justo ${justo(c.p)} · <b>paga bien desde ${desde(c.p)}</b></p></div>`}).join("");
+}
+function anotadores(d){
+ return `<div class="scroll"><table class="tramos"><tr><th>Jugador</th><th>Anota</th><th>Justo</th><th>Desde</th></tr>${d.anotadores.map(id=>{const x=quien(d,id),p=x.s.goles[0];return `<tr><td>${cabeza(x)}</td><td>${pc(p)}</td><td>${justo(p)}</td><td>${desde(p)}</td></tr>`}).join("")}</table></div>`;
+}
+function contraPromedio(d){
+ if(!d.diferencias.length)return '<p class="rango">Nadie se aleja mucho de su promedio.</p>';
+ return d.diferencias.map(c=>{const x=quien(d,c.id),sube=x.mu[c.stat]>x.prom[c.stat];
+  return `<div class="lin"><div class="cab"><span>${cabeza(x)}</span><b>${sube?"▲":"▼"}</b></div><p>${STAT[c.stat]}: Duela ${n2(x.mu[c.stat])} · últimos 10: ${n2(x.prom[c.stat])}</p><p class="rango">Minutos esperados ${n1(x.min)} (últimos 10: ${n1(x.min10)})</p></div>`}).join("");
+}
+function miLinea(j,d){
+ const b=borrador[j.id+"|jug"]||{};
+ const todos=[...d.lista.map(x=>[x.id,x]),...Object.entries(d.porteros)].sort((a,c)=>(a[1].e+a[1].n).localeCompare(c[1].e+c[1].n));
+ if(!todos.length)return null;
+ const[id,x]=todos.find(a=>a[0]===b.jugador)||todos[0],stats=Object.keys(x.s);
+ const stat=stats.includes(b.stat)?b.stat:stats[0],lado=b.lado==="menos"?"menos":"mas";
+ return{id,x,stat,lado,todos,stats,linea:b.linea??"",momio:b.momio??""};
+}
+function resLinea(j){
+ const c=miLinea(j,j.jugadores),t=String(c.linea).trim().replace(",","."),l=Number(t);
+ if(!t||!(l>=0)||(2*l)%1)return '<p class="rango">Escribe la línea (ejemplo 2.5).</p>';
+ const r=deJugador(c.x.s[c.stat],l,c.lado),efectiva=r.p/(1-r.empate),m=momioDe(c.momio),mu=c.stat==="atajadas"?c.x.mu:c.x.mu[c.stat];
+ let s=`<p><b>${pc(r.p)}</b> de ganar${r.empate?` · ${pc(r.empate)} de empate (se devuelve)`:""}</p><p class="rango">Proyección ${n2(mu)} · momio justo ${justo(efectiva)}${efectiva>0?" · paga bien desde "+((r.empate?1+datos.ajustes.margen_momio-r.empate:1+datos.ajustes.margen_momio)/r.p).toFixed(2):""}</p>`;
+ if(!m)return s+`<p class="rango">${c.momio?"El momio debe ser mayor que 1.":"Escribe el momio para ver si conviene."}</p>`;
+ const v=juicioJugador(r,m,datos.calibradas[c.stat+" "+l],datos.ajustes);
+ return s+`<p class="nfl-v ${v[0]}">${v[1]}</p>`;
+}
+function revisarLinea(j){
+ const c=miLinea(j,j.jugadores);if(!c)return "";
+ const sel=(k,ops,v)=>`<select data-nh="j-${k}">${ops.map(([a,t])=>`<option value="${esc(a)}"${a===v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+ const caja=(k,v,ej)=>`<input data-nh="j-${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ej}" value="${esc(v)}">`;
+ return `<div class="panel"><h3>Revisar mi línea</h3><div class="arriba dos"><label>Jugador${sel("jugador",c.todos.map(([id,x])=>[id,x.e+" · "+x.n+(x.duda?" (día a día)":"")]),c.id)}</label><label>Estadística${sel("stat",c.stats.map(k=>[k,STAT[k]]),c.stat)}</label><label>Lado${sel("lado",[["mas","Más de"],["menos","Menos de"]],c.lado)}</label><label>Línea${caja("linea",c.linea,"2.5")}</label><label>Momio${caja("momio",c.momio,"1.91")}</label></div><div id="nhl-jres">${resLinea(j)}</div><p class="rango">No se guarda. No hay ventaja demostrada.</p></div>`;
+}
 function vistaJugadores(j){
- const filas=lado=>j.porteros[lado].opciones.filter(o=>o.id!=null).map(o=>`<tr><td>${badge(j[lado])} ${esc(o.nombre)}${o.baja?" · lesionado":""}</td><td>${o.aperturas}</td><td>${o.atajadas==null?"—":(100*o.atajadas).toFixed(1)+"%"}</td></tr>`).join("");
- return `<p class="nota">Las proyecciones de jugador ya se calculan y examinan (H5, con Modelo_NHL.cmd), pero todavía no se muestran aquí: faltan sus probabilidades (H6) y los picks (H7).</p><div class="panel"><h3>Porteros esta temporada</h3><div class="scroll"><table class="tramos"><tr><th>Portero</th><th>Aperturas</th><th>Atajadas</th></tr>${filas("visita")}${filas("local")}</table></div></div>`+bajas(j);
+ const d=j.jugadores,filas=lado=>j.porteros[lado].opciones.filter(o=>o.id!=null).map(o=>`<tr><td>${badge(j[lado])} ${esc(o.nombre)}${o.baja?" · lesionado":""}</td><td>${o.aperturas}</td><td>${o.atajadas==null?"—":(100*o.atajadas).toFixed(1)+"%"}</td></tr>`).join("");
+ const porteros=`<div class="panel"><h3>Porteros esta temporada</h3><div class="scroll"><table class="tramos"><tr><th>Portero</th><th>Aperturas</th><th>Atajadas</th></tr>${filas("visita")}${filas("local")}</table></div></div>`;
+ if(!d)return avisos(j)+'<p class="nota">No hay datos de jugadores. Corre Actualizar.cmd.</p>'+porteros;
+ let s=avisos(j);
+ if(!(j.visita in j.bajas&&j.local in j.bajas))s+='<p class="nota">Falta la lista de lesionados de algún equipo: confirma que el jugador juega.</p>';
+ if(d.confusos.length)s+=`<p class="nota">No pude distinguir a estos lesionados (no se quitaron): ${esc(d.confusos.join(", "))}.</p>`;
+ if(empezo(j))s+='<p class="nota">El partido ya empezó.</p>';
+ else s+=`<div class="panel"><h3>Candidatos de alta probabilidad</h3><p class="rango">No son picks: no hay línea ni momio real. Compara con tu casa y apuesta solo si la línea es igual y paga al menos lo indicado.</p>${tarjetas(d)}</div><div class="panel"><h3>Anotadores</h3>${anotadores(d)}<p class="rango">«Desde»: momio a partir del cual convendría según Duela.</p></div><div class="panel"><h3>Distinto a su promedio</h3>${contraPromedio(d)}</div>`+revisarLinea(j);
+ s+=porteros+`<p class="rango">Se quitaron ${d.fuera.length} lesionados. Duela no sabe quién quedará fuera de la alineación ni reparte los minutos de los ausentes.</p>`;
+ return s+bajas(j);
 }
 function nombreMercado(k){
  const p=/^p(\d)_(.*)$/.exec(k),x=p?p[2]:k;
@@ -238,6 +298,10 @@ raiz.addEventListener("input",ev=>{
   const lado=ev.target.dataset.lado,o=j.porteros[lado].opciones[+ev.target.value];
   escribir("duela_nhl_porteros",j.id,Object.assign({},leer("duela_nhl_porteros")[j.id],{[lado]:String(o.id)}));
   const y=scrollY;pintar();scrollTo(0,y);
+ }else if(k&&k.startsWith("j-")&&j.jugadores){
+  const id=j.id+"|jug",campo=k.slice(2);borrador[id]=Object.assign({},borrador[id],{[campo]:ev.target.value});
+  if(campo==="jugador"||campo==="stat"){const y=scrollY;pintar();scrollTo(0,y)}
+  else document.getElementById("nhl-jres").innerHTML=resLinea(j);
  }else if(k==="apuesta"||k==="momio"){
   const id=j.id+"|"+seccion();borrador[id]=Object.assign({},borrador[id],{[k]:ev.target.value});
   document.getElementById("nhl-res").innerHTML=resultado(j,seccion());
