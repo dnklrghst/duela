@@ -291,3 +291,10 @@
   NO probado: ESPN, football-data, Windows.
 - Falta: que el usuario mande las líneas SOCCER nuevas y datos/soccer_muestra_espn.json. Con football-data, los
   huecos de Liga MX 2025-26 y Argentina 2025 sí se llenan (salida del usuario). Sigue: S2 (modelo de goles).
+
+## Soccer S1: confirmado en la compu del usuario (26 dic 2026)
+- ESPN responde: 64 líneas guardadas. football-data responde. Esquinas: Liga MX 2,435 y Argentina 2,680 partidos.
+- Tres nombres más emparejados. Tiempo extra de Argentina (open-matchday) se cambia por el marcador de 90 minutos.
+- Pendiente: alineaciones aún sin ver (0). Descanso de MX y ARG sigue corto (315 y 206). Vélez - Belgrano
+  (20 nov 2026) queda dudoso: ninguna fuente da el 1-1 que sugieren los minutos. Partidos con tiempo extra
+  sin diferencia de marcador conservan estadísticas de 120 minutos (revisar en S3 y S6).

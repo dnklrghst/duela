@@ -32,7 +32,7 @@ Chiapas
 Dorados de Sinaloa
 Leones Negros
 Lobos BUAP
-Monarcas
+Monarcas|Club Atlético Morelia
 Veracruz
 """,
     "ARG": """
@@ -52,7 +52,7 @@ Estudiantes de La Plata|Estudiantes L.P.|Estudiantes
 Estudiantes de Río Cuarto|Estudiantes Rio Cuarto
 Gimnasia (Mendoza)|Gimnasia y Esgrima (Mendoza)
 Gimnasia La Plata|Gimnasia L.P.|Gimnasia de La Plata
-Godoy Cruz
+Godoy Cruz|Godoy Cruz Antonio Tomba
 Huracán
 Independiente
 Independiente Rivadavia|Ind. Rivadavia
@@ -64,7 +64,7 @@ Racing Club
 River Plate
 Rosario Central
 San Lorenzo
-San Martín de San Juan|San Martin S.J.
+San Martín de San Juan|San Martin S.J.|San Martín (San Juan)
 Sarmiento (Junín)|Sarmiento Junin|Sarmiento de Junín|Sarmiento
 Talleres (Córdoba)|Talleres Cordoba|Talleres de Córdoba|Talleres
 Tigre

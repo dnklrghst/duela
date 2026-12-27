@@ -141,6 +141,17 @@ class Historial(unittest.TestCase):
         self.assertTrue((self.tmp / "datos" / "soccer_historial_viejo.sqlite").exists())
         self.assertEqual(self.filas("SELECT name FROM sqlite_master WHERE name='marca'"), [])
 
+    def test_tiempo_extra_no_cuenta(self):
+        db = h.abrir(self.tmp)
+        self.addCleanup(db.close)
+        base = dict({c: None for c in h.DATOS}, liga="ARG", fecha="2026-05-13", local="Rosario Central",
+                    visita="Racing Club")
+        for _ in range(2):
+            h.guardar(db, [dict(base, goles_local=2, goles_visita=1, esquinas_local=3)], "open-matchday")
+            h.guardar(db, [dict(base, goles_local=1, goles_visita=1)], "football-data")
+        self.assertEqual(db.execute("SELECT goles_local, goles_visita, esquinas_local FROM partidos").fetchall(),
+                         [(1, 1, None)])
+
     def test_temporadas(self):
         self.assertEqual(h.temporada("ENG1", "2020-08-01"), 2019)
         self.assertEqual(h.temporada("MX", "2026-07-17"), 2026)

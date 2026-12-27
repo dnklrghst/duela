@@ -273,6 +273,14 @@ def guardar(db, partidos, fuente):
                     otra = next(f for f in fuentes if f != fuente)
                     db.execute("INSERT OR REPLACE INTO diferencias VALUES(?,?,?,?,?,?,?,?)",
                                llave + (otra, "%d-%d" % a, fuente, "%d-%d" % b))
+            # open-matchday suma el tiempo extra; football-data da 90 minutos. Si trae menos goles, manda ese
+            # marcador y las estadísticas de 120 minutos se dejan vacías.
+            if (fuente == "football-data" and "open-matchday" in fuentes and None not in a + b and a != b
+                    and b[0] <= a[0] and b[1] <= a[1]):
+                final = dict(zip(DATOS, nuevo))
+                final["goles_local"], final["goles_visita"] = b
+                final.update({"%s_%s" % (c, lado): None for c in ESTADISTICAS for lado in LADOS})
+                nuevo = [final[c] for c in DATOS]
             db.execute("UPDATE partidos SET %s,prioridad=?,fuentes=?%s" % (",".join(c + "=?" for c in DATOS), donde),
                        nuevo + [min(rango, mejor), ",".join(fuentes)] + list(llave))
         if "original" in p:
