@@ -69,6 +69,11 @@ class Calificar(unittest.TestCase):
         self.assertAlmostEqual(ganador["retorno"], 400.0)   # solo la local paga de más, a 5.00, y gana
         self.assertGreater(ganador["cierre"], 0)            # el cierre se movió hacia la local
         self.assertEqual(pg.generar(tmp, AHORA)["ventaja"]["partidos"], 1)
+        # con otra foto de la línea ya movida, el movimiento se sigue contando desde la primera
+        pg.generar(tmp, AHORA.replace(hour=23))
+        ganador = v.medir(tmp)[0]["apuestas"]["Ganador"]
+        self.assertEqual(ganador["con_cierre"], 1)
+        self.assertGreater(ganador["cierre"], 0)
 
 
 if __name__ == "__main__":

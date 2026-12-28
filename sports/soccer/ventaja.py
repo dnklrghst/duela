@@ -130,6 +130,28 @@ def _ultima_foto(live, pid, inicio):
     return None
 
 
+def _movimientos(live, pid, inicio, par, liga, margen):
+    """{tipo: [puntos]}: desde la PRIMERA foto con línea hasta la línea final. Positivo = se movió hacia Duela."""
+    revisado = live.execute("SELECT visto_antes FROM partidos WHERE id=?", (pid,)).fetchone()[0]
+    cierre = _lineas(live, pid, inicio.isoformat(timespec="seconds"))
+    if not revisado or not cierre or not (
+            0 <= (inicio - datetime.fromisoformat(revisado)).total_seconds() <= MINUTOS_CIERRE * 60):
+        return {}
+    for visto, datos in live.execute("SELECT visto,datos FROM fotos WHERE partido=? ORDER BY visto", (pid,)):
+        linea = datetime.fromisoformat(visto) < inicio and _lineas(live, pid, visto)
+        if not linea:
+            continue
+        f, sale = json.loads(datos), {}
+        rho = f.get("rho", par["goles"]["ligas"].get(liga, {}).get("modelo", {}).get("rho", 0.0))
+        mat = m.matriz(*f["goles"], rho)
+        finales = opciones(cierre, mat)
+        for (tipo, i), (momio, todos, valor, gana, devuelve) in opciones(linea, mat).items():
+            if gana * momio + devuelve - 1 >= margen and (tipo, i) in finales and finales[tipo, i][2] == valor:
+                sale.setdefault(tipo, []).append(sin_margen(finales[tipo, i][1], i) - sin_margen(todos, i))
+        return sale
+    return {}
+
+
 def _real(hist, liga, inicio, local, visita):
     """El partido ya jugado en el historial (la fecha local puede diferir un día de la de UTC)."""
     dias = [(inicio.date() + timedelta(days=d)).isoformat() for d in (-1, 0, 1)]
@@ -224,7 +246,7 @@ def medir(raiz, par=None):
                   (("goles", "parametros.json"), ("esq", "parametros_esquinas.json"),
                    ("mk", "parametros_mercados.json"))}
     live, hist = r.abrir(raiz), historial.abrir(raiz)
-    casos, apuestas, proyecciones = {}, {}, {}
+    casos, apuestas, proyecciones, movidas = {}, {}, {}, {}
     fotografiados = partidos = 0
     try:
         if not live.execute("SELECT 1 FROM sqlite_master WHERE name='fotos'").fetchone():
@@ -284,17 +306,12 @@ def medir(raiz, par=None):
             linea = _lineas(live, pid, visto)
             if not linea:
                 continue
-            cierre = _lineas(live, pid, inicio.isoformat(timespec="seconds"))
-            if cierre and (inicio - datetime.fromisoformat(cierre["visto"])).total_seconds() > MINUTOS_CIERRE * 60:
-                cierre = None
-            finales = opciones(cierre, mat) if cierre else {}
             for (tipo, i), (momio, todos, valor, gana, devuelve) in opciones(linea, mat).items():
                 if gana * momio + devuelve - 1 < conf["margen_momio"]:
                     continue
-                mov = None
-                if (tipo, i) in finales and finales[tipo, i][2] == valor:  # positivo = se movió hacia Duela
-                    mov = sin_margen(finales[tipo, i][1], i) - sin_margen(todos, i)
-                apuestas.setdefault(tipo, []).append((dia, ganancia(tipo, i, valor, momio, a, b), mov))
+                apuestas.setdefault(tipo, []).append((dia, ganancia(tipo, i, valor, momio, a, b)))
+            for tipo, x in _movimientos(live, pid, inicio, par, liga, conf["margen_momio"]).items():
+                movidas.setdefault(tipo, []).extend(x)
         candidatos = calificar_candidatos(live, hist)
     finally:
         hist.close()
@@ -304,9 +321,9 @@ def medir(raiz, par=None):
         return {"n": len(v), "dicho": round(100 * sum(x[1] for x in v) / len(v), 1),
                 "paso": round(100 * sum(x[2] for x in v) / len(v), 1)}
 
-    def apostado(v):
+    def apostado(tipo, v):
         v = sorted(v, key=lambda x: x[0])
-        movs = [x[2] for x in v if x[2] is not None]
+        movs = movidas.get(tipo, [])
         return {"n": len(v), "retorno": round(100 * sum(x[1] for x in v) / len(v), 1),
                 "cierre": round(100 * sum(movs) / len(movs), 1) if movs else None, "con_cierre": len(movs),
                 "estado": compuerta([(x[0], x[1]) for x in v])}
@@ -331,7 +348,7 @@ def medir(raiz, par=None):
                         if not k.startswith(("1t ", "2t ")) and k not in ("tres", "ambos")}, conf)
     return ({"candidatos": candidatos, "partidos": partidos, "fotografiados": fotografiados, "minimo": APUESTAS_MIN,
              "mercados": {k: grupo(v) for k, v in casos.items()},
-             "apuestas": {k: apostado(v) for k, v in apuestas.items()}, "ligas": ligas,
+             "apuestas": {k: apostado(k, v) for k, v in apuestas.items()}, "ligas": ligas,
              "correcciones": activas, "casos_min": conf["aprender_casos"],
              "fechas_min": conf["aprender_fechas"]}, activas)
 

@@ -86,6 +86,32 @@ def _ultima(db, tabla, partido, inicio):
     return None
 
 
+def _movimientos(live, pid, inicio, margen):
+    """{tipo: [puntos]}: desde la PRIMERA foto con línea hasta la línea final. Positivo = se movió hacia Duela."""
+    primera = None
+    for visto, datos in live.execute("SELECT visto,datos FROM fotos WHERE partido=? ORDER BY visto", (pid,)):
+        d = json.loads(datos)
+        if datetime.fromisoformat(visto) < inicio and d.get("linea"):
+            primera = d
+            break
+    revisado = live.execute("SELECT visto_antes FROM partidos WHERE id=?", (pid,)).fetchone()[0]
+    cierre = pg.linea_de(live, pid)
+    if not primera or not cierre or not revisado:
+        return {}
+    revisado, visto = datetime.fromisoformat(revisado), datetime.fromisoformat(cierre["visto"])
+    if not 0 <= (inicio - revisado).total_seconds() <= MINUTOS_CIERRE * 60 or visto >= inicio:
+        return {}
+    final = {(t, mk, j): x for t, mk, j, _, x in opciones_de_linea(cierre)}
+    sale = {}
+    for tipo, k, i, momio, par in opciones_de_linea(primera["linea"]):
+        p = primera["p"].get(k)
+        if p is None or (tipo, k, i) not in final or (p if i == 0 else 1 - p) * momio - 1 < margen:
+            continue
+        x = final[tipo, k, i]
+        sale.setdefault(tipo, []).append(pg.sin_margen(x[i], x[1 - i]) - pg.sin_margen(par[i], par[1 - i]))
+    return sale
+
+
 def _reales(hist, game_id):
     """{id: {estadística: lo que hizo}} de quienes jugaron."""
     salida = {}
@@ -107,7 +133,7 @@ def medir(raiz, prob=None):
     conf = dict(AJUSTES, **{k: v for k, v in pg.ajustes_de(raiz).items() if k in AJUSTES})
     prob = prob or json.loads(pj.PARAMETROS.read_text(encoding="utf-8"))
     hist, live = historial.abrir(raiz), r.abrir(raiz)
-    casos, mercado, apuestas, candidatos, cache = {}, {}, {}, {}, {}
+    casos, mercado, apuestas, candidatos, cache, movidas = {}, {}, {}, {}, {}, {}
     partidos = anulados = 0
     try:
         live.executescript(pg.ESQUEMA_FOTOS + picks.ESQUEMA)
@@ -135,11 +161,6 @@ def medir(raiz, prob=None):
                         mercado.setdefault(k, []).append((fecha, p if lado else 1 - p, (salio[k] == 0) == lado))
                 linea = foto.get("linea")
                 if linea:
-                    cierre = None
-                    visto = live.execute("SELECT MAX(visto) FROM lineas WHERE partido=? AND visto<?",
-                                         (pid, inicio.isoformat(timespec="seconds"))).fetchone()[0]
-                    if visto and (inicio - datetime.fromisoformat(visto)).total_seconds() <= MINUTOS_CIERRE * 60:
-                        cierre = pg.linea_de(live, pid)
                     for tipo, k, i, momio, par in opciones_de_linea(linea):
                         p = foto["p"].get(k)
                         if p is None:
@@ -147,12 +168,9 @@ def medir(raiz, prob=None):
                         p = p if i == 0 else 1 - p
                         if p * momio - 1 < conf["margen_momio"]:
                             continue
-                        final = {(t, mk, j): x for t, mk, j, _, x in opciones_de_linea(cierre)} if cierre else {}
-                        mov = None
-                        if (tipo, k, i) in final:   # positivo = la línea se movió hacia Duela
-                            x = final[tipo, k, i]
-                            mov = pg.sin_margen(x[i], x[1 - i]) - pg.sin_margen(par[i], par[1 - i])
-                        apuestas.setdefault(tipo, []).append((fecha, momio - 1 if salio[k] == i else -1.0, mov))
+                        apuestas.setdefault(tipo, []).append((fecha, momio - 1 if salio[k] == i else -1.0))
+            for tipo, x in _movimientos(live, pid, inicio, conf["margen_momio"]).items():
+                movidas.setdefault(tipo, []).extend(x)
             jug = _ultima(live, "fotos_jugadores", pid, inicio)
             if not jug:
                 continue
@@ -161,7 +179,6 @@ def medir(raiz, prob=None):
             proyectados += [(i, {"atajadas": x[1]}) for i, x in jug["porteros"].items()]
             for i, mus in proyectados:
                 if i not in reales:
-                    anulados += "atajadas" not in mus   # los porteros suplentes no son "no jugó"
                     continue
                 for stat, mu in mus.items():
                     if stat not in reales[i]:
@@ -174,6 +191,7 @@ def medir(raiz, prob=None):
                             (fecha, cache[clave], reales[i][stat] > linea))
             for c in jug["candidatos"]:
                 real = reales.get(c["id"], {}).get(c["stat"])
+                anulados += c["id"] not in reales
                 if real is not None:
                     salio = real > c["linea"] if c["lado"] == "mas" else real < c["linea"]
                     candidatos.setdefault(c["stat"], []).append((fecha, c["p"], salio))
@@ -185,17 +203,17 @@ def medir(raiz, prob=None):
         return {"n": len(v), "dicho": round(100 * sum(x[1] for x in v) / len(v), 1),
                 "paso": round(100 * sum(x[2] for x in v) / len(v), 1)}
 
-    def apostado(v):
-        movs = [x[2] for x in v if x[2] is not None]
+    def apostado(tipo, v):
+        movs = movidas.get(tipo, [])
         return {"n": len(v), "retorno": round(100 * sum(x[1] for x in v) / len(v), 1),
                 "cierre": round(100 * sum(movs) / len(movs), 1) if movs else None, "con_cierre": len(movs),
-                "estado": compuerta([(f, g) for f, g, _ in v])}
+                "estado": compuerta(v)}
 
     activas = aprender(casos, conf)
     todos = [x for v in candidatos.values() for x in v]
     return ({"partidos": partidos, "anulados": anulados, "minimo": APUESTAS_MIN,
              "mercados": {k: grupo(v) for k, v in mercado.items()},
-             "apuestas": {k: apostado(v) for k, v in apuestas.items()},
+             "apuestas": {k: apostado(k, v) for k, v in apuestas.items()},
              "candidatos": {k: grupo(v) for k, v in candidatos.items()},
              "total_candidatos": grupo(todos) if todos else None,
              "correcciones": activas, "casos_min": conf["aprender_casos"],

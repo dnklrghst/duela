@@ -17,6 +17,8 @@ def montar(raiz, foto, resultado=(2, 1), lineas=(), visto="2026-12-20T10:00:00+0
     db.executescript(pagina.ESQUEMA_FOTOS)
     db.execute("INSERT INTO partidos(id,liga,inicio,local,visita,estado) VALUES('1','ENG1',?,'A','B','pre')", (INICIO,))
     db.execute("INSERT INTO fotos VALUES('1',?,?)", (visto, json.dumps(foto)))
+    if lineas:
+        db.execute("UPDATE partidos SET visto_antes=? WHERE id='1'", (lineas[-1][0],))
     for cuando, x in lineas:
         db.execute("INSERT INTO lineas(partido,visto,%s) VALUES(%s)" % (",".join(r.CAMPOS), ",".join("?" * 11)),
                    ["1", cuando] + [x.get(c) for c in r.CAMPOS])
@@ -45,6 +47,19 @@ class Ventaja(unittest.TestCase):
         total = res["apuestas"]["Total"]
         self.assertEqual((total["n"], total["retorno"], total["estado"]), (1, 150.0, "en sombra"))
         self.assertGreater(total["cierre"], 0)  # la línea se movió hacia Duela
+
+    def test_el_movimiento_cuenta_desde_la_primera_foto(self):
+        linea = {"total": 2.5, "precio_over": 150, "precio_under": -180}
+        cierre = dict(linea, precio_over=120, precio_under=-140)
+        foto = {"goles": [2.0, 1.2], "esq": None, "rho": 0.0}
+        with tempfile.TemporaryDirectory() as raiz:
+            montar(raiz, foto, lineas=[("2026-12-20T09:00:00+00:00", linea), ("2026-12-20T19:00:00+00:00", cierre)])
+            db = r.abrir(raiz)
+            db.execute("INSERT INTO fotos VALUES('1','2026-12-20T19:00:00+00:00',?)", (json.dumps(foto),))
+            db.commit()
+            db.close()
+            total = v.medir(raiz)[0]["apuestas"]["Total"]
+        self.assertGreater(total["cierre"], 0)
 
     def test_sin_resultado_o_con_foto_tardia_no_califica(self):
         for resultado, visto, fotografiados in ((None, "2026-12-20T10:00:00+00:00", 1),

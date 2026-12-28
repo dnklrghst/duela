@@ -277,7 +277,7 @@ function calificados(){
  let s=titulo+`<p class="rango">${v.partidos} partidos calificados de ${v.fotografiados} pronósticos guardados.</p>${de("goles","Goles")}${de("esquinas","Esquinas")}</div>`;
  const ap=Object.entries(v.apuestas),validas=ap.filter(([,x])=>x.estado==="validada").map(([k])=>k),signo=x=>x==null?"—":(x>0?"+":"")+x;
  s+=`<div class="panel"><h3>¿Hay ventaja?</h3><p><b>${validas.length?"Validada solo en: "+validas.map(esc).join(", "):"No hay ninguna ventaja comprobada."}</b></p>`;
- s+=ap.length?tabla(["Apuesta simulada","Casos","Retorno %","Estado"],ap.map(([k,x])=>[esc(k),x.n,signo(x.retorno),x.estado])):'<p class="rango">Ninguna apuesta simulada todavía.</p>';
+ s+=ap.length?tabla(["Apuesta simulada","Casos","Retorno %","Hacia Duela","Estado"],ap.map(([k,x])=>[esc(k),x.n,signo(x.retorno),signo(x.cierre),x.estado])):'<p class="rango">Ninguna apuesta simulada todavía.</p>';
  s+=`<p class="rango">1 unidad donde Duela decía que la línea publicada pagaba de más, en todas las ligas. Se valida con ${v.minimo} casos y ganancia demostrada. De esquinas y tarjetas no hay líneas guardadas: ahí no se puede medir.</p></div>`;
  const n=Object.keys(v.correcciones).length;
  return s+`<div class="panel"><h3>Todas las ligas: dijo y pasó</h3><details><summary>Ver por mercado</summary>${tabla(["Mercado","Casos","Dijo","Pasó"],Object.entries(v.mercados).map(([k,x])=>[esc(nombreCalificado(k)),x.n,n1(x.dicho)+"%",n1(x.paso)+"%"]))}</details><p class="rango">${n?n+" mercados con corrección aprendida.":`Sin correcciones aprendidas: hacen falta ${v.casos_min} casos en ${v.fechas_min} fechas y que la corrección demuestre mejorar.`}</p></div>`;

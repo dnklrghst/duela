@@ -426,3 +426,9 @@
 - NFL, NHL y Soccer ya lo hacían (línea vista <=180 min antes). NBA ahora igual (tabla linea_final) y también para
   las recomendaciones de total, spread y equipo. Picks de jugador: sin línea real, no se comparan.
 - Partidos NBA anteriores a esto quedan sin línea final. NO probado en Windows. Sigue: A5.
+
+## A5: revisión de Soccer y NHL (28-dic-2026)
+- Error corregido (afecta lo dicho en A4): en NHL y Soccer la línea "publicada" para el movimiento era la última foto,
+  o sea casi la final, y salía 0. Ahora se mide desde la primera foto. Retorno y compuerta sin cambios.
+- NHL: "no jugó" contaba a todos los proyectados; ahora solo candidatos.
+- Modelos sin cambios: pocos casos. Soccer: 0 de 83 candidatos calificados; si sigue así tras el 30-dic, revisar.
