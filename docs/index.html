@@ -441,6 +441,8 @@ let filtro="alta",todos=false;
 const SECC={total:"Total del partido",spread:"Spread",equipo:"Puntos por equipo",alta:"Jugadores · alta probabilidad",oportunidad:"Jugadores · oportunidad"};
 const porque=x=>`${x.favor.length?`<p><small><b>A favor:</b> ${x.favor.map(esc).join(" · ")}</small></p>`:'<p><small>Sin argumentos claros a favor.</small></p>'}${x.contra.length?`<p><small><b>En contra:</b> ${x.contra.map(esc).join(" · ")}</small></p>`:""}`;
 const APOYO={fuerte:"🟢 apoyo fuerte",media:"🟡 apoyo medio",floja:"⚪ apoyo flojo"};
+// Alta probabilidad: en capturas reales las casas pagaron como si fuera ~9.5 puntos más probable. Las demás coinciden con momio_min.
+const momioAprox=c=>c.seccion==="alta"?Math.max(1.01,1/Math.min(.99,c.p+.095)):c.momio_min;
 const filaReco=xs=>`<div class="reco">${xs[0].partido?`<small>${esc(xs[0].partido)}</small>`:""}${xs.map(x=>`<div class="rl"><b>${esc(x.texto)}</b><span>${Math.round(x.p*100)}%</span></div>`).join("")}<details><summary>${APOYO[xs[0].nivel]} · Por qué</summary>${porque(xs[0])}</details></div>`;
 function recomendacion(p){
  const l=p.recomienda||[];if(!l.length||p.estado!=="pre")return "";
@@ -492,7 +494,7 @@ function panelReco(){
 }
 function tarjetaPick(c){
  const h=c.historial||[],puntos=h[1]?Array.from({length:h[1]},(_,i)=>`<i${i<h[0]?' class="si"':""}></i>`).join(""):"";
- return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio mínimo <b>${c.momio_min.toFixed(2)}</b> · calidad <b>${c.calidad}</b></small></div></div>
+ return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio aprox. <b>${momioAprox(c).toFixed(2)}</b> · calidad <b>${c.calidad}</b></small></div></div>
  ${puntos?`<div class="puntos">${puntos}</div><small>Cumplió ${h[0]} de ${h[1]} partidos (el color cuenta aciertos, no el orden)</small>`:""}
  <div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}${c.contradice?"<em>⚠ no coincide con su historial</em>":""}</div>
  <details style="margin:8px 0 0;padding:8px 10px"><summary>Por qué</summary><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.</small></details></article>`;
