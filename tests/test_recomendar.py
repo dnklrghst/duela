@@ -23,6 +23,27 @@ class Recomendar(unittest.TestCase):
         self.assertGreater(spread["alta"]["linea"], spread["oportunidad"]["linea"])
         self.assertEqual(len([y for y in x if y["tipo"] == "equipo"]), 4)
 
+    def test_lo_que_no_suma_es_solo_dato(self):
+        f = fila()
+        f["equipos"] = {"BOS": {"ataque": 110, "defensa": 120, "lugar": {"ataque": 25}},
+                        "NY": {"ataque": 120, "defensa": 110, "lugar": {"ataque": 3}}}
+        sin = r.partido(fila())
+        con = r.partido(f)
+        for a, b in zip(sin, con):
+            self.assertEqual((a["texto"], a["fuerza"], a["favor"], a["contra"]),
+                             (b["texto"], b["fuerza"], b["favor"], b["contra"]))
+        self.assertTrue(all(y["datos"] for y in con if y["tipo"] in ("spread", "equipo")))
+
+    def test_sin_argumentos_decide_la_proyeccion(self):
+        f = fila()
+        f["descanso"] = {}
+        f["duela"] = dict(f["duela"], margen=3.5, margen_sin_bajas=3.5)   # Duela apenas a favor de la visita
+        spread = [y for y in r.spread(f, r.CFG)]
+        self.assertEqual({(y["equipo"], y["fuerza"]) for y in spread}, {("NY", 0.01)})
+        f["duela"]["local"] = 111.5   # la línea le da 112
+        local = [y for y in r.equipos(f, r.CFG) if y["equipo"] == "BOS"]
+        self.assertEqual({y["lado"] for y in local}, {"menos"})
+
     def test_sin_linea_no_falla(self):
         f = fila()
         f["linea"], f["mercado_margen"] = None, None

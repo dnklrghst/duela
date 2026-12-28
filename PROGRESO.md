@@ -399,3 +399,14 @@
 - Probado solo con temporadas inventadas; falta correrlo con los datos reales del usuario.
 - Sigue: ver PARA_OTRA_IA.md.
 - Alta probabilidad en la tarjeta muestra "Momio aprox." = 1/(p+0.095) (7 capturas reales; afinar con más).
+
+## A1: resultado aplicado (28-dic-2026)
+- NO SUMA: ataque propio (puntos de equipo, 47.2%) y mejor equipo en la temporada (spread, 49.5%). Ya no pesan.
+- AYUDA (jugadores): historial reciente, coincide con la probabilidad y minutos estables. Sin cambios; líneas estimadas.
+- Lo demás NO SE SABE: sin cambios. Sin argumentos, el lado lo decide Duela contra la línea.
+- Probado: pruebas de NBA. NO probado: Windows ni un Actualizar.cmd real. Sigue: A2.
+
+## A2: prueba de minutos preparada (28-dic-2026)
+- Probar_minutos.cmd (herramientas/probar_minutos.py) escribe datos/resultado_minutos.txt. No cambia la proyección.
+- Probado solo con datos inventados. Sigue: el usuario manda el archivo; activar en picks.simular solo lo que diga
+  SIRVE (y revisar que no empeoren los aciertos de picks).

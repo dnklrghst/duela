@@ -1,7 +1,8 @@
 """Recomendaciones: por partido, una opción por sección con sus argumentos; y las 5 mejores de la jornada.
 
 La base es la línea del mercado (se equivoca menos que Duela) y la proyección solo la mueve un poco. Los argumentos
-salen de datos ya calculados; si un dato falta, no se menciona. No demuestra ventaja contra las casas: por eso cada
+salen de datos ya calculados; si un dato falta, no se menciona. Los que en la prueba del 28-dic-2026 salieron NO SUMA
+(ataque propio y mejor equipo en la temporada) no pesan: van aparte en "datos". No demuestra ventaja contra las casas: por eso cada
 recomendación se guarda antes del partido y se califica.
 """
 import json
@@ -45,11 +46,12 @@ def _seguidas(fila, equipo):
     return bool(d) and not d.get("libres", 1)
 
 
-def _decidir(factores):
-    """factores: [(signo, peso, texto)]. Devuelve (signo elegido, a favor, en contra, fuerza)."""
+def _decidir(factores, desempate=1):
+    """factores: [(signo, peso, texto)]. Devuelve (signo elegido, a favor, en contra, fuerza).
+    desempate: lado que se usa si no hay ningún argumento."""
     suma = sum(s * w for s, w, _ in factores)
     if not suma:
-        suma = next((s for s, _, _ in factores if s), 1) * 0.01
+        suma = next((s for s, _, _ in factores if s), desempate) * 0.01
     lado = 1 if suma > 0 else -1
     favor = [t for s, _, t in factores if s == lado]
     contra = [t for s, _, t in factores if s == -lado]
@@ -127,6 +129,7 @@ def spread(fila, cfg):
     if _seguidas(fila, l) != _seguidas(fila, v):
         cansado = l if _seguidas(fila, l) else v
         f.append((-1 if cansado == l else 1, 1, "%s juega noches seguidas" % cansado))
+    datos = []
     neto = {}
     for eq in (l, v):
         e = (fila.get("equipos") or {}).get(eq) or {}
@@ -134,9 +137,9 @@ def spread(fila, cfg):
             neto[eq] = e["ataque"] - e["defensa"]
     if len(neto) == 2 and abs(neto[l] - neto[v]) >= 4:
         mejor = l if neto[l] > neto[v] else v
-        f.append((1 if mejor == l else -1, 1, "%s ha sido bastante mejor en la temporada (%+.1f contra %+.1f por cada "
-                  "100 posesiones)" % (mejor, neto[mejor], neto[v if mejor == l else l])))
-    lado, favor, contra, fuerza = _decidir(f)
+        datos.append("%s ha sido bastante mejor en la temporada (%+.1f contra %+.1f por cada 100 posesiones)"
+                     % (mejor, neto[mejor], neto[v if mejor == l else l]))
+    lado, favor, contra, fuerza = _decidir(f, 1 if d["margen"] >= (linea or 0) else -1)
     equipo = l if lado > 0 else v
     centro = lado * _centro(d["margen"], linea, cfg)   # margen esperado del equipo elegido
     salida = []
@@ -145,7 +148,7 @@ def spread(fila, cfg):
         p = _fi((centro + h) / cfg["sigma_margen"])
         salida.append({"seccion": s, "tipo": "spread", "equipo": equipo, "linea": h, "p": round(p, 3),
                        "momio_min": round((1 + cfg["margen_momio"]) / p, 2), "texto": "%s %+.1f" % (equipo, h),
-                       "favor": favor, "contra": contra, "fuerza": round(fuerza, 2),
+                       "favor": favor, "contra": contra, "datos": datos, "fuerza": round(fuerza, 2),
                        "nivel": _etiqueta(fuerza, favor)})
     return salida
 
@@ -156,7 +159,7 @@ def equipos(fila, cfg):
     salida = []
     for eq, rival, pts, signo in ((l, v, d["local"], 1), (v, l, d["visita"], -1)):
         linea = None if t is None or m is None else (t + signo * m) / 2
-        f = []
+        f, datos = [], []
         if linea is not None:
             _proyeccion(f, pts, linea, 3, "Duela le proyecta %.0f y la línea del partido le da %.0f" % (pts, linea))
         for equipo, dato, texto_mas, texto_menos in (
@@ -166,17 +169,20 @@ def equipos(fila, cfg):
             if not n:
                 continue
             bueno, malo = (n >= 21, n <= 10) if dato == "defensa" else (n <= 10, n >= 21)
-            if bueno:
-                f.append((1, 1, texto_mas % (equipo, n)))
-            elif malo:
-                f.append((-1, 1, texto_menos % (equipo, n)))
+            if not (bueno or malo):
+                continue
+            texto = (texto_mas if bueno else texto_menos) % (equipo, n)
+            if dato == "ataque":
+                datos.append(texto)
+            else:
+                f.append((1 if bueno else -1, 1, texto))
         if _seguidas(fila, eq):
             f.append((-1, 0.5, "%s juega noches seguidas" % eq))
-        lado, favor, contra, fuerza = _decidir(f)
+        lado, favor, contra, fuerza = _decidir(f, 1 if linea is None or pts >= linea else -1)
         for s, o in _opciones(_centro(pts, linea, cfg), cfg["sigma_equipo"], lado, cfg).items():
             salida.append(dict(o, seccion=s, tipo="equipo", equipo=eq, lado="más" if lado > 0 else "menos",
                                texto="%s %s de %s puntos" % (eq, "más" if lado > 0 else "menos", o["linea"]),
-                               favor=favor, contra=contra, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor)))
+                               favor=favor, contra=contra, datos=datos, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor)))
     return salida
 
 

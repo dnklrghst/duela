@@ -11,7 +11,7 @@ y activar un cambio solo si mejora.
 - [x] Rendimiento con resumen en español sencillo; lo técnico en "Ver detalles técnicos".
 
 ## Análisis, en este orden
-- [ ] A1. Probar los argumentos de sports/nba/recomendar.py (sus pesos son supuestos). Con las temporadas
+- [x] A1. Probar los argumentos de sports/nba/recomendar.py (sus pesos son supuestos). Con las temporadas
       guardadas en datos/: ¿cada argumento sube el porcentaje de aciertos? Quitar los que no. Corre en la PC del usuario.
 - [ ] A2. Mejorar la proyección de minutos (falla ~4.8 por jugador): descanso, palizas, cambios de rotación.
 - [ ] A3. Probabilidad conjunta de picks del mismo partido (avisar cuáles van ligados).

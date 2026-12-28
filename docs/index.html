@@ -439,7 +439,7 @@ const guardar=r=>{try{localStorage.setItem("duela_registro",JSON.stringify(r))}c
 function prob(c,L,lado){const S=k=>k<0?1000:k<c.k?1000:(c.s[k-c.k]??0),n=Math.floor(L),mas=S(n)/1000,emp=Number.isInteger(L)?(S(n-1)-S(n))/1000:0;return{p:lado==="más"?mas:Math.max(0,1-mas-emp),emp}}
 let filtro="alta",todos=false;
 const SECC={total:"Total del partido",spread:"Spread",equipo:"Puntos por equipo",alta:"Jugadores · alta probabilidad",oportunidad:"Jugadores · oportunidad"};
-const porque=x=>`${x.favor.length?`<p><small><b>A favor:</b> ${x.favor.map(esc).join(" · ")}</small></p>`:'<p><small>Sin argumentos claros a favor.</small></p>'}${x.contra.length?`<p><small><b>En contra:</b> ${x.contra.map(esc).join(" · ")}</small></p>`:""}`;
+const porque=x=>`${x.favor.length?`<p><small><b>A favor:</b> ${x.favor.map(esc).join(" · ")}</small></p>`:'<p><small>Sin argumentos claros a favor.</small></p>'}${x.contra.length?`<p><small><b>En contra:</b> ${x.contra.map(esc).join(" · ")}</small></p>`:""}${(x.datos||[]).length?`<p class="rango">Solo dato, no cuenta como apoyo: ${x.datos.map(esc).join(" · ")}</p>`:""}`;
 const APOYO={fuerte:"🟢 apoyo fuerte",media:"🟡 apoyo medio",floja:"⚪ apoyo flojo"};
 // Alta probabilidad: en capturas reales las casas pagaron como si fuera ~9.5 puntos más probable. Las demás coinciden con momio_min.
 const momioAprox=c=>c.seccion==="alta"?Math.max(1.01,1/Math.min(.99,c.p+.095)):c.momio_min;
