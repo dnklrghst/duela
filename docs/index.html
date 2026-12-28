@@ -176,6 +176,7 @@ main.en-soc>nav,main.en-soc>#cabeza,main.en-soc>section{display:none}
 #soccer tr.apagado td{opacity:.55}
 #soccer table.ap td,#soccer table.ap th{white-space:normal;padding-left:2px;padding-right:2px}#soccer table.ap td:first-child,#soccer table.ap th:first-child{text-align:left;width:52%}#soccer table.ap small{display:block}
 #soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}#soccer nav button{font-size:.62rem;padding-left:0;padding-right:0;min-width:0}
+.reco{border-top:1px solid var(--linea);padding:10px 0}.reco .rl{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.reco .rl span{font-weight:700}.reco details{margin:6px 0 0;padding:6px 10px}.sem{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.sem i{font-style:normal}
 </style>
 </head>
 <body>
@@ -396,7 +397,7 @@ function panelPicks(){
  const act=Object.entries(a.correcciones).filter(([,x])=>x.activa).map(([k])=>MER[k]||k);
  const NJ={min:"Minutos",pts:"Puntos",reb:"Rebotes",ast:"Asistencias"},err=Object.entries(a.jugadores);
  return `<div class="panel"><h3>¿Aciertan los picks?</h3><p><b>${t.ganados} de ${t.n}</b> (${pct(t)}%). Duela esperaba ${t.dicho}%.</p><div class="scroll"><table><tr><th>Tipo</th><th>Ganados</th><th>Real</th><th>Esperado</th></tr>${Object.entries(a.seccion).map(([k,g])=>fila(SEC[k]||k,g)).join("")}${Object.entries(a.mercado).map(([k,g])=>fila(MER[k]||k,g)).join("")}</table></div><p class="nota">${act.length?"Probabilidades corregidas con lo aprendido en: "+esc(act.join(", "))+".":`Aún no corrige nada: cada mercado pide ${a.minimo} picks en ${a.minimo_fechas} fechas y demostrar que mejora.`} Las líneas son estimadas por Duela, no de una casa: acertar no significa ganar dinero.${a.anulados?` Anulados (no jugó): ${a.anulados}.`:""}</p></div>`
- +(err.length?`<div class="panel"><h3>Error al proyectar jugadores</h3><div class="scroll"><table><tr><th>Dato</th><th>Falla en promedio</th><th>Sesgo</th></tr>${err.map(([k,x])=>`<tr><td>${NJ[k]}</td><td>${x.error}</td><td>${x.sesgo>0?"+":""}${x.sesgo}</td></tr>`).join("")}</table></div><p class="nota">Sesgo positivo: el jugador hizo más de lo proyectado.</p></div>`:"")
+ +(err.length?`<details><summary>Cuánto falla al proyectar jugadores</summary><div class="scroll"><table><tr><th>Dato</th><th>Falla en promedio</th><th>Sesgo</th></tr>${err.map(([k,x])=>`<tr><td>${NJ[k]}</td><td>${x.error}</td><td>${x.sesgo>0?"+":""}${x.sesgo}</td></tr>`).join("")}</table></div><p class="nota">Sesgo positivo: el jugador hizo más de lo proyectado.</p></details>`:"")
  +`<details><summary>Últimos picks calificados (${a.ultimos.length})</summary>${a.ultimos.map(u=>`<p>${u.gano?"✅":"❌"} ${esc(u.jugador)} ${esc(u.lado)} de ${u.linea} ${esc(MER[u.mercado]||u.mercado)}: hizo ${u.real} <span class="rango">${esc(u.partido)} · ${esc(u.dia)}</span></p>`).join("")}</details>`;
 }
 function porTipo(r){
@@ -409,13 +410,25 @@ function tarjeta(p){
  let s=`<div class="panel hero" style="--ev:${eq(v)[1]};--el:${eq(h)[1]}"><div class="meta"><span>${esc(hora(p))}${p.estado==="pre"?" CDMX":""}</span><span>${q?"Estimación":"Sin proyección"}</span></div><div class="marcador">${lado(v,"Visita",q&&q.visita)}<div class="centro">${q?`TOTAL<b>${n1(q.total)}</b>${Math.abs(q.margen)<.05?"Parejo":esc(q.margen>0?h:v)+" -"+n1(Math.abs(q.margen))}`:"VS"}</div>${lado(h,"Local",q&&q.local)}</div>`;
  if(q)s+=`<div class="gana"><span style="width:${100-q.prob_local}%">${100-q.prob_local}%</span><span style="width:${q.prob_local}%">${q.prob_local}%</span></div><div class="sub"><span>${esc(des(v))}</span><span>probabilidad de ganar</span><span>${esc(des(h))}</span></div>`;
  s+="</div>";
- if(q)s+=recomendacion(p)+queCambio(p)+`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
+ let bajas="";
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
- if(imp.length)s+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
- if(q&&q.quinteto)s+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
+ if(imp.length)bajas+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
+ if(q&&q.quinteto)bajas+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
  const n=Object.values(p.bajas||{}).reduce((a,x)=>a+x.length,0);
- return s+`<details><summary>Lesiones (${n})</summary>${Object.entries(p.bajas||{}).map(([e,x])=>`<p>${badge(e)}<br>${x.map(j=>`<span class="ficha ${/out/i.test(j.estado)?"out":"duda"}">${esc(j.jugador)} · ${esc(j.estado)}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")}</details>`;
+ bajas+=`<details><summary>Lesiones (${n})</summary>${Object.entries(p.bajas||{}).map(([e,x])=>`<p>${badge(e)}<br>${x.map(j=>`<span class="ficha ${/out/i.test(j.estado)?"out":"duda"}">${esc(j.jugador)} · ${esc(j.estado)}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")}</details>`;
+ const reco=recomendacion(p);
+ return s+secciones([["reco","Recomendación",reco],["lineas","Líneas",q?queCambio(p)+`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p):""],["equipos","Equipos",(q?estimadoEquipos(p)+equipos(p):"")+bajas],["cuartos","Cuartos",q?cuartos(p):""]]);
 }
+let seccionPartido="reco";
+function secciones(l){
+ const hay=l.some(([k,,h])=>k===seccionPartido&&h)?seccionPartido:(l.find(x=>x[2])||l[0])[0];
+ return `<div class="filtro">${l.map(([k,t])=>`<button data-sp="${k}" aria-pressed="${k===hay}">${t}</button>`).join("")}</div>`+l.map(([k,,h])=>`<div data-sec="${k}"${k===hay?"":" hidden"}>${h||'<div class="panel">Sin datos en esta sección: el partido ya empezó o falta actualizar.</div>'}</div>`).join("");
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("button[data-sp]");if(!b)return;seccionPartido=b.dataset.sp;
+ $("juego").querySelectorAll("button[data-sp]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("juego").querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==seccionPartido);
+});
 const MER={pts:"Puntos",reb:"Rebotes",ast:"Asistencias",tri:"Triples",pra:"Pts+Reb+Ast",pr:"Pts+Reb",pa:"Pts+Ast",ra:"Reb+Ast"};
 const leer=()=>{try{return JSON.parse(localStorage.getItem("duela_registro"))||[]}catch(e){return[]}};
 const guardar=r=>{try{localStorage.setItem("duela_registro",JSON.stringify(r))}catch(e){alert("Este navegador no permite guardar.")}};
@@ -423,21 +436,35 @@ function prob(c,L,lado){const S=k=>k<0?1000:k<c.k?1000:(c.s[k-c.k]??0),n=Math.fl
 let filtro="alta",todos=false;
 const SECC={total:"Total del partido",spread:"Spread",equipo:"Puntos por equipo",alta:"Jugadores · alta probabilidad",oportunidad:"Jugadores · oportunidad"};
 const porque=x=>`${x.favor.length?`<p><small><b>A favor:</b> ${x.favor.map(esc).join(" · ")}</small></p>`:'<p><small>Sin argumentos claros a favor.</small></p>'}${x.contra.length?`<p><small><b>En contra:</b> ${x.contra.map(esc).join(" · ")}</small></p>`:""}`;
-const lineaReco=x=>`<p><b>${esc(x.texto)}</b><br><small>${x.tipo==="jugador"?"":x.seccion==="alta"?"Segura · ":"Más pago · "}probabilidad ~${Math.round(x.p*100)}%</small></p>`;
-const tarjetaReco=xs=>`<article class="pk">${xs[0].partido?`<small>${esc(xs[0].partido)}</small>`:""}<div class="chips"><em>apoyo ${xs[0].nivel}</em></div>${xs.map(lineaReco).join("")}${porque(xs[0])}</article>`;
+const APOYO={fuerte:"🟢 apoyo fuerte",media:"🟡 apoyo medio",floja:"⚪ apoyo flojo"};
+const filaReco=xs=>`<div class="reco">${xs[0].partido?`<small>${esc(xs[0].partido)}</small>`:""}${xs.map(x=>`<div class="rl"><b>${esc(x.texto)}</b><span>${Math.round(x.p*100)}%</span></div>`).join("")}<details><summary>${APOYO[xs[0].nivel]} · Por qué</summary>${porque(xs[0])}</details></div>`;
 function recomendacion(p){
  const l=p.recomienda||[];if(!l.length||p.estado!=="pre")return "";
  const bloque=k=>{
   const xs=l.filter(x=>k==="alta"||k==="oportunidad"?x.tipo==="jugador"&&x.seccion===k:x.tipo===k);if(!xs.length)return "";
   const grupos=k==="equipo"?[p.visita,p.local].map(e=>xs.filter(x=>x.equipo===e)).filter(g=>g.length):[xs];
-  return `<h3>${SECC[k]}</h3><div class="pks">${grupos.map(tarjetaReco).join("")}</div>`};
- return `<div class="panel"><h3>Recomendación de Duela</h3><p class="nota">Lo que mejor apoyan los datos, no una ventaja comprobada. Las líneas son estimadas: confirma que tu casa la ofrezca y cuánto paga.</p>${Object.keys(SECC).map(bloque).join("")}</div>`;
+  return `<h3>${SECC[k]}</h3>${grupos.map(filaReco).join("")}`};
+ return `<div class="panel"><h3>Recomendación de Duela</h3><p class="rango">El % es la probabilidad estimada. Con dos líneas, la primera es la más segura y la segunda la que más paga. No es ventaja comprobada: confirma que tu casa ofrezca la línea.</p>${Object.keys(SECC).map(bloque).join("")}</div>`;
 }
 function vistaMejores(){
  const m=datos.mejores||{},hay=Object.values(m).some(x=>x.length);
  if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
- return `<p class="nota">Las 5 con más apoyo de cada sección (máximo 2 por partido). No las combines sin pensar: varias pueden depender del mismo partido.</p>`+Object.keys(SECC).map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="pks">${m[k].map((x,i)=>tarjetaReco([x])).join("")}</div>`:"").join("");
+ return `<p class="nota">Las 5 con más apoyo de cada sección (máximo 2 por partido). No las combines sin pensar: varias pueden depender del mismo partido.</p>`+Object.keys(SECC).map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="panel">${m[k].map(x=>filaReco([x])).join("")}</div>`:"").join("");
 }
+function resumenRend(){
+ const fila=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
+ const t=datos.picks_calificados&&datos.picks_calificados.total,v=datos.ventaja,r=datos.recomendadas;let s="";
+ if(t&&t.n){const real=Math.round(100*t.ganados/t.n),bien=t.n>=100&&Math.abs(real-t.dicho)<=6;
+  s+=fila(bien?"🟢":"🟡","Picks de jugador: ¿acierta lo que dice?",`Dijo ${t.dicho}% y va ${real}% (${t.ganados} de ${t.n}). ${bien?"Sus porcentajes van parecidos a la realidad.":"Todavía no coinciden bien o hay pocos casos."} Son líneas estimadas: no dice si ganas dinero.`)}
+ else s+=fila("🟡","Picks de jugador","Todavía no hay picks calificados.");
+ const sit=v?v.situaciones:[],todos=sit.filter(x=>x.grupo==="Todos"),buena=sit.some(x=>x.estado==="validada"),mala=todos.some(x=>x.estado==="no pasa");
+ s+=fila(buena?"🟢":mala?"🔴":"🟡","Contra la línea de la casa",(buena?"Hay al menos una situación comprobada; mira el detalle.":mala?"Con suficientes partidos, no le ganó a la línea.":"Todavía no se sabe: hacen falta 200 partidos.")+(todos.length?" Lleva "+todos.map(x=>`${x.ganadas} de ${x.n} en ${x.mercado.toLowerCase()}`).join(" y ")+".":""));
+ const g=r?r.grupos.reduce((a,x)=>[a[0]+x.ganados,a[1]+x.n],[0,0]):[0,0];
+ s+=fila("🟡","Recomendaciones",g[1]?`Van ${g[0]} de ${g[1]} calificadas. ${g[1]<200?"Aún son pocas para saber si sirven.":"Compara abajo lo real contra lo esperado."}`:"Todavía no hay ninguna calificada.");
+ return `<div class="panel"><h3>En resumen</h3>${s}<p class="rango">🟢 se puede creer · 🟡 aún no se sabe · 🔴 no usar</p></div>`;
+}
+let tecnicoAbierto=false;
+document.addEventListener("toggle",e=>{if(e.target.id==="tecnico")tecnicoAbierto=e.target.open},true);
 function panelReco(){
  const r=datos.recomendadas;if(!r)return "";
  if(!r.grupos.length)return '<div class="panel"><h3>¿Aciertan las recomendaciones?</h3><p>Todavía no hay recomendaciones calificadas.</p></div>';
@@ -574,7 +601,7 @@ function pintar(){
  const barras=(titulo,clave,nota)=>{const filas=[["Duela",t.duela],["Sin jugadores",t.sin_jug],["Elo",t.elo],["Siempre local",t.local]],max=Math.max(...filas.map(f=>f[1][clave]));
   return `<div class="panel"><h3>${titulo}</h3>${filas.map(([n,x],i)=>`<div class="comp"><div class="cab"><span>${n}</span><b>${x[clave]}${clave==="acierto"?"%":" pts"}</b></div><div class="riel"><i style="width:${100*x[clave]/max}%;background:var(${i?"--suave":"--acento"})"></i></div></div>`).join("")}<p class="rango">${nota}</p></div>`};
  const cal=t&&t.calibracion?`<div class="panel"><h3>¿Acierta lo que dice?</h3>${t.calibracion.map(([banda,n,dicho,real])=>`<div class="comp"><div class="cab"><span>Cuando dijo ${banda}% (${n} partidos)</span><b>ganó ${real}%</b></div><div class="riel"><i style="width:${dicho}%;background:var(--suave)"></i></div><div class="riel"><i style="width:${real}%;background:var(--acento)"></i></div></div>`).join("")}<p class="rango">Gris: lo que Duela dijo en promedio. Verde: lo que pasó. Mientras más parecidas, mejor.</p></div>`:"";
- $("rendimiento").innerHTML=panelReco()+panelPicks()+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
+ $("rendimiento").innerHTML=resumenRend()+panelReco()+panelPicks()+`<details id="tecnico"${tecnicoAbierto?" open":""}><summary>Ver detalles técnicos</summary>`+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>')+"</details>";
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};

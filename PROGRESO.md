@@ -383,3 +383,7 @@
   (2016-2022 ajuste, 2023-2026 examen): error 10.62 -> 10.50, sin más aciertos; no se activó.
 - Sigue: momios estimados por casa con las capturas del usuario (PLAN_RECOMENDACIONES.md, R4).
 - NO probado en Windows ni con un Actualizar.cmd real.
+
+## Interfaz NBA (28 dic 2026)
+- Partido en 4 secciones, recomendaciones compactas y resumen en Rendimiento. Probado en navegador a 390 px.
+- Lo que sigue esta en PLAN_MEJORAS.md (empezar por A1).
