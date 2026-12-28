@@ -26,19 +26,6 @@ GRUPOS = (("Solo corregir el sesgo", ()),
                           "ultimo", "ultimos3", "ultimos10")))
 
 
-def datos_de(previas, base, seguidas, margen, dia, cfg):
-    """Lo que se sabe antes del partido. base: minutos que Duela proyecta hoy."""
-    mins = [f["min"] for f in previas[-10:]]
-    titular = base >= cfg["min_titular"]
-    paliza = max(abs(margen) - 6, 0)
-    return {"seguidas_titular": float(seguidas and titular), "seguidas_banca": float(seguidas and not titular),
-            "regreso": float((date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days
-                             >= cfg["dias_regreso"]),
-            "paliza_titular": paliza if titular else 0.0, "paliza_banca": 0.0 if titular else paliza,
-            "ultimo": mins[-1] - base, "ultimos3": float(np.mean(mins[-3:])) - base,
-            "ultimos10": float(np.mean(mins)) - base}
-
-
 def casos(hist, cfg, marcadores):
     """[(día, minutos reales, minutos de Duela, datos)] avanzando por fecha."""
     dias = sorted({f["dia"] for filas in hist.values() for f in filas})
@@ -77,7 +64,7 @@ def casos(hist, cfg, marcadores):
                 base = (media if nuevo is None else nuevo) + float(libres[0]) * parte.get(j, 0.0)
                 base = float(np.clip(base, 1, 44))
                 sale.append((dia, hist[j][len(previas)]["min"], base,
-                             datos_de(previas, base, seguidas, margen, dia, cfg)))
+                             picks.datos_minutos(previas, base, seguidas, margen, dia, cfg)))
     return sale
 
 

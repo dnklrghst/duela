@@ -65,8 +65,15 @@ def medir(hist, cfg, desde=0.6, cada=3, objetivo=None, ver=None):
             def jugar(j, factor):
                 previas = antes_de[j]
                 regreso = (date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days >= cfg["dias_regreso"]
+                contra = hist[j][len(previas)]["rival"]
+                propios, ajenos = (objetivo or {}).get((dia, eq)), (objetivo or {}).get((dia, contra))
+                antes_eq = [d for d, _ in lista if d < dia]
+                sin = (date.fromisoformat(dia) - date.fromisoformat(antes_eq[-1])).days if antes_eq else None
+                ajuste = None if sin is None or sin >= cfg["dias_regreso"] else {
+                    "seguidas": sin == 1, "dia": dia, "dudoso": False,
+                    "margen": propios - ajenos if propios is not None and ajenos is not None else 0.0}
                 cruda = picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso * factor,
-                                                    rivales.get(hist[j][len(previas)]["rival"]), regreso)
+                                      rivales.get(contra), regreso, ajuste)
                 return dict(picks.mercados(cruda), min=cruda["min"])
 
             sims = {j: jugar(j, 1.0) for j in activos}

@@ -5,6 +5,7 @@
  "limite_verificacion_s": 420,
  "intervalo_verificacion_s": 15,
  "picks": {
+  "ajuste_minutos": true,
   "simulaciones": 10000,
   "min_partidos": 8,
   "minutos_min": 14,

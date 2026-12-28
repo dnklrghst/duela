@@ -410,3 +410,8 @@
 - Probar_minutos.cmd (herramientas/probar_minutos.py) escribe datos/resultado_minutos.txt. No cambia la proyección.
 - Probado solo con datos inventados. Sigue: el usuario manda el archivo; activar en picks.simular solo lo que diga
   SIRVE (y revisar que no empeoren los aciertos de picks).
+- Resultado: "Todo junto" SIRVE (4.972 -> 4.586 min). Está en picks.py, APAGADA (ajuste_minutos).
+  Probar_picks_minutos.cmd compara los picks. Activar (config.json -> picks) solo si no empeoran; al activar,
+  subir VERSION_CAL y correr Calibrar_picks.cmd.
+- A2 ENCENDIDA: fallo de probabilidad 230.4 -> 228.2 (73220 casos, líneas estimadas); minutos 4.94 -> 4.59.
+  Alta probabilidad: decía 83.5%, pasó 87.7%. VERSION_CAL 5: correr Calibrar_picks.cmd. Sigue: A3.

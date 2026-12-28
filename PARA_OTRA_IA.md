@@ -11,8 +11,8 @@ Leer AGENTS.md, REGLAS_HEREDADAS.md, PROGRESO.md y PLAN_MEJORAS.md.
 Hecha (28-dic-2026). Ataque propio y mejor equipo salieron NO SUMA: ya solo se muestran como dato ("datos" en
 recomendar.py). Los demás pesos no cambiaron. No correr de nuevo salvo que haya muchas fechas nuevas.
 
-## Tarea actual: A2
-El usuario corre Probar_minutos.cmd y manda datos/resultado_minutos.txt (ver PROGRESO.md).
+## A2
+Hecha (28-dic-2026): corrección de minutos encendida (config.json -> picks -> ajuste_minutos).
 
 ## Sigue
-A2 a A5 de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).
+A3 a A5 de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).

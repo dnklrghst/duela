@@ -26,8 +26,14 @@ CFG = {"simulaciones": 10000, "min_partidos": 8, "minutos_min": 14, "peso_recien
        # cambio de rotación: tantos partidos seguidos con esta diferencia de minutos
        "rol_partidos": 3, "rol_dif": 4,
        # cuánto se acerca la suma de puntos de los jugadores al marcador proyectado (0 nada, 1 todo)
-       "ajuste_marcador": 0.5}
-VERSION_CAL = 4  # una calibración de otra versión del cálculo no cuenta
+       "ajuste_marcador": 0.5,
+       # corrección de minutos (A2, "Todo junto"): ajustada con partidos anteriores al 2025-11-05.
+       # Se enciende en config.json: mejoró los picks en Probar_picks_minutos.cmd (28-dic-2026)
+       "ajuste_minutos": False,
+       "minutos_pesos": {"base": 0.2494, "seguidas_titular": 0.0700, "seguidas_banca": 0.0584, "regreso": -4.4740,
+                         "paliza_titular": -0.0821, "paliza_banca": -0.0371, "ultimo": 0.1332, "ultimos3": 0.0819,
+                         "ultimos10": 0.3376}}
+VERSION_CAL = 5  # una calibración de otra versión del cálculo no cuenta
 MERCADOS = {"pts": ("pts",), "reb": ("reb",), "ast": ("ast",), "tri": ("tri",), "pra": ("pts", "reb", "ast"),
             "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast")}
 CALIBRACION = Path(__file__).parent / "calibracion_picks.json"
@@ -76,7 +82,30 @@ def cambio_de_rol(mins, media, cfg):
     return None
 
 
-def simular(filas, cfg, rng, margen=0.0, ventaja_min=None, uso=None, rival=None, limite=False):
+def datos_minutos(previas, base, seguidas, margen, dia, cfg):
+    """Lo que se sabe antes del partido para corregir los minutos. base: minutos proyectados sin corregir."""
+    mins = [f["min"] for f in previas[-10:]]
+    titular = base >= cfg["min_titular"]
+    paliza = max(abs(margen) - 6, 0)
+    return {"seguidas_titular": float(seguidas and titular), "seguidas_banca": float(seguidas and not titular),
+            "regreso": float((_fecha(dia) - _fecha(previas[-1]["dia"])).days >= cfg["dias_regreso"]),
+            "paliza_titular": paliza if titular else 0.0, "paliza_banca": 0.0 if titular else paliza,
+            "ultimo": mins[-1] - base, "ultimos3": float(np.mean(mins[-3:])) - base,
+            "ultimos10": float(np.mean(mins)) - base}
+
+
+def minutos_corregidos(filas, base, ajuste, cfg):
+    """Minutos esperados con la corrección, o None si no aplica (igual que en la prueba: jugadores con muestra)."""
+    if (not ajuste or not cfg.get("ajuste_minutos") or len(filas) < cfg["min_partidos"]
+            or np.mean([f["min"] for f in filas[-10:]]) < cfg["minutos_min"]):
+        return None
+    base = float(np.clip(base, 1, 44))
+    d = datos_minutos(filas, base, ajuste["seguidas"], ajuste["margen"], ajuste["dia"], cfg)
+    pesos = cfg["minutos_pesos"]
+    return float(np.clip(base + pesos["base"] + sum(pesos[k] * v for k, v in d.items()), 1, 44))
+
+
+def simular(filas, cfg, rng, margen=0.0, ventaja_min=None, uso=None, rival=None, limite=False, ajuste=None):
     """Devuelve {estadística: arreglo} si el jugador juega. ventaja_min y uso pueden ser arreglos (dudosos)."""
     n = cfg["simulaciones"]
     ult = filas[-30:]
@@ -94,6 +123,10 @@ def simular(filas, cfg, rng, margen=0.0, ventaja_min=None, uso=None, rival=None,
     paliza = np.abs(rng.normal(margen, cfg["desv_margen"], n)) > cfg["margen_paliza"]
     mm = np.where(paliza, mm * (cfg["paliza_titular"] if media >= cfg["min_titular"] else cfg["paliza_banca"]), mm)
     mm = np.where(rng.random(n) < cfg["prob_faltas"], mm * cfg["faltas_factor"], mm)
+    corregido = minutos_corregidos(filas, float(np.mean(esperado)), ajuste, cfg)
+    if corregido is not None:
+        mm = np.clip(mm * (corregido / mm.mean()), 0, 48)
+        limite = ajuste["dudoso"]  # el regreso ya va en la corrección
     if limite:
         mm = np.where(rng.random(n) < cfg["prob_limite"], mm * cfg["limite_factor"], mm)
     suma = lambda k: float(w @ col(k))
@@ -230,6 +263,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
         prob = {j: m.PROB_JUGAR.get(estados.get(proy_clave(nombres[j]), ""), 1.0) for j in activos}
         juegos = sorted({(f["dia"], f["pid"]) for filas in hist.values() for f in filas if f["eq"] == eq})[-10:]
         ids = {g[1] for g in juegos}
+        dias_sin = (proy.dia - _fecha(juegos[-1][0])).days if juegos else None
         libres_min, libres_tiros, ausentes, disp, parte = reparto_bajas(hist, eq, prob, ids, rng, n)
         causas = [(j, nombres[j]) for j in ausentes]
         previas, sims, suma = {}, {}, 0.0
@@ -240,16 +274,19 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             extra = libres_min * parte[j]
             uso = 1 + cfg["uso_por_baja"] * np.clip(libres_tiros / 88, 0, 0.4)
             limite = prob[j] < 1 or (proy.dia - _fecha(filas[-1]["dia"])).days >= cfg["dias_regreso"]
-            previas[j] = (filas, extra, uso, limite)
-            sims[j] = simular(filas, cfg, rng, mg, extra, uso, rival_de.get(rival), limite)
+            # al arrancar temporada todo el equipo lleva tiempo sin jugar: ahí no se corrige
+            ajuste = None if dias_sin is None or dias_sin >= cfg["dias_regreso"] else {
+                "seguidas": dias_sin == 1, "margen": mg, "dia": proy.dia.isoformat(), "dudoso": prob[j] < 1}
+            previas[j] = (filas, extra, uso, limite, ajuste)
+            sims[j] = simular(filas, cfg, rng, mg, extra, uso, rival_de.get(rival), limite, ajuste)
             recientes = [f["min"] for f in filas if f["eq"] == eq and f["pid"] in ids]
             # los suplentes de poco uso no siempre juegan: cuentan según lo seguido que entran
             juega = 1.0 if recientes and np.mean(recientes) >= 18 else len(recientes) / max(len(ids), 1)
             suma += prob[j] * juega * float(mercados(sims[j])["pts"].mean())
         factor = factor_marcador(suma, objetivo, cfg)
-        for j, (filas, extra, uso, limite) in previas.items():
+        for j, (filas, extra, uso, limite, ajuste) in previas.items():
             if factor != 1:
-                sims[j] = simular(filas, cfg, rng, mg, extra, uso * factor, rival_de.get(rival), limite)
+                sims[j] = simular(filas, cfg, rng, mg, extra, uso * factor, rival_de.get(rival), limite, ajuste)
         for j, nombre in ((j, nombres[j]) for j in prob):
             evaluados += 1
             motivo = ("no juega (%s)" % estados.get(proy_clave(nombre), "out") if prob[j] == 0 else
@@ -257,7 +294,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             if motivo:
                 fuera.append([nombre, motivo])
                 continue
-            filas, extra, uso, limite = previas[j]
+            filas, extra, uso, limite, _ = previas[j]
             sim = sims[j]
             datos = mercados(sim)
             ganancia = float(extra.mean())
