@@ -15,7 +15,7 @@ y activar un cambio solo si mejora.
       guardadas en datos/: ¿cada argumento sube el porcentaje de aciertos? Quitar los que no. Corre en la PC del usuario.
 - [x] A2. Mejorar la proyección de minutos (falla ~4.8 por jugador): descanso, palizas, cambios de rotación.
 - [x] A3. Probabilidad conjunta de picks del mismo partido (avisar cuáles van ligados).
-- [ ] A4. En todos los deportes, comparar contra la línea final antes del partido.
+- [x] A4. En todos los deportes, comparar contra la línea final antes del partido.
 - [ ] A5. Revisar resultados de soccer y NHL (pedir capturas de Rendimiento antes de cambiar nada).
 - NFL: no tocar más el modelo de equipos; ver primero cómo salen los picks de jugador.
 

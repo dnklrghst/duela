@@ -421,3 +421,8 @@
 - Sigue: con el archivo, avisar en la página solo las parejas VAN JUNTOS / SE ESTORBAN. No mide total ni spread.
 - Resultado: solo el mismo jugador va ligado; compañeros y rivales casi sueltos (total y spread sin medir).
   A3 hecha: aviso en la página. No se muestra probabilidad conjunta. NO visto en navegador. Sigue: A4.
+
+## A4: contra la línea final (28-dic-2026)
+- NFL, NHL y Soccer ya lo hacían (línea vista <=180 min antes). NBA ahora igual (tabla linea_final) y también para
+  las recomendaciones de total, spread y equipo. Picks de jugador: sin línea real, no se comparan.
+- Partidos NBA anteriores a esto quedan sin línea final. NO probado en Windows. Sigue: A5.

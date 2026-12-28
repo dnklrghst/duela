@@ -18,4 +18,4 @@ Hecha (28-dic-2026): corrección de minutos encendida (config.json -> picks -> a
 Hecha (28-dic-2026): aviso de picks ligados en docs/index.html (liga, SUELTOS).
 
 ## Sigue
-A4 y A5 de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).
+A5 (A4 hecha) de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).

@@ -5,6 +5,7 @@ al menos 200 casos, ganar en la primera mitad y, en la segunda (fuera de muestra
 intervalo supere lo necesario para no perder a momio 1.91.
 """
 import json
+import sqlite3
 from datetime import datetime
 from math import sqrt
 
@@ -12,11 +13,13 @@ from sports.nba.proyeccion import clave
 
 EQUILIBRIO = 1 / 1.91
 MINIMO_CASOS = 200
+MINUTOS_CIERRE = 180  # la línea final vale si se vio así de cerca del inicio (igual que en los otros deportes)
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS fotos(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
 CREATE TRIGGER IF NOT EXISTS fotos_fijas BEFORE UPDATE ON fotos BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
 CREATE TRIGGER IF NOT EXISTS fotos_completas BEFORE DELETE ON fotos BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+CREATE TABLE IF NOT EXISTS linea_final(partido TEXT PRIMARY KEY, visto TEXT, casa REAL, total REAL);
 """
 
 
@@ -52,6 +55,11 @@ def guardar(db, partidos, pagina, ahora, margen_mercado):
             continue
         fila_foto = dict(fila, local=p["local"], visita=p["visita"])
         nueva = foto_de(db, p["id"], fila_foto, margen_mercado(fila.get("linea"), p["local"], p["visita"]))
+        # línea vista en esta revisión (no la guardada de antes): la última queda como línea final
+        linea = fila.get("linea") or {}
+        if not linea.get("guardada") and (nueva["casa"] is not None or nueva["casa_total"] is not None):
+            db.execute("INSERT OR REPLACE INTO linea_final VALUES(?,?,?,?)",
+                       (p["id"], ahora.isoformat(timespec="seconds"), nueva["casa"], nueva["casa_total"]))
         previa = db.execute("SELECT datos FROM fotos WHERE partido=? ORDER BY creado DESC LIMIT 1", (p["id"],)).fetchone()
         texto = json.dumps(nueva, sort_keys=True)
         if not previa or previa[0] != texto:
@@ -107,21 +115,77 @@ def _finales(db):
         "JOIN fotos f ON f.partido=p.id WHERE p.estado='final' ORDER BY p.dia,p.id").fetchall()
 
 
+def _fecha(texto):
+    return datetime.fromisoformat(str(texto).replace("Z", "+00:00"))
+
+
+def linea_final(db, pid):
+    """{"casa", "casa_total"} de la línea final, o None si nadie revisó cerca del inicio."""
+    r = db.execute("SELECT l.visto,p.inicio,l.casa,l.total FROM linea_final l JOIN partidos p ON p.id=l.partido "
+                   "WHERE l.partido=?", (pid,)).fetchone()
+    try:
+        cerca = r and 0 <= (_fecha(r[1]) - _fecha(r[0])).total_seconds() <= MINUTOS_CIERRE * 60
+    except (ValueError, TypeError):
+        return None
+    return {"casa": r[2], "casa_total": r[3]} if cerca else None
+
+
+def _sumar(cuenta, paso):
+    cuenta["hacia" if paso > 0 else "contra" if paso < 0 else "igual"] += 1
+
+
+def movimiento_recomendadas(db):
+    """¿La línea final se movió hacia el lado recomendado? Cuenta la primera recomendación de cada partido."""
+    sale = {t: {"hacia": 0, "contra": 0, "igual": 0} for t in ("total", "spread", "equipo")}
+    try:
+        filas = db.execute("SELECT r.partido,r.creado,r.datos,p.inicio,p.local FROM recomendaciones r "
+                           "JOIN partidos p ON p.id=r.partido ORDER BY r.partido,r.creado").fetchall()
+    except sqlite3.OperationalError:
+        return sale
+    vistos = set()
+    for pid, creado, datos, inicio, local in filas:
+        if pid in vistos or not _antes_de_empezar(inicio, _fecha(creado)):
+            continue
+        vistos.add(pid)
+        antes = [x for c, x in _fotos(db, pid) if c <= creado]
+        final = linea_final(db, pid)
+        if not antes or not final:
+            continue
+        a = antes[-1]
+        for x in json.loads(datos):
+            tipo = x.get("tipo")
+            if tipo not in sale or x.get("seccion") != "oportunidad":  # las dos líneas van al mismo lado
+                continue
+            m = [a["casa"], final["casa"]]
+            t = [a["casa_total"], final["casa_total"]]
+            signo_eq = 1 if x.get("equipo") == local else -1
+            if tipo == "total" and None not in t:
+                _sumar(sale[tipo], (t[1] - t[0]) * (1 if x["lado"] == "más" else -1))
+            elif tipo == "spread" and None not in m:
+                _sumar(sale[tipo], (m[1] - m[0]) * signo_eq)
+            elif tipo == "equipo" and None not in m + t:
+                cambio = (t[1] - t[0] + signo_eq * (m[1] - m[0])) / 2
+                _sumar(sale[tipo], cambio * (1 if x["lado"] == "más" else -1))
+    return sale
+
+
 def medir(db):
     """Movimiento de la línea y aciertos por situación."""
     movimiento = {"hacia": 0, "contra": 0, "igual": 0}
     casos = {}
+    sin_cierre = 0
     for pid, _, _, _, pl, pv, _ in _finales(db):
         f = [x for _, x in _fotos(db, pid)]
+        cierre = linea_final(db, pid)
+        sin_cierre += cierre is None
         for mercado, duela, casa, real in (("Spread", "margen", "casa", pl - pv), ("Total", "total", "casa_total", pl + pv)):
             con = [x for x in f if x[casa] is not None]
             if not con:
                 continue
-            pub, cierre = con[0], con[-1]
+            pub = con[0]
             dif = pub[duela] - pub[casa]
-            if abs(dif) >= 1 and len(f) > 1:
-                paso = (cierre[casa] - pub[casa]) * (1 if dif > 0 else -1)
-                movimiento["hacia" if paso > 0 else "contra" if paso < 0 else "igual"] += 1
+            if abs(dif) >= 1 and cierre and cierre[casa] is not None:
+                _sumar(movimiento, (cierre[casa] - pub[casa]) * (1 if dif > 0 else -1))
             if dif == 0 or real == pub[casa]:
                 continue
             gano = int((dif > 0) == (real > pub[casa]))
@@ -136,7 +200,8 @@ def medir(db):
     situaciones = [{"mercado": m, "grupo": g, "n": len(r), "ganadas": sum(r), "estado": compuerta(r)}
                    for (m, g), r in sorted(casos.items())]
     return {"movimiento": movimiento, "situaciones": situaciones, "minimo": MINIMO_CASOS,
-            "partidos": len(_finales(db))}
+            "partidos": len(_finales(db)), "sin_cierre": sin_cierre,
+            "recomendadas": movimiento_recomendadas(db)}
 
 
 def autopsia(db, limite=10):
