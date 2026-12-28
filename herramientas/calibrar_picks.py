@@ -28,7 +28,7 @@ def marcadores(db):
     return sale
 
 
-def medir(hist, cfg, desde=0.6, cada=3, objetivo=None):
+def medir(hist, cfg, desde=0.6, cada=3, objetivo=None, ver=None):
     """{mercado: {banda: {casos, predicho, real}}}, con las bajas y el rival de cada fecha.
 
     Supone que antes del partido se sabía quién no iba a jugar. No incluye el riesgo de paliza."""
@@ -65,8 +65,9 @@ def medir(hist, cfg, desde=0.6, cada=3, objetivo=None):
             def jugar(j, factor):
                 previas = antes_de[j]
                 regreso = (date.fromisoformat(dia) - date.fromisoformat(previas[-1]["dia"])).days >= cfg["dias_regreso"]
-                return picks.mercados(picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso * factor,
-                                                    rivales.get(hist[j][len(previas)]["rival"]), regreso))
+                cruda = picks.simular(previas, cfg, rng, 0.0, libres_min * parte[j], uso * factor,
+                                                    rivales.get(hist[j][len(previas)]["rival"]), regreso)
+                return dict(picks.mercados(cruda), min=cruda["min"])
 
             sims = {j: jugar(j, 1.0) for j in activos}
             factor = picks.factor_marcador(sum(float(s["pts"].mean()) for s in sims.values()),
@@ -90,6 +91,11 @@ def medir(hist, cfg, desde=0.6, cada=3, objetivo=None):
                         s[0] += 1
                         s[1] += cd["p"]
                         s[2] += int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"])
+                        if ver:  # para herramientas/probar_argumentos.py
+                            ver(dia=dia, eq=eq, mercado=k, cd=cd, previas=previas, antes=antes, sim=sim[k],
+                                minutos=sim["min"], rivales=rivales.get(real["rival"]) or {},
+                                extra=float(np.mean(libres_min * parte[j])), rival=real["rival"],
+                                gano=int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"]))
     return {k: {b: {"casos": c, "predicho": round(p / c, 3), "real": round(r / c, 3)}
                 for b, (c, p, r) in sorted(v.items())} for k, v in suma.items()}
 

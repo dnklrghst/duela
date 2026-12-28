@@ -393,3 +393,9 @@
 - NHL y Soccer: mercados apagados ocultos con botón; apuestas agrupadas. NHL: cuadro "Lo más claro". Soccer: ligas con partidos primero.
 - Probado: pruebas de los 4 deportes y navegador a 390px con datos de prueba. Falta verlo publicado.
 - Sigue: PLAN_MEJORAS.md, A1.
+
+## A1: prueba de argumentos (28-dic-2026)
+- Hecho: Probar_argumentos.cmd (herramientas/probar_argumentos.py). Escribe datos/resultado_argumentos.txt.
+- Probado solo con temporadas inventadas; falta correrlo con los datos reales del usuario.
+- Sigue: ver PARA_OTRA_IA.md.
+- Alta probabilidad en la tarjeta muestra "Momio aprox." = 1/(p+0.095) (7 capturas reales; afinar con más).
