@@ -111,7 +111,7 @@ function resultado(j){
  const c=capturado(j),m=momioDe(c.momio);
  if(c.linea==null)return '<p class="rango">Elige la línea y escribe el momio.</p>';
  if(!m)return `<p class="rango">${c.momio?"El momio debe ser mayor que 1 (ejemplo 1.91).":"Escribe el momio (ejemplo 1.91)."}</p>`;
- return revision(j,c.apuesta,c.linea,m)+'<button data-nf="guardar">Guardar</button> <span class="rango" id="nfl-msg"></span>';
+ return (c.esTotal?'<p class="nfl-v mal">Totales: no uses la cuenta de Duela; mira solo la de la línea.</p>':"")+revision(j,c.apuesta,c.linea,m)+'<button data-nf="guardar">Guardar</button> <span class="rango" id="nfl-msg"></span>';
 }
 function guardadas(j){
  const l=leer()[j.id]||[];if(!l.length)return "";
@@ -143,6 +143,7 @@ function tarjeta(j){
  const h=l?horas(l.visto):0;
  let s=`<div class="panel hero" style="--ev:${eq(j.visita)[1]};--el:${eq(j.local)[1]}"><div class="meta"><span>${esc(cuando(j.inicio))} CDMX</span><span>${empezo(j)?"Ya empezó":"Estimación"}</span></div><div class="marcador">${lado(j.visita,"Visita",j.qb.visita)}<div class="centro">Duela<b>${fav(d.margen,j)}</b>total ${n1(d.total)}</div>${lado(j.local,"Local",j.qb.local)}</div></div>`;
  s+=`<div class="panel"><h3>Duela y la línea</h3><div class="scroll"><table><tr><th></th><th>Duela</th><th>Línea</th></tr><tr><td>Favorito</td><td>${fav(d.margen,j)}</td><td>${l?fav(-l.spread_local,j):"sin línea"}</td></tr><tr><td>Total</td><td>${n1(d.total)}</td><td>${l?l.total:"sin línea"}</td></tr></table></div>${l?`<p class="rango">Línea guardada ${hace(h)}.${h>datos.vieja_h&&!empezo(j)?" Corre Actualizar.cmd para tener la de ahora.":""}</p>`:""}</div>`;
+ s+='<p class="nota"><b>Guíate por la línea:</b> se equivoca menos que Duela. <b>Totales de Duela: no usar</b> (en 2026 acertaron 44% contra la línea).</p>';
  if(j.lejos)s+='<p class="nota">OJO: Duela difiere mucho de la línea; casi seguro hay algo que Duela no sabe.</p>';
  if(j.qb.local||j.qb.visita)s+='<p class="nota">Los quarterbacks de arriba son supuestos. Si juega otro, no confíes en Duela.</p>';
  s+=j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");

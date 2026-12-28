@@ -1,0 +1,332 @@
+"""Recomendaciones: por partido, una opción por sección con sus argumentos; y las 5 mejores de la jornada.
+
+La base es la línea del mercado (se equivoca menos que Duela) y la proyección solo la mueve un poco. Los argumentos
+salen de datos ya calculados; si un dato falta, no se menciona. No demuestra ventaja contra las casas: por eso cada
+recomendación se guarda antes del partido y se califica.
+"""
+import json
+from datetime import datetime
+from math import erf, floor, sqrt
+
+from sports.nba.aprendizaje import PARTES
+from sports.nba.proyeccion import clave
+
+CFG = {"peso_duela": 0.3, "sigma_total": 19.0, "sigma_margen": 14.0, "sigma_equipo": 12.0,
+       "z_alta": 1.1, "z_oportunidad": 0.4, "margen_momio": 0.05}
+SECCIONES = ("total", "spread", "equipo", "alta", "oportunidad")
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS recomendaciones(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
+CREATE TRIGGER IF NOT EXISTS recom_fijas BEFORE UPDATE ON recomendaciones
+BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS recom_completas BEFORE DELETE ON recomendaciones
+BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+"""
+
+NOMBRE = {"pts": "puntos", "reb": "rebotes", "ast": "asistencias", "tri": "triples", "pra": "pts+reb+ast",
+          "pr": "pts+reb", "pa": "pts+ast", "ra": "reb+ast"}
+
+
+def _fi(z):
+    return 0.5 * (1 + erf(z / sqrt(2)))
+
+
+def _media_linea(x):
+    """La línea .5 más cercana."""
+    return floor(x) + 0.5
+
+
+def _lugar(fila, equipo, dato):
+    return (((fila.get("equipos") or {}).get(equipo) or {}).get("lugar") or {}).get(dato)
+
+
+def _seguidas(fila, equipo):
+    d = (fila.get("descanso") or {}).get(equipo)
+    return bool(d) and not d.get("libres", 1)
+
+
+def _decidir(factores):
+    """factores: [(signo, peso, texto)]. Devuelve (signo elegido, a favor, en contra, fuerza)."""
+    suma = sum(s * w for s, w, _ in factores)
+    if not suma:
+        suma = next((s for s, _, _ in factores if s), 1) * 0.01
+    lado = 1 if suma > 0 else -1
+    favor = [t for s, _, t in factores if s == lado]
+    contra = [t for s, _, t in factores if s == -lado]
+    return lado, favor, contra, abs(suma)
+
+
+def _etiqueta(fuerza, favor):
+    return "fuerte" if fuerza >= 2.5 and len(favor) >= 2 else "media" if fuerza >= 1.2 else "floja"
+
+
+def _opciones(centro, sigma, lado, cfg):
+    """Líneas "más/menos" alrededor del centro para las dos secciones."""
+    salida = {}
+    for seccion, z in (("alta", cfg["z_alta"]), ("oportunidad", cfg["z_oportunidad"])):
+        L = _media_linea(centro - lado * z * sigma)
+        p = _fi(lado * (centro - L) / sigma)
+        salida[seccion] = {"linea": L, "p": round(p, 3), "momio_min": round((1 + cfg["margen_momio"]) / p, 2)}
+    return salida
+
+
+def _centro(duela, linea, cfg):
+    return duela if linea is None else linea + cfg["peso_duela"] * (duela - linea)
+
+
+def _proyeccion(factores, duela, linea, umbral, texto):
+    """El desacuerdo entre Duela y la línea cuenta como un argumento más."""
+    if linea is None:
+        return
+    dif = duela - linea
+    if abs(dif) >= umbral / 4:
+        factores.append((1 if dif > 0 else -1, 1.5 if abs(dif) >= umbral else 0.5, texto))
+
+
+def total(fila, cfg):
+    d, l, v = fila["duela"], fila["local"], fila["visita"]
+    linea = (fila.get("linea") or {}).get("total")
+    f = []
+    _proyeccion(f, d["total"], linea, 4, "Duela proyecta %.0f puntos y la línea está en %s" % (d["total"], linea))
+    if d.get("total_sin_bajas") is not None and abs(d["total"] - d["total_sin_bajas"]) >= 1.5:
+        cambio = d["total"] - d["total_sin_bajas"]
+        f.append((1 if cambio > 0 else -1, 1, "Las bajas mueven el total %+.1f puntos" % cambio))
+    for dato, texto_mas, texto_menos in (("ritmo", "los dos juegan rápido", "los dos juegan lento"),
+                                         ("defensa", "las dos defensas son flojas", "las dos defensas son fuertes")):
+        a, b = _lugar(fila, l, dato), _lugar(fila, v, dato)
+        if not a or not b:
+            continue
+        nombre = "en ritmo" if dato == "ritmo" else "en defensa"
+        cola = " (lugares %d y %d %s)" % (a, b, nombre)
+        # ritmo: lugar 1 = el más rápido. defensa: lugar 1 = la mejor.
+        sube = (a <= 10 and b <= 10) if dato == "ritmo" else (a >= 21 and b >= 21)
+        baja = (a >= 21 and b >= 21) if dato == "ritmo" else (a <= 10 and b <= 10)
+        if sube:
+            f.append((1, 1, texto_mas.capitalize() + cola))
+        elif baja:
+            f.append((-1, 1, texto_menos.capitalize() + cola))
+    lado, favor, contra, fuerza = _decidir(f)
+    return [dict(o, seccion=s, tipo="total", lado="más" if lado > 0 else "menos",
+                 texto="Total %s de %s" % ("más" if lado > 0 else "menos", o["linea"]),
+                 favor=favor, contra=contra, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor))
+            for s, o in _opciones(_centro(d["total"], linea, cfg), cfg["sigma_total"], lado, cfg).items()]
+
+
+def spread(fila, cfg):
+    d, l, v = fila["duela"], fila["local"], fila["visita"]
+    linea = fila.get("mercado_margen")   # ventaja del local según la línea
+    f = []
+    if linea is not None:
+        dif = d["margen"] - linea
+        _proyeccion(f, d["margen"], linea, 3,
+                    "Duela ve a %s %.1f puntos mejor de lo que dice la línea" % (l if dif > 0 else v, abs(dif)))
+    if d.get("margen_sin_bajas") is not None and abs(d["margen"] - d["margen_sin_bajas"]) >= 2:
+        cambio = d["margen"] - d["margen_sin_bajas"]
+        f.append((1 if cambio > 0 else -1, 1, "Las bajas favorecen a %s por %.1f puntos"
+                  % (l if cambio > 0 else v, abs(cambio))))
+    if _seguidas(fila, l) != _seguidas(fila, v):
+        cansado = l if _seguidas(fila, l) else v
+        f.append((-1 if cansado == l else 1, 1, "%s juega noches seguidas" % cansado))
+    neto = {}
+    for eq in (l, v):
+        e = (fila.get("equipos") or {}).get(eq) or {}
+        if e.get("ataque") is not None and e.get("defensa") is not None:
+            neto[eq] = e["ataque"] - e["defensa"]
+    if len(neto) == 2 and abs(neto[l] - neto[v]) >= 4:
+        mejor = l if neto[l] > neto[v] else v
+        f.append((1 if mejor == l else -1, 1, "%s ha sido bastante mejor en la temporada (%+.1f contra %+.1f por cada "
+                  "100 posesiones)" % (mejor, neto[mejor], neto[v if mejor == l else l])))
+    lado, favor, contra, fuerza = _decidir(f)
+    equipo = l if lado > 0 else v
+    centro = lado * _centro(d["margen"], linea, cfg)   # margen esperado del equipo elegido
+    salida = []
+    for s, z in (("alta", cfg["z_alta"]), ("oportunidad", cfg["z_oportunidad"])):
+        h = _media_linea(-(centro - z * cfg["sigma_margen"]))
+        p = _fi((centro + h) / cfg["sigma_margen"])
+        salida.append({"seccion": s, "tipo": "spread", "equipo": equipo, "linea": h, "p": round(p, 3),
+                       "momio_min": round((1 + cfg["margen_momio"]) / p, 2), "texto": "%s %+.1f" % (equipo, h),
+                       "favor": favor, "contra": contra, "fuerza": round(fuerza, 2),
+                       "nivel": _etiqueta(fuerza, favor)})
+    return salida
+
+
+def equipos(fila, cfg):
+    d, l, v = fila["duela"], fila["local"], fila["visita"]
+    t, m = (fila.get("linea") or {}).get("total"), fila.get("mercado_margen")
+    salida = []
+    for eq, rival, pts, signo in ((l, v, d["local"], 1), (v, l, d["visita"], -1)):
+        linea = None if t is None or m is None else (t + signo * m) / 2
+        f = []
+        if linea is not None:
+            _proyeccion(f, pts, linea, 3, "Duela le proyecta %.0f y la línea del partido le da %.0f" % (pts, linea))
+        for equipo, dato, texto_mas, texto_menos in (
+                (rival, "defensa", "%s defiende mal (lugar %d)", "%s defiende bien (lugar %d)"),
+                (eq, "ataque", "%s ataca bien (lugar %d)", "%s ataca poco (lugar %d)")):
+            n = _lugar(fila, equipo, dato)
+            if not n:
+                continue
+            bueno, malo = (n >= 21, n <= 10) if dato == "defensa" else (n <= 10, n >= 21)
+            if bueno:
+                f.append((1, 1, texto_mas % (equipo, n)))
+            elif malo:
+                f.append((-1, 1, texto_menos % (equipo, n)))
+        if _seguidas(fila, eq):
+            f.append((-1, 0.5, "%s juega noches seguidas" % eq))
+        lado, favor, contra, fuerza = _decidir(f)
+        for s, o in _opciones(_centro(pts, linea, cfg), cfg["sigma_equipo"], lado, cfg).items():
+            salida.append(dict(o, seccion=s, tipo="equipo", equipo=eq, lado="más" if lado > 0 else "menos",
+                               texto="%s %s de %s puntos" % (eq, "más" if lado > 0 else "menos", o["linea"]),
+                               favor=favor, contra=contra, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor)))
+    return salida
+
+
+def evaluar_jugador(c, minutos, margen):
+    """(puntaje, a favor, en contra) de un pick ya filtrado por el análisis numérico."""
+    favor, contra, puntaje = [], [], c["p"]
+    k, n = (c.get("historial") or [0, 0])[:2]
+    if n >= 8:
+        puntaje += 0.15 * (k / n - c["p"])
+        (favor if k / n >= c["p"] - 0.03 else contra).append("Cumplió %d de sus últimos %d" % (k, n))
+    rival = c.get("rival")
+    if rival is not None and abs(rival) >= 3:
+        ayuda = (rival > 0) == (c["lado"] == "más")
+        puntaje += 0.03 if ayuda else -0.03
+        (favor if ayuda else contra).append("El rival permite %+d%% en %s" % (rival, NOMBRE[c["mercado"]]))
+    if str(c.get("causa") or "").startswith("baja"):
+        puntaje += 0.02 if c["lado"] == "más" else -0.02
+        (favor if c["lado"] == "más" else contra).append(c["causa"][0].upper() + c["causa"][1:])
+    if minutos and c.get("necesita_min") is not None:
+        texto = "Se le proyectan %.0f min y la línea equivale a ~%d" % (minutos, c["necesita_min"])
+        (favor if (minutos >= c["necesita_min"]) == (c["lado"] == "más") else contra).append(texto)
+    if abs(margen) >= 13 and minutos and minutos >= 30 and c["lado"] == "más":
+        puntaje -= 0.03
+        contra.append("Posible paliza: los titulares pueden descansar")
+    if c.get("calidad") == "A":
+        puntaje += 0.02
+        favor.append("Minutos estables y muestra amplia")
+    elif c.get("razon"):
+        contra.append(c["razon"][0].upper() + c["razon"][1:])
+    if c.get("preliminar"):
+        puntaje -= 0.04
+        contra.append("Falta confirmar quién juega")
+    if c.get("contradice"):
+        puntaje -= 0.08
+        contra.append("Su historial no coincide con la probabilidad")
+    return puntaje, favor, contra
+
+
+def jugadores(fila, picks, cfg):
+    minutos = {j["jugador"]: j["min"] for j in picks.get("jugadores", [])}
+    salida = []
+    for seccion in ("alta", "oportunidad"):
+        mejores = []
+        for c in picks.get("lista", []):
+            if c["seccion"] != seccion:
+                continue
+            puntaje, favor, contra = evaluar_jugador(c, minutos.get(c["jugador"]), fila["duela"]["margen"])
+            mejores.append((puntaje, c, favor, contra))
+        if not mejores:
+            continue
+        puntaje, c, favor, contra = max(mejores, key=lambda x: x[0])
+        fuerza = len(favor) - len(contra)
+        salida.append({"seccion": seccion, "tipo": "jugador", "equipo": c["equipo"], "jugador": c["jugador"],
+                       "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "p": c["p"],
+                       "momio_min": c["momio_min"], "puntaje": round(puntaje, 3), "de": len(mejores),
+                       "texto": "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]]),
+                       "favor": favor, "contra": contra, "fuerza": fuerza,
+                       "nivel": "fuerte" if fuerza >= 3 else "media" if fuerza >= 1 else "floja"})
+    return salida
+
+
+def partido(fila, cfg=None):
+    """fila: el partido de la página, con proyección y, si hay, sus picks."""
+    cfg = dict(CFG, **(cfg or {}))
+    salida = total(fila, cfg) + spread(fila, cfg) + equipos(fila, cfg)
+    if fila.get("picks"):
+        salida += jugadores(fila, fila["picks"], cfg)
+    return salida
+
+
+def mejores(filas, cuantas=5, por_partido=2):
+    """Las mejores de la jornada en cada sección. seccion del resultado: total, spread, equipo, alta, oportunidad
+    (las tres primeras usan su versión "oportunidad", la línea más cercana a la real)."""
+    salida = {}
+    for seccion in SECCIONES:
+        todas = []
+        for fila in filas:
+            juego = "%s @ %s" % (fila.get("visita"), fila.get("local"))
+            # solo partidos que no han empezado: las líneas vencidas no se muestran
+            for x in (fila.get("recomienda") or []) if fila.get("estado", "pre") == "pre" else []:
+                if seccion in ("alta", "oportunidad"):
+                    if x["tipo"] == "jugador" and x["seccion"] == seccion:
+                        todas.append((x["puntaje"], x["fuerza"], juego, x))
+                elif x["tipo"] == seccion and x["seccion"] == "oportunidad":
+                    todas.append((x["fuerza"], len(x["favor"]), juego, x))
+        cuenta, elegidas = {}, []
+        for _, _, juego, x in sorted(todas, key=lambda t: (-t[0], -t[1], t[2])):
+            if cuenta.get(juego, 0) < por_partido:
+                cuenta[juego] = cuenta.get(juego, 0) + 1
+                elegidas.append(dict(x, partido=juego))
+            if len(elegidas) == cuantas:
+                break
+        salida[seccion] = elegidas
+    return salida
+
+
+def guardar(db, pid, cuando, lista):
+    db.execute("INSERT OR IGNORE INTO recomendaciones VALUES(?,?,?)", (pid, cuando, json.dumps(lista)))
+
+
+def _resultado(x, local, visita, pl, pv, caja):
+    """1 ganó, 0 perdió, None no cuenta."""
+    if x["tipo"] == "jugador":
+        j = caja.get((x["equipo"], clave(x["jugador"])))
+        if not j or not j["min"]:
+            return None
+        real = sum(j[s] for s in PARTES[x["mercado"]])
+    elif x["tipo"] == "spread":
+        real = (pl - pv) if x["equipo"] == local else (pv - pl)
+        return None if real + x["linea"] == 0 else int(real + x["linea"] > 0)
+    else:
+        real = pl + pv if x["tipo"] == "total" else (pl if x["equipo"] == local else pv)
+    return None if real == x["linea"] else int((real > x["linea"]) == (x["lado"] == "más"))
+
+
+def _fecha(texto):
+    return datetime.fromisoformat(str(texto).replace("Z", "+00:00"))
+
+
+def resumen(db):
+    """Cómo les ha ido a las recomendaciones: la última guardada antes de empezar cada partido."""
+    db.executescript(ESQUEMA)
+    cuenta, ultimas = {}, []
+    filas = db.execute("SELECT id,dia,inicio,local,visita,pts_local,pts_visita,caja,aviso FROM partidos "
+                       "WHERE estado='final' AND id IN (SELECT partido FROM recomendaciones) ORDER BY dia,id").fetchall()
+    for pid, dia, inicio, local, visita, pl, pv, con_caja, aviso in filas:
+        lista = None
+        for creado, datos in db.execute("SELECT creado,datos FROM recomendaciones WHERE partido=? "
+                                        "ORDER BY creado DESC", (pid,)):
+            try:
+                if _fecha(creado) < _fecha(inicio):
+                    lista = json.loads(datos)
+                    break
+            except (ValueError, TypeError):
+                continue
+        if not lista or pl is None or pv is None:
+            continue
+        caja = {(eq, clave(n)): {"min": mn, "pts": p, "reb": r, "ast": a, "tri": t} for eq, n, mn, p, r, a, t in
+                db.execute("SELECT equipo,nombre,min,pts,reb,ast,triples FROM jugadores WHERE partido=?",
+                           (pid,))} if con_caja and not aviso else {}
+        for x in lista:
+            gano = _resultado(x, local, visita, pl, pv, caja)
+            if gano is None:
+                continue
+            tipo = "jugador" if x["tipo"] == "jugador" else x["tipo"]
+            g = cuenta.setdefault((tipo, x["seccion"]), {"n": 0, "ganados": 0, "p": 0.0})
+            g["n"] += 1
+            g["ganados"] += gano
+            g["p"] += x["p"]
+            ultimas.append({"dia": dia, "partido": "%s @ %s" % (visita, local), "texto": x["texto"], "gano": gano})
+    return {"grupos": [{"tipo": t, "seccion": s, "n": g["n"], "ganados": g["ganados"],
+                        "dicho": round(100 * g["p"] / g["n"])} for (t, s), g in sorted(cuenta.items())],
+            "ultimas": ultimas[::-1][:40]}

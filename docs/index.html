@@ -409,7 +409,7 @@ function tarjeta(p){
  let s=`<div class="panel hero" style="--ev:${eq(v)[1]};--el:${eq(h)[1]}"><div class="meta"><span>${esc(hora(p))}${p.estado==="pre"?" CDMX":""}</span><span>${q?"Estimación":"Sin proyección"}</span></div><div class="marcador">${lado(v,"Visita",q&&q.visita)}<div class="centro">${q?`TOTAL<b>${n1(q.total)}</b>${Math.abs(q.margen)<.05?"Parejo":esc(q.margen>0?h:v)+" -"+n1(Math.abs(q.margen))}`:"VS"}</div>${lado(h,"Local",q&&q.local)}</div>`;
  if(q)s+=`<div class="gana"><span style="width:${100-q.prob_local}%">${100-q.prob_local}%</span><span style="width:${q.prob_local}%">${q.prob_local}%</span></div><div class="sub"><span>${esc(des(v))}</span><span>probabilidad de ganar</span><span>${esc(des(h))}</span></div>`;
  s+="</div>";
- if(q)s+=queCambio(p)+`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
+ if(q)s+=recomendacion(p)+queCambio(p)+`<div id="casa">${contraCasa(p)}</div>`+lineaManual(p)+estimadoEquipos(p)+equipos(p)+cuartos(p);
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)s+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
  if(q&&q.quinteto)s+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
@@ -421,6 +421,30 @@ const leer=()=>{try{return JSON.parse(localStorage.getItem("duela_registro"))||[
 const guardar=r=>{try{localStorage.setItem("duela_registro",JSON.stringify(r))}catch(e){alert("Este navegador no permite guardar.")}};
 function prob(c,L,lado){const S=k=>k<0?1000:k<c.k?1000:(c.s[k-c.k]??0),n=Math.floor(L),mas=S(n)/1000,emp=Number.isInteger(L)?(S(n-1)-S(n))/1000:0;return{p:lado==="más"?mas:Math.max(0,1-mas-emp),emp}}
 let filtro="alta",todos=false;
+const SECC={total:"Total del partido",spread:"Spread",equipo:"Puntos por equipo",alta:"Jugadores · alta probabilidad",oportunidad:"Jugadores · oportunidad"};
+const porque=x=>`${x.favor.length?`<p><small><b>A favor:</b> ${x.favor.map(esc).join(" · ")}</small></p>`:'<p><small>Sin argumentos claros a favor.</small></p>'}${x.contra.length?`<p><small><b>En contra:</b> ${x.contra.map(esc).join(" · ")}</small></p>`:""}`;
+const lineaReco=x=>`<p><b>${esc(x.texto)}</b><br><small>${x.tipo==="jugador"?"":x.seccion==="alta"?"Segura · ":"Más pago · "}probabilidad ~${Math.round(x.p*100)}%</small></p>`;
+const tarjetaReco=xs=>`<article class="pk">${xs[0].partido?`<small>${esc(xs[0].partido)}</small>`:""}<div class="chips"><em>apoyo ${xs[0].nivel}</em></div>${xs.map(lineaReco).join("")}${porque(xs[0])}</article>`;
+function recomendacion(p){
+ const l=p.recomienda||[];if(!l.length||p.estado!=="pre")return "";
+ const bloque=k=>{
+  const xs=l.filter(x=>k==="alta"||k==="oportunidad"?x.tipo==="jugador"&&x.seccion===k:x.tipo===k);if(!xs.length)return "";
+  const grupos=k==="equipo"?[p.visita,p.local].map(e=>xs.filter(x=>x.equipo===e)).filter(g=>g.length):[xs];
+  return `<h3>${SECC[k]}</h3><div class="pks">${grupos.map(tarjetaReco).join("")}</div>`};
+ return `<div class="panel"><h3>Recomendación de Duela</h3><p class="nota">Lo que mejor apoyan los datos, no una ventaja comprobada. Las líneas son estimadas: confirma que tu casa la ofrezca y cuánto paga.</p>${Object.keys(SECC).map(bloque).join("")}</div>`;
+}
+function vistaMejores(){
+ const m=datos.mejores||{},hay=Object.values(m).some(x=>x.length);
+ if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
+ return `<p class="nota">Las 5 con más apoyo de cada sección (máximo 2 por partido). No las combines sin pensar: varias pueden depender del mismo partido.</p>`+Object.keys(SECC).map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="pks">${m[k].map((x,i)=>tarjetaReco([x])).join("")}</div>`:"").join("");
+}
+function panelReco(){
+ const r=datos.recomendadas;if(!r)return "";
+ if(!r.grupos.length)return '<div class="panel"><h3>¿Aciertan las recomendaciones?</h3><p>Todavía no hay recomendaciones calificadas.</p></div>';
+ const T={total:"Total",spread:"Spread",equipo:"Puntos por equipo",jugador:"Jugadores"},S={alta:"segura",oportunidad:"más pago"};
+ return `<div class="panel"><h3>¿Aciertan las recomendaciones?</h3><div class="scroll"><table><tr><th>Sección</th><th>Ganadas</th><th>Real</th><th>Esperado</th></tr>${r.grupos.map(g=>`<tr><td>${T[g.tipo]||g.tipo} · ${S[g.seccion]}</td><td>${g.ganados}/${g.n}</td><td>${Math.round(100*g.ganados/g.n)}%</td><td>${g.dicho}%</td></tr>`).join("")}</table></div><p class="nota">Con menos de unos 200 casos no se puede saber si sirven. Las líneas son estimadas, no de una casa.</p></div>`
+ +`<details><summary>Últimas recomendaciones (${r.ultimas.length})</summary>${r.ultimas.map(u=>`<p>${u.gano?"✅":"❌"} ${esc(u.texto)} <span class="rango">${esc(u.partido)} · ${esc(u.dia)}</span></p>`).join("")}</details>`;
+}
 function tarjetaPick(c){
  const h=c.historial||[],puntos=h[1]?Array.from({length:h[1]},(_,i)=>`<i${i<h[0]?' class="si"':""}></i>`).join(""):"";
  return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio mínimo <b>${c.momio_min.toFixed(2)}</b> · calidad <b>${c.calidad}</b></small></div></div>
@@ -438,8 +462,9 @@ function bloquePicks(p){
 }
 function vistaPicks(){
  const ps=datos.partidos||[];
- $("filtro").innerHTML=[["alta","Alta probabilidad"],["oportunidad","Oportunidades"],["todos",todos?"✓ Todos los partidos":"Todos los partidos"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro||(k==="todos"&&todos)}">${t}</button>`).join("");
+ $("filtro").innerHTML=[["mejores","Mejores de la jornada"],["alta","Alta probabilidad"],["oportunidad","Oportunidades"],["todos",todos?"✓ Todos los partidos":"Todos los partidos"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro||(k==="todos"&&todos)}">${t}</button>`).join("");
  if(!ps.length){$("lista").innerHTML='<div class="panel">No hay partidos próximos cargados.</div>';return}
+ if(filtro==="mejores"){$("lista").innerHTML=vistaMejores();return}
  if(!todos){$("lista").innerHTML=bloquePicks(ps[elegido]);return}
  ps.forEach(traerPicks);
  const faltan=ps.some(p=>!p.picks&&p.picks_archivo);
@@ -549,7 +574,7 @@ function pintar(){
  const barras=(titulo,clave,nota)=>{const filas=[["Duela",t.duela],["Sin jugadores",t.sin_jug],["Elo",t.elo],["Siempre local",t.local]],max=Math.max(...filas.map(f=>f[1][clave]));
   return `<div class="panel"><h3>${titulo}</h3>${filas.map(([n,x],i)=>`<div class="comp"><div class="cab"><span>${n}</span><b>${x[clave]}${clave==="acierto"?"%":" pts"}</b></div><div class="riel"><i style="width:${100*x[clave]/max}%;background:var(${i?"--suave":"--acento"})"></i></div></div>`).join("")}<p class="rango">${nota}</p></div>`};
  const cal=t&&t.calibracion?`<div class="panel"><h3>¿Acierta lo que dice?</h3>${t.calibracion.map(([banda,n,dicho,real])=>`<div class="comp"><div class="cab"><span>Cuando dijo ${banda}% (${n} partidos)</span><b>ganó ${real}%</b></div><div class="riel"><i style="width:${dicho}%;background:var(--suave)"></i></div><div class="riel"><i style="width:${real}%;background:var(--acento)"></i></div></div>`).join("")}<p class="rango">Gris: lo que Duela dijo en promedio. Verde: lo que pasó. Mientras más parecidas, mejor.</p></div>`:"";
- $("rendimiento").innerHTML=panelPicks()+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
+ $("rendimiento").innerHTML=panelReco()+panelPicks()+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>');
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};
@@ -565,6 +590,6 @@ ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
 <script src="nhl.js?v=4"></script>
 <script src="soccer.js?v=5"></script>
-<script src="nfl.js?v=7"></script>
+<script src="nfl.js?v=8"></script>
 </body>
 </html>

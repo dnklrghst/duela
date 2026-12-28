@@ -374,3 +374,12 @@
 - NBA: ya no se guarda el nombre de la casa en datos.json.
 - Soccer: en Jugadores se marcan a mano las bajas (solo en el navegador; no reparte minutos).
 - Soccer: la ventana avisa si una alineación trae más de 2 titulares sin reconocer. Aún no se ha visto ninguna real.
+
+## Recomendaciones NBA y aviso en NFL (28 dic 2026)
+- sports/nba/recomendar.py: por partido (total, spread, puntos por equipo, un pick de alta y uno de oportunidad) con
+  argumentos, y top 5 de la jornada. Base: la línea; la proyección pesa 0.3 (config.json -> "recomendar").
+  Los pesos de los argumentos son supuestos sin probar. Se guardan antes del partido y se califican en Rendimiento.
+- NFL: se avisa que la línea manda y que los totales de Duela no se usen. Se probaron variables nuevas para totales
+  (2016-2022 ajuste, 2023-2026 examen): error 10.62 -> 10.50, sin más aciertos; no se activó.
+- Sigue: momios estimados por casa con las capturas del usuario (PLAN_RECOMENDACIONES.md, R4).
+- NO probado en Windows ni con un Actualizar.cmd real.

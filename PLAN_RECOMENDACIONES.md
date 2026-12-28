@@ -1,6 +1,6 @@
 # Plan: momios realistas y recomendaciones (NBA)
 
-Estado: planeado el 27 dic 2026. Nada programado todavía.
+Estado: R1, R2 y R3 hechas (28 dic 2026). Falta R4, momios estimados.
 
 ## Lo que pidió el usuario
 1. Que los momios sugeridos se parezcan a los reales: la casa que usa para "Alta probabilidad"

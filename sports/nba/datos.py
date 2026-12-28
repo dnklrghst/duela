@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import aprendizaje, contexto, equipos, estimado, oficial, periodos, picks, ventaja
+from sports.nba import aprendizaje, contexto, equipos, estimado, oficial, periodos, picks, recomendar, ventaja
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -569,6 +569,16 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
                 fila["estimado"] = calculo.partido(fila["local"], fila["visita"])
         except Exception as e:
             avisos.append("Sin estimado de equipos: " + str(e)[:100])
+        try:  # las recomendaciones nunca detienen la actualización
+            db.executescript(recomendar.ESQUEMA)
+            for p, fila in zip(partidos, partidos_pag):
+                if p.get("estado") == "pre" and p.get("id") and fila.get("duela"):
+                    fila["recomienda"] = recomendar.partido(fila, cfg.get("recomendar"))
+                    if ventaja._antes_de_empezar(p.get("inicio"), ahora):
+                        recomendar.guardar(db, p["id"], ahora.isoformat(timespec="seconds"), fila["recomienda"])
+            db.commit()
+        except Exception as e:
+            avisos.append("Sin recomendaciones: " + str(e)[:100])
         try:  # medir la ventaja nunca detiene la actualización
             db.executescript(ventaja.ESQUEMA)
             ventaja.guardar(db, partidos, partidos_pag, ahora, margen_mercado)
@@ -601,6 +611,12 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         modelo_equipo = estimado.resumen_para_pagina()
     except (OSError, ValueError, KeyError):
         modelo_equipo = None
+    try:
+        record = recomendar.resumen(db)
+        top = recomendar.mejores(partidos_pag)
+    except Exception as e:
+        record = top = None
+        avisos.append("Sin calificación de recomendaciones: " + str(e)[:100])
     db.close()
     try:
         ruta = Path(__file__).parent / "parametros.json"
@@ -608,6 +624,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "mejores": top, "recomendadas": record,
+            "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

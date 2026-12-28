@@ -316,7 +316,8 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                         continue  # el historial reciente la cumplió claramente menos
                     necesita = (int(cd["linea"]) + 1) / max(float(x.mean() / sim["min"].mean()), 1e-9)
                     tiros = necesita * float(sim["tiros"].mean() / sim["min"].mean())
-                    lista.append(dict(cd, historial=[k_h, n_h], contradice=contra, necesita_min=round(necesita),
+                    permite = sum(fr.get(s, 1.0) for s in MERCADOS[k]) / len(MERCADOS[k])
+                    lista.append(dict(cd, rival=int(round(100 * (permite - 1))), historial=[k_h, n_h], contradice=contra, necesita_min=round(necesita),
                                       necesita_tiros=round(tiros) if {"pts", "tri"} & set(MERCADOS[k]) else None,
                                       p=round(p, 3), p_modelo=round(cd["p"], 3), jugador=nombre, equipo=eq, mercado=k, momio_min=mo,
                                       seccion=seccion, calidad=q, razon=razon, causa=motivo_k, preliminar=prelim,
