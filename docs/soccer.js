@@ -87,14 +87,17 @@ function mercado(j,que,quien,linea){
  return{dist:d[quien],activo,ajuste};
 }
 const nombre=(j,quien)=>quien==="total"?"Total del partido":j[quien];
+const SIN_ACTIVOS='<p class="rango todo-ap">Aquí todo está apagado: Duela no tiene nada que aportar.</p>';
 function tabla(j,que){
+ let algo=false;
  const filas=["total","local","visita"].map(quien=>{
   const tipo=quien==="total"?"total":"equipo";
-  return `<tr><th colspan="4">${esc(nombre(j,quien))}</th></tr>`+LINEAS[que][tipo].map(l=>{
+  const hay=LINEAS[que][tipo].some(l=>mercado(j,que,quien,l).activo);algo=algo||hay;
+  return `<tr class="${hay?"":"apagado"}"><th colspan="4">${esc(nombre(j,quien))}</th></tr>`+LINEAS[que][tipo].map(l=>{
    const m=mercado(j,que,quien,l),mas=corregir(deLinea(m.dist,l,"mas").p,m.ajuste),cel=p=>`${pc(p)}${m.activo?` <small>(${justo(p)})</small>`:""}`;
    return `<tr class="${m.activo?"":"apagado"}"><td>${l}</td><td>${cel(mas)}</td><td>${cel(1-mas)}</td><td>${m.activo?"activo":"apagado"}</td></tr>`}).join("");
  }).join("");
- return `<div class="scroll"><table class="tramos"><tr><th>Línea</th><th>Más de</th><th>Menos de</th><th></th></tr>${filas}</table></div><p class="rango">Entre paréntesis, el momio justo. «Apagado»: Duela no le ganó a los promedios; el porcentaje en gris es el promedio de la liga.</p>`;
+ return (algo?"":SIN_ACTIVOS)+`<div class="scroll"><table class="tramos"><tr><th>Línea</th><th>Más de</th><th>Menos de</th><th></th></tr>${filas}</table></div><p class="rango">Entre paréntesis, el momio justo. «Apagado»: Duela no le ganó a los promedios; el porcentaje en gris es el promedio de la liga.</p>`;
 }
 function eleccion(j,que){
  const b=borrador[j.id+"|"+que]||{},quien=b.quien||"total",tipo=quien==="total"?"total":"equipo";
@@ -139,6 +142,15 @@ function filasResultado(j){
  return con;
 }
 const filasGoles=j=>[["tm",.5],["tm",1.5],["tm",2.5],["lm",.5],["lm",1.5],["vm",.5],["vm",1.5]].map(([k,l])=>[k,l,`${k==="tm"?"Total":k==="lm"?j.local:j.visita}: más de ${l}`]);
+const GRUPOS_AP=[["Ganador",k=>!/^(h|bs|bn|tm|lm|vm)/.test(k)],["Hándicap",k=>k[0]==="h"],["Ambos anotan",k=>k==="bs"||k==="bn"],["Goles",k=>/^(tm|lm|vm)$/.test(k)]];
+function apuestasPorGrupo(j,pre,filas){
+ const f=fuentes(j,pre);
+ return GRUPOS_AP.map(([titulo,es])=>{
+  const mias=filas.filter(x=>es(x[0]));if(!mias.length)return"";
+  const hay=mias.some(([k,l])=>apuesta(f.d,f.l,f.act,f.pre,k,l).activo);
+  return `<h4>${titulo}</h4>`+(hay?"":SIN_ACTIVOS)+`<div class="${hay?"":"nada"}">${tablaApuestas(j,pre,mias)}</div>`;
+ }).join("");
+}
 function eleccionAp(j,q){const b=borrador[j.id+"|"+q]||{};return{apuesta:b.apuesta||"gl",linea:b.linea??"",momio:b.momio??""}}
 function resultadoAp(j,q){
  const c=eleccionAp(j,q),f=fuentes(j,q==="res"?"":q),x=apuesta(f.d,f.l,f.act,f.pre,c.apuesta,conLinea(c.apuesta)?numero(c.linea):null),momio=momioDe(c.momio);
@@ -160,7 +172,7 @@ function vistaMitades(j){
  return encabezado(j)+[["1t","1ª mitad"],["2t","2ª mitad"]].map(([q,t])=>{
   if(!j[q])return `<div class="panel"><h3>${t}</h3><p>Esta liga no tiene marcadores al descanso suficientes.</p></div>`;
   const g=j[q].goles;
-  return capturaAp(j,q)+`<div class="panel"><h3>${t}</h3><p class="rango">Goles esperados: ${esc(j.local)} ${n2(g[0])} · ${esc(j.visita)} ${n2(g[1])}.</p>${tablaApuestas(j,q,filasResultado(j).concat(filasGoles(j)))}${APAGADO}</div>`}).join("");
+  return capturaAp(j,q)+`<div class="panel"><h3>${t}</h3><p class="rango">Goles esperados: ${esc(j.local)} ${n2(g[0])} · ${esc(j.visita)} ${n2(g[1])}.</p>${apuestasPorGrupo(j,q,filasResultado(j).concat(filasGoles(j)))}${APAGADO}</div>`}).join("");
 }
 function vistaTarjetas(j){
  if(!j.tj)return '<div class="panel">Sin datos de tarjetas para esta liga.</div>';
@@ -243,7 +255,7 @@ function vistaJugadores(j){
 function vistaPartido(j){
  const l=j.linea;
  const linea=l&&l.total!=null?`<div class="panel"><h3>Línea publicada</h3><p>Total de goles <b>${l.total}</b>${l.mas!=null?` · la línea le da ${pc(l.mas)} al «más de»`:""}</p><p class="rango">Guardada ${hace(horas(l.visto))}.</p></div>`:"";
- return encabezado(j)+linea+candidatos(j)+capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${tablaApuestas(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+captura(j,"goles")+`<div class="panel"><h3>Goles</h3>${tabla(j,"goles")}</div>`;
+ return encabezado(j)+linea+candidatos(j)+capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+captura(j,"goles")+`<div class="panel"><h3>Goles</h3>${tabla(j,"goles")}</div>`;
 }
 function vistaEsquinas(j){
  if(!j.esq)return '<div class="panel">Sin datos de esquinas para esta liga.</div>';
@@ -278,6 +290,11 @@ function aciertosCandidatos(){
  return titulo+(filas.length?filasCand(["Grupo","Casos","Dijo","Pasó"],filas):"<p>Todavía no hay candidatos calificados.</p>")
   +`<p class="rango">Todas las ligas. Partidos calificados: ${c.partidos} de ${c.fotografiados} con candidatos guardados. Quien no jugó no cuenta (${c.anulados}).${c.sin_jugadores?` Faltan datos de jugadores en ${c.sin_jugadores} partidos.`:""} Acertar mucho no es ganar dinero: no se sabe cuánto pagaban.</p></div>`;
 }
+function resumenSoccer(){
+ const v=datos.ventaja,c=v&&v.candidatos,g=c?Object.values(c.grupos):[],n=g.reduce((s,x)=>s+x.n,0);
+ const media=k=>n?g.reduce((s,x)=>s+x.n*x[k],0)/n:0;
+ return cajaResumen(semAcierto("Candidatos: ¿acierta lo que dice?",n,media("paso"),media("dicho"))+semLinea(v&&v.apuestas?Object.values(v.apuestas).map(x=>x.estado):[]));
+}
 function vistaRendimiento(){
  const g=datos.ligas[liga],bloque=(titulo,activos,ex,claves=activos)=>{
   const filas=Object.entries(ex&&ex[liga]||{}).map(([k,[dijo,paso]])=>`<tr class="${claves.includes(k)?"":"apagado"}"><td>${esc(NOMBRES[k]||k)}</td><td>${n1(dijo)}%</td><td>${n1(paso)}%</td><td>${claves.includes(k)?"activo":"apagado"}</td></tr>`).join("");
@@ -286,15 +303,15 @@ function vistaRendimiento(){
   const ex=(datos.examen_mk||{})[liga]||{};
   return [["Resultado",k=>!/^(1t|2t|tj) /.test(k)],["1ª mitad",k=>k.startsWith("1t ")],["2ª mitad",k=>k.startsWith("2t ")],["Tarjetas",k=>k.startsWith("tj ")]].map(([t,es])=>bloque(t,g.mk.filter(es),{[liga]:Object.fromEntries(Object.entries(ex).filter(([k])=>es(k)).map(([k,v])=>[k.replace(/^(1t|2t|tj) /,""),v]))},g.mk.filter(es).map(k=>k.replace(/^(1t|2t|tj) /,"")))).join("");
  };
- return aciertosCandidatos()+calificados()+(n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
+ return resumenSoccer()+detalles("so-tecnico",botonApagados+aciertosCandidatos()+calificados()+(n?`<div class="panel"><h3>Esquinas recientes en ${esc(g.nombre)}</h3><p>Últimos ${n.n} partidos (hasta ${esc(n.hasta)}): pasaron <b>${n1(n.real)}</b> por partido; Duela esperaba <b>${n1(n.modelo)}</b>.</p></div>`:"")
  +bloque("Goles",g.goles,datos.examen_goles)+bloque("Esquinas",g.esq,datos.examen_esq)+otros()
- +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>';
+ +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>');
 }
 const ICONOS={jugadores:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',mitades:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',tarjetas:'<path d="M7 3h10v18H7z"/>',partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',esquinas:'<path d="M6 21V3l11 4-11 4M3 21h9"/>',rendimiento:'<path d="M5 20v-6M12 20V5M19 20v-10"/>'};
 const CREDITO='<p class="rango">Datos: open-matchday (uso no comercial), Club-Football-Match-Data de xgabora, openfootball y ESPN.</p>';
 function pintar(){
  if(!datos){raiz.innerHTML=`<h1>Soccer</h1><div class="panel">${falla||"Cargando…"}</div>`;return}
- const h=horas(datos.generado),claves=Object.keys(datos.ligas),de=k=>datos.partidos.filter(j=>j.liga===k);
+ const h=horas(datos.generado),de=k=>datos.partidos.filter(j=>j.liga===k),claves=Object.keys(datos.ligas).sort((a,b)=>!de(a).length-!de(b).length);
  if(!liga)liga=(datos.partidos.find(j=>!empezo(j))||{}).liga||claves[0];
  let s=`<h1>Soccer</h1><p class="estado"><b class="${h>24?"mal":h>2?"aviso":"ok"}">● ${h>24?"Datos muy viejos":h>2?"Datos vencidos":"Datos al día"}</b> · actualizado ${hace(h)}</p><p class="nota">Práctica: no hay ninguna ventaja demostrada en soccer.</p>`;
  s+=datos.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
@@ -304,8 +321,10 @@ function pintar(){
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j?j.id:null}
  if(j)s+=`<div class="tira">${lista.map(x=>`<button data-so="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}"><span>${esc(x.local)}</span><span>${esc(x.visita)}</span><small>${esc(fecha(x.inicio,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,ligas=raiz.querySelector(".ligas"),lx=ligas?ligas.scrollLeft:0;
- raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="esquinas"?vistaEsquinas(j):vista==="mitades"?vistaMitades(j):vista==="tarjetas"?vistaTarjetas(j):vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
+ const abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
+ raiz.innerHTML=s+nav+(vista!=="rendimiento"&&vista!=="jugadores"&&j?botonApagados:"")+(vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="esquinas"?vistaEsquinas(j):vista==="mitades"?vistaMitades(j):vista==="tarjetas"?vistaTarjetas(j):vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
  raiz.querySelector(".ligas").scrollLeft=lx;
+ abiertos.forEach(id=>{const x=id&&document.getElementById(id);if(x)x.open=true});
  const tira=raiz.querySelector(".tira"),activo=tira&&tira.querySelector("[aria-pressed=true]");
  if(activo){tira.scrollLeft=corrido;const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}
 }

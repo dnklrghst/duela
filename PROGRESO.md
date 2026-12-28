@@ -387,3 +387,9 @@
 ## Interfaz NBA (28 dic 2026)
 - Partido en 4 secciones, recomendaciones compactas y resumen en Rendimiento. Probado en navegador a 390 px.
 - Lo que sigue esta en PLAN_MEJORAS.md (empezar por A1).
+
+## Interfaz NFL, NHL y Soccer (28-dic-2026)
+- Rendimiento: resumen 🟢🟡🔴 arriba y lo técnico plegado (piezas compartidas en docs/index.html).
+- NHL y Soccer: mercados apagados ocultos con botón; apuestas agrupadas. NHL: cuadro "Lo más claro". Soccer: ligas con partidos primero.
+- Probado: pruebas de los 4 deportes y navegador a 390px con datos de prueba. Falta verlo publicado.
+- Sigue: PLAN_MEJORAS.md, A1.

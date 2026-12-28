@@ -174,6 +174,10 @@ main.en-soc>nav,main.en-soc>#cabeza,main.en-soc>section{display:none}
 #soccer .ligas button[aria-pressed=true]{background:var(--acento);color:var(--fondo);border-color:var(--acento)}
 #soccer .tira button{max-width:200px;text-align:left}#soccer .tira span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
 #soccer tr.apagado td{opacity:.55}
+:is(#nhl,#soccer):not(.ver-apagados) tr.apagado,:is(#nhl,#soccer).ver-apagados .todo-ap,.verap .si,:is(#nhl,#soccer).ver-apagados .verap .no{display:none}
+:is(#nhl,#soccer).ver-apagados .verap .si{display:inline}
+h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
+.verap{display:block;width:100%;border:1px solid var(--linea);border-radius:12px;padding:8px;margin:0 0 12px;background:var(--panel2);font-weight:600;font-size:.82rem}
 #soccer table.ap td,#soccer table.ap th{white-space:normal;padding-left:2px;padding-right:2px}#soccer table.ap td:first-child,#soccer table.ap th:first-child{text-align:left;width:52%}#soccer table.ap small{display:block}
 #soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}#soccer nav button{font-size:.62rem;padding-left:0;padding-right:0;min-width:0}
 .reco{border-top:1px solid var(--linea);padding:10px 0}.reco .rl{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.reco .rl span{font-weight:700}.reco details{margin:6px 0 0;padding:6px 10px}.sem{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.sem i{font-style:normal}
@@ -451,8 +455,22 @@ function vistaMejores(){
  if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
  return `<p class="nota">Las 5 con más apoyo de cada sección (máximo 2 por partido). No las combines sin pensar: varias pueden depender del mismo partido.</p>`+Object.keys(SECC).map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="panel">${m[k].map(x=>filaReco([x])).join("")}</div>`:"").join("");
 }
+const filaSem=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
+const cajaResumen=filas=>`<div class="panel"><h3>En resumen</h3>${filas}<p class="rango">🟢 se puede creer · 🟡 aún no se sabe · 🔴 no usar</p></div>`;
+function semAcierto(titulo,n,paso,dicho){
+ if(!n)return filaSem("🟡",titulo,"Todavía no hay casos calificados.");
+ const bien=n>=100&&Math.abs(paso-dicho)<=6;
+ return filaSem(bien?"🟢":"🟡",titulo,`Dijo ${Math.round(dicho)}% y va ${Math.round(paso)}% (${n} casos). ${bien?"Sus porcentajes van parecidos a la realidad.":"Todavía no coinciden bien o hay pocos casos."} No dice si ganas dinero.`);
+}
+function semLinea(estados){
+ const buena=estados.includes("validada"),mala=estados.includes("no pasa");
+ return filaSem(buena?"🟢":mala?"🔴":"🟡","Contra la línea de la casa",buena?"Hay algo comprobado; mira el detalle.":mala?"Hay apuestas con suficientes casos que no le ganaron a la línea.":"Todavía no hay ninguna ventaja comprobada.");
+}
+const detalles=(id,html)=>`<details id="${id}"><summary>Ver detalles técnicos</summary>${html}</details>`;
+const botonApagados='<button class="verap" data-apagados><span class="no">Mostrar mercados apagados</span><span class="si">Ocultar apagados</span></button>';
+document.addEventListener("click",e=>{if(e.target.closest("[data-apagados]"))e.target.closest("#nhl,#soccer").classList.toggle("ver-apagados")});
 function resumenRend(){
- const fila=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
+ const fila=filaSem;
  const t=datos.picks_calificados&&datos.picks_calificados.total,v=datos.ventaja,r=datos.recomendadas;let s="";
  if(t&&t.n){const real=Math.round(100*t.ganados/t.n),bien=t.n>=100&&Math.abs(real-t.dicho)<=6;
   s+=fila(bien?"🟢":"🟡","Picks de jugador: ¿acierta lo que dice?",`Dijo ${t.dicho}% y va ${real}% (${t.ganados} de ${t.n}). ${bien?"Sus porcentajes van parecidos a la realidad.":"Todavía no coinciden bien o hay pocos casos."} Son líneas estimadas: no dice si ganas dinero.`)}
@@ -615,8 +633,8 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
-<script src="nhl.js?v=4"></script>
-<script src="soccer.js?v=5"></script>
-<script src="nfl.js?v=8"></script>
+<script src="nhl.js?v=5"></script>
+<script src="soccer.js?v=6"></script>
+<script src="nfl.js?v=9"></script>
 </body>
 </html>

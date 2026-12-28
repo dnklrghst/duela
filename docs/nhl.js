@@ -102,14 +102,27 @@ function mercados(j,n){ // n = 0 partido completo; 1, 2, 3 = periodo
  return lista;
 }
 const sello=(k,activo)=>!activo?'<em class="ficha">apagado</em>':datos.vigilar.includes(k)?'<em class="ficha duda">vigilar</em>':"";
+const GRUPOS=[["Ganador",k=>/moneyline|tres_vias/.test(k)],["Puck line",k=>k.includes("puck_")],["Goles",k=>/(total|local|visita)_[\d.]+$/.test(k)&&!k.includes("puck_")]];
 function tablaMercados(j,n){
+ return GRUPOS.map(([titulo,es])=>{
+  const suyos=mercados(j,n).filter(m=>es(m.k.replace(/^p\d_/,""))),hay=suyos.some(m=>datos.activos.includes(m.k));
+  return `<h4>${titulo}</h4>`+(hay?"":'<p class="rango todo-ap">Aquí todo está apagado: Duela no tiene nada que aportar.</p>')+`<div class="${hay?"":"nada"}">${unaTabla(j,suyos)}</div>`;
+ }).join("")+'<p class="rango">«Apagado»: Duela no le ganó al promedio de la liga o no salió calibrado.</p>';
+}
+function loMasClaro(j){
+ const c=combo(j),lista=mercados(j,0).filter(m=>datos.activos.includes(m.k)&&!datos.vigilar.includes(m.k)).map(m=>{
+  const p=probabilidad(datos,c,m.k).p,i=p.indexOf(Math.max(...p));return{t:(m.k==="moneyline"?"Gana ":m.k==="tres_vias"?"60 min: ":"")+m.op[i],p:p[i]};
+ }).sort((a,b)=>b.p-a.p).slice(0,3);
+ return `<div class="panel"><h3>Lo más claro según Duela</h3>${lista.length?lista.map(x=>`<div class="reco"><div class="rl"><b>${esc(x.t)}</b><span>${pc(x.p)}</span></div><small>Momio justo ${justo(x.p)}</small></div>`).join(""):"<p>En este partido no hay mercados activos.</p>"}<p class="rango">No es recomendación: que algo sea probable no dice que lo paguen bien.</p></div>`;
+}
+function unaTabla(j,lista){
  const c=combo(j);
- const bloques=mercados(j,n).map(m=>{
+ const bloques=lista.map(m=>{
   const x=probabilidad(datos,c,m.k),linea=deLaLinea(j.linea,m.k);
   return `<tr class="${x.activo?"":"apagado"}"><th colspan="4">${esc(m.titulo)} ${sello(m.k,x.activo)}</th></tr>`+m.op.map((t,i)=>
    `<tr class="${x.activo?"":"apagado"}"><td>${esc(t)}</td><td>${pc(x.p[i])}</td><td>${x.activo?justo(x.p[i]):"—"}</td><td>${linea?pc(linea[i]):"—"}</td></tr>`).join("");
  }).join("");
- return `<div class="scroll"><table class="tramos"><tr><th>Apuesta</th><th>Duela</th><th>Momio justo</th><th>Línea</th></tr>${bloques}</table></div><p class="rango">«Apagado»: Duela no le ganó al promedio de la liga o no salió calibrado; el porcentaje en gris es solo ese promedio. «Línea»: lo que dice la línea publicada, sin su margen.</p>`;
+ return `<div class="scroll"><table class="tramos"><tr><th>Apuesta</th><th>Duela</th><th>Momio justo</th><th>Línea</th></tr>${bloques}</table></div>`;
 }
 
 // ---- revisar un momio propio ----
@@ -170,7 +183,7 @@ function bajas(j){
 }
 const avisos=j=>j.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
 function vistaPartido(j){
- return encabezado(j)+avisos(j)+selectores(j)+contraLinea(j)+captura(j,0)+`<div class="panel"><h3>Mercados del partido</h3><p class="rango">Puck line, total y goles por equipo incluyen prórroga y penales.</p>${tablaMercados(j,0)}</div>`+bajas(j);
+ return encabezado(j)+avisos(j)+loMasClaro(j)+botonApagados+selectores(j)+contraLinea(j)+captura(j,0)+`<div class="panel"><h3>Mercados del partido</h3><p class="rango">Puck line, total y goles por equipo incluyen prórroga y penales.</p>${tablaMercados(j,0)}</div>`+bajas(j);
 }
 function vistaPeriodos(j){
  const c=combo(j),qs=c.periodos,tope=Math.max(...qs.flat()),n=periodo;
@@ -181,7 +194,7 @@ function vistaPeriodos(j){
  <div class="leyenda" style="justify-content:center"><span><i style="background:var(--acento)"></i>${esc(j.visita)}</span><span><i style="background:var(--otro)"></i>${esc(j.local)}</span></div><p class="rango">Solo tiempo regular. Los porteros se eligen en la sección Partido.</p></div>
  <div class="filtro">${[1,2,3].map(x=>`<button data-nh="periodo" data-k="${x}" aria-pressed="${x===n}">${x}º periodo</button>`).join("")}</div>
  <div class="panel"><h3>Quién gana el ${n}º periodo</h3><div class="tres${tres.activo?"":" apagado"}">${cajas}</div>${tres.activo?"":'<p class="rango">Apagado: aquí Duela no le gana al promedio de la liga.</p>'}</div>`
- +captura(j,n)+`<div class="panel"><h3>Mercados del ${n}º periodo</h3>${tablaMercados(j,n)}</div>`;
+ +captura(j,n)+`<div class="panel"><h3>Mercados del ${n}º periodo</h3>${botonApagados}${tablaMercados(j,n)}</div>`;
 }
 const STAT={tiros:"Tiros a puerta",goles:"Goles",asistencias:"Asistencias",puntos:"Puntos",bloqueos:"Tiros bloqueados",hits:"Hits",atajadas:"Atajadas"};
 const quien=(d,id)=>d.porteros[id]||d.lista.find(x=>x.id===id);
@@ -256,12 +269,16 @@ function medicion(){
  const c=Object.keys(v.correcciones);
  return s+`<div class="panel"><h3>Lo que ha aprendido</h3><p>${c.length?"Corrige: "+esc(c.map(k=>nombreMercado(k)).join(", ")):"Todavía no corrige nada."}</p><p class="rango">Solo corrige con ${v.casos_min} casos en ${v.fechas_min} fechas y mejora comprobada en partidos que no usó para ajustar.</p></div>`;
 }
+function resumenNHL(){
+ const v=datos.ventaja,t=v&&v.total_candidatos;
+ return cajaResumen(semAcierto("Candidatos de jugador: ¿acierta lo que dice?",t?t.n:0,t?t.paso:0,t?t.dicho:0)+semLinea(v?Object.values(v.apuestas).map(x=>x.estado):[]));
+}
 function vistaRendimiento(){
  const e=datos.examen.examen,nuevos=datos.examen.nuevos,todos=Object.keys(datos.liga);
  const fila=k=>{const a=e[k],b=nuevos[k],act=datos.activos.includes(k),par=x=>x?`${n1(x.dijo)} / ${n1(x.paso)}${x.calibrado?"":" *"}`:"—";
   return `<tr class="${act?"":"apagado"}"><td>${esc(nombreMercado(k))}</td><td>${par(a)}</td><td>${par(b)}</td><td>${!act?"apagado":datos.vigilar.includes(k)?"vigilar":"activo"}</td></tr>`};
- return medicion()+`<div class="panel"><h3>Examen 2023-2026 (4,192 partidos)</h3><div class="scroll"><table class="tramos"><tr><th>Falla en</th><th>Liga</th><th>Equipo</th><th>Elo</th><th>Modelo</th></tr><tr><td>Goles equipo</td><td>3.015</td><td>2.953</td><td>—</td><td><b>2.927</b></td></tr><tr><td>Total</td><td>5.326</td><td><b>5.325</b></td><td>—</td><td>5.305</td></tr><tr><td>Diferencia</td><td>6.805</td><td>6.542</td><td>6.507</td><td><b>6.458</b></td></tr><tr><td>Ganador</td><td>0.6903</td><td>0.6743</td><td><b>0.6729</b></td><td>0.6703</td></tr></table></div><p class="rango">Menos es mejor. En negritas, lo que usa la página (donde la mejora del modelo no quedó demostrada se usa lo simple). Simulación con partidos pasados, no apuestas reales.</p></div>
- <div class="panel"><h3>Mercados: dijo / pasó (%)</h3><p class="rango">${datos.activos.length} de ${todos.length} activos.</p><div class="scroll"><table class="tramos chica"><tr><th>Mercado</th><th>2023-2026</th><th>2026-27</th><th>Estado</th></tr>${todos.map(fila).join("")}</table></div><p class="rango">* sin calibrar. «PL»: puck line -1.5. «Local» y «Visita»: goles de ese equipo. «Vigilar»: activo, pero en 2026-27 (600 partidos) no le gana a la liga o no sale calibrado.</p></div>`;
+ return resumenNHL()+detalles("nhl-tecnico",botonApagados+medicion()+`<div class="panel"><h3>Examen 2023-2026 (4,192 partidos)</h3><div class="scroll"><table class="tramos"><tr><th>Falla en</th><th>Liga</th><th>Equipo</th><th>Elo</th><th>Modelo</th></tr><tr><td>Goles equipo</td><td>3.015</td><td>2.953</td><td>—</td><td><b>2.927</b></td></tr><tr><td>Total</td><td>5.326</td><td><b>5.325</b></td><td>—</td><td>5.305</td></tr><tr><td>Diferencia</td><td>6.805</td><td>6.542</td><td>6.507</td><td><b>6.458</b></td></tr><tr><td>Ganador</td><td>0.6903</td><td>0.6743</td><td><b>0.6729</b></td><td>0.6703</td></tr></table></div><p class="rango">Menos es mejor. En negritas, lo que usa la página (donde la mejora del modelo no quedó demostrada se usa lo simple). Simulación con partidos pasados, no apuestas reales.</p></div>
+ <div class="panel"><h3>Mercados: dijo / pasó (%)</h3><p class="rango">${datos.activos.length} de ${todos.length} activos.</p><div class="scroll"><table class="tramos chica"><tr><th>Mercado</th><th>2023-2026</th><th>2026-27</th><th>Estado</th></tr>${todos.map(fila).join("")}</table></div><p class="rango">* sin calibrar. «PL»: puck line -1.5. «Local» y «Visita»: goles de ese equipo. «Vigilar»: activo, pero en 2026-27 (600 partidos) no le gana a la liga o no sale calibrado.</p></div>`);
 }
 const ICONOS={partido:'<ellipse cx="12" cy="9" rx="8" ry="3.5"/><path d="M4 9v6c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5V9"/>',
  jugadores:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2 .8 3.2 2.7 3.5 5.5"/>',

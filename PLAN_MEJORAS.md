@@ -3,6 +3,8 @@
 Acordado con el usuario. Regla general: probar en temporadas o fechas que no se usaron para ajustar,
 y activar un cambio solo si mejora.
 
+## Hecho: interfaz de NFL, NHL y Soccer (28-dic-2026)
+
 ## Interfaz (NBA) — hecha
 - [x] Cada partido dividido en Recomendación, Líneas, Equipos y Cuartos.
 - [x] Recomendaciones compactas; los argumentos se abren en "Por qué".

@@ -318,8 +318,13 @@ function panelExamen(){
  ${tabla(["Falla en puntos","Duela","La línea"],[["Diferencia final","10.08","9.79"],["Total","10.45","10.12"]])}<p class="rango">Menos es mejor: la línea sigue acertando más.</p>
  ${tabla(["Picks de jugador","Decía","Salió"],[["Alta probabilidad","86.2%","85.0%"],["Difiere del promedio","65.9%","63.6%"],["Anota TD (grupo 30-39%)","34%","36%"],["Anota TD (grupo 40-49%)","44%","47%"]])}<p class="rango">Las líneas de jugador de la prueba son estimadas, así que no dicen si se gana dinero.</p></div>`;
 }
+function resumenNFL(){
+ const t=datos.picks_calificados&&datos.picks_calificados.total,v=datos.ventaja;
+ return cajaResumen(semAcierto("Picks de jugador: ¿acierta lo que dice?",t?t.n:0,t&&t.n?100*t.ganados/t.n:0,t?t.dicho:0)
+  +semLinea(v?v.situaciones.map(x=>x.estado):[])+filaSem("🔴","Totales de Duela","No usarlos: en 2026 acertaron 44%. Guíate por la línea."));
+}
 function panelRendimiento(){
- return (panelVentaja()+panelCalificados()||'<div class="panel">Sin mediciones todavía. Corre Actualizar.cmd.</div>')+panelExamen()+'<p class="nota">Las mitades y los cuartos todavía no se califican con partidos nuevos.</p>';
+ return resumenNFL()+detalles("nfl-tecnico",(panelVentaja()+panelCalificados()||'<div class="panel">Sin mediciones todavía. Corre Actualizar.cmd.</div>')+panelExamen()+'<p class="nota">Las mitades y los cuartos todavía no se califican con partidos nuevos.</p>');
 }
 function pintar(){
  if(!datos){raiz.innerHTML=`<div class="panel">${falla||"Cargando…"}</div>`;return}
