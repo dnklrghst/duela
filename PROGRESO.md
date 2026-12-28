@@ -415,3 +415,9 @@
   subir VERSION_CAL y correr Calibrar_picks.cmd.
 - A2 ENCENDIDA: fallo de probabilidad 230.4 -> 228.2 (73220 casos, líneas estimadas); minutos 4.94 -> 4.59.
   Alta probabilidad: decía 83.5%, pasó 87.7%. VERSION_CAL 5: correr Calibrar_picks.cmd. Sigue: A3.
+
+## A3: prueba de picks ligados preparada (28-dic-2026)
+- Probar_ligados.cmd (herramientas/probar_ligados.py) escribe datos/resultado_ligados.txt. No cambia la página.
+- Sigue: con el archivo, avisar en la página solo las parejas VAN JUNTOS / SE ESTORBAN. No mide total ni spread.
+- Resultado: solo el mismo jugador va ligado; compañeros y rivales casi sueltos (total y spread sin medir).
+  A3 hecha: aviso en la página. No se muestra probabilidad conjunta. NO visto en navegador. Sigue: A4.

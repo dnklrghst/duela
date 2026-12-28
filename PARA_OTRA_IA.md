@@ -14,5 +14,8 @@ recomendar.py). Los demás pesos no cambiaron. No correr de nuevo salvo que haya
 ## A2
 Hecha (28-dic-2026): corrección de minutos encendida (config.json -> picks -> ajuste_minutos).
 
+## A3
+Hecha (28-dic-2026): aviso de picks ligados en docs/index.html (liga, SUELTOS).
+
 ## Sigue
-A3 a A5 de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).
+A4 y A5 de PLAN_MEJORAS.md. Pendiente aparte: afinar el "Momio aprox." con más capturas (momioAprox en docs/index.html).
