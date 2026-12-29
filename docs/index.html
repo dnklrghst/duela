@@ -210,6 +210,8 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .graf i{width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--mal);opacity:.55}.graf .si i{background:var(--ok);opacity:1}
 .graf u{position:absolute;left:0;right:0;border-top:2px dashed var(--texto);opacity:.6;text-decoration:none}
 .vistazo{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;border:1px solid var(--linea);border-radius:12px;padding:8px 12px;margin-bottom:10px}.vistazo small{color:var(--suave)}
+/* dos columnas fijas: si queda una tarjeta impar, ocupa todo el ancho */
+@media(min-width:640px){.rg,.pks{grid-template-columns:1fr 1fr!important}.rg>:last-child:nth-child(odd),.pks>:last-child:nth-child(odd){grid-column:1/-1}}
 .boleto{border:2px solid var(--acento);border-radius:16px;background:var(--panel);padding:12px;margin-bottom:12px}
 .boleto.op2{border-color:var(--otro)}
 .pata{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linea)}.pata small{display:block;color:var(--suave)}
@@ -567,7 +569,7 @@ function vistaMejores(){
  const m=datos.mejores||{},hay=Object.values(m).some(x=>x.length);
  if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
  const lista=Object.keys(SECC).filter(k=>!secReco||(k==="alta"||k==="oportunidad"?"jugador":k)===secReco);
- return (secReco?"":resumenAyer()+panelParlays())+chipsReco()+lista.map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador"))+'<p class="nota">Las 5 con más apoyo de cada sección (máximo 2 por partido). Total, spread y equipos del mismo partido pueden depender entre sí.</p>';
+ return (secReco?"":resumenAyer()+panelParlays())+chipsReco()+lista.map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].slice(0,4).map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador"))+'<p class="nota">Las 4 con más apoyo de cada sección (máximo 2 por partido). Total, spread y equipos del mismo partido pueden depender entre sí.</p>';
 }
 const filaSem=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
 const cajaResumen=filas=>`<div class="panel"><h3>En resumen</h3>${filas}<p class="rango"><i class='pt ok'></i>se puede creer · <i class='pt aviso'></i>aún no se sabe · <i class='pt mal'></i>no usar</p></div>`;
