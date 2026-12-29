@@ -70,6 +70,20 @@ def linea_estimada(mercado, historia):
     return int((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2) + 0.5
 
 
+# Acarreos "más de": el modelo se pasa con los suplentes y se queda corto con los titulares. Medido en 2023-2025
+# (dijo 78 y pasó 69 en suplentes; dijo 76 y pasó 80 en titulares) y confirmado en 2026. Corrección en log-odds.
+TITULAR_ACARREOS = 10                  # promedio de acarreos en sus últimos 8 partidos
+AJUSTE_ACARREOS = (-0.46, 0.28)        # suplente, titular
+
+
+def por_rol(p, mercado, lado, historia):
+    if mercado != "acarreos" or lado != "más":
+        return p
+    previos = historia[-8:]
+    titular = sum(x["acarreos"] for x in previos) / len(previos) >= TITULAR_ACARREOS
+    return aprendizaje.ajustar(p, AJUSTE_ACARREOS[titular])
+
+
 def candidatos(dist, calibrado, mercado, mu, historia, d=0.0):
     """Alta probabilidad (línea principal o alterna) y diferencias contra el promedio reciente."""
     principal = linea_estimada(mercado, historia)
@@ -77,7 +91,7 @@ def candidatos(dist, calibrado, mercado, mu, historia, d=0.0):
     for linea in pj.lineas_de_prueba(mercado, historia):
         mas = pj.mas_y_empate(dist, mercado, mu, linea)[0]
         lado, p = ("más", mas) if mas >= 0.5 else ("menos", 1 - mas)
-        original = p
+        p = original = por_rol(p, mercado, lado, historia)
         if d:  # corrección aprendida de picks ya calificados
             p = aprendizaje.ajustar(p, d)
         if lado == "menos" and linea != principal:
