@@ -108,6 +108,34 @@ class Recomendar(unittest.TestCase):
         dos = r.parlays(filas[:2])
         self.assertEqual(len(dos["alta"]["piernas"]), 4)
 
+    def test_escalera_no_se_aleja_de_la_linea(self):
+        x = r.escalera(fila())
+        total = [y for y in x if y["tipo"] == "total"]
+        self.assertTrue(all(abs(y["linea"] - 220.5) <= r.CFG["alt_total"] for y in total))
+        mas = {y["linea"]: y["p"] for y in total if y["lado"] == "más"}
+        self.assertGreater(mas[216.5], mas[224.5])
+        spread = {y["linea"]: y["p"] for y in x if y["tipo"] == "spread" and y["equipo"] == "BOS"}
+        self.assertGreater(spread[-1.5], spread[-7.5])
+
+    def test_historial_de_parlays(self):
+        db = sqlite3.connect(":memory:")
+        db.executescript("CREATE TABLE partidos(id,dia,inicio,local,visita,pts_local,pts_visita,estado,caja,aviso,"
+                         "cuartos_local,cuartos_visita); CREATE TABLE jugadores(partido,equipo,nombre,min,pts,reb,ast,triples);")
+        db.execute("INSERT INTO partidos VALUES('1','d','2026-12-29T00:00Z','BOS','NY',120,100,'final',1,'','','')")
+        db.execute("INSERT INTO jugadores VALUES('1','BOS','Ana',30,20,5,2,3)")
+        pierna = dict(tipo="jugador", partido="NY @ BOS", texto="Ana", p=0.8, seccion="alta", momio_min=1.3,
+                      jugador="Ana", equipo="BOS", mercado="tri", lado="más", linea=2.5)
+        total = dict(tipo="total", partido="NY @ BOS", texto="Total", p=0.9, seccion="alta", momio_min=1.1,
+                     lado="menos", linea=230.5)
+        ids = {"NY @ BOS": "1"}
+        r.guardar_parlays(db, "d", "2026-12-28T20:00:00+00:00", {"alta": {"p": 0.72, "piernas": [pierna, total]}}, ids)
+        # la versión guardada ya empezado el partido no cuenta
+        r.guardar_parlays(db, "d", "2026-12-29T01:00:00+00:00", {"alta": {"p": 0.5, "piernas": [total]}}, ids)
+        x = r.historial_parlays(db)
+        self.assertEqual(x["tipos"]["alta"], {"n": 1, "ganados": 1, "piernas": 2, "piernas_ganadas": 2, "dicho": 72})
+        with self.assertRaises(sqlite3.DatabaseError):
+            db.execute("DELETE FROM parlays")
+
 
 if __name__ == "__main__":
     unittest.main()

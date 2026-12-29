@@ -263,7 +263,10 @@ def periodos(fila, cfg):
 
 
 def _pierna(juego, x, c=None):
-    return {"partido": juego, "texto": x, "p": c["p"], "seccion": c["seccion"], "momio_min": c["momio_min"]}
+    """Una selección de parlay, con lo necesario para calificarla después."""
+    extra = {k: c[k] for k in ("jugador", "equipo", "mercado", "lado", "linea", "tramo") if k in c}
+    return dict(extra, tipo=c.get("tipo", "jugador"), partido=juego, texto=x, p=c["p"], seccion=c["seccion"],
+                momio_min=c["momio_min"])
 
 
 def parlays(filas, piernas=4):
@@ -280,8 +283,7 @@ def parlays(filas, piernas=4):
                 if c["seccion"] != seccion or c.get("calidad") == "C" or c.get("contradice"):
                     continue
                 texto = "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]])
-                todas.append((bool(c.get("preliminar")), -c["p"], juego, c["jugador"], dict(_pierna(juego, texto, c), jugador=c["jugador"], equipo=c.get("equipo"),
-                                                                     mercado=c["mercado"], lado=c["lado"], linea=c["linea"])))
+                todas.append((bool(c.get("preliminar")), -c["p"], juego, c["jugador"], _pierna(juego, texto, c)))
             if seccion == "alta":  # proyecciones del partido solo si son muy probables
                 for x in fila.get("recomienda") or []:
                     if x["tipo"] != "jugador" and x["p"] >= 0.82:
@@ -395,6 +397,104 @@ def mejores(filas, cuantas=5, por_partido=2):
                 break
         salida[seccion] = elegidas
     return salida
+
+
+def escalera(fila, cfg=None):
+    """Líneas de partido alrededor de la principal, para el generador de parlays (total, equipos y spread)."""
+    cfg = dict(CFG, **(cfg or {}))
+    d, l, v = fila["duela"], fila["local"], fila["visita"]
+    t, m = (fila.get("linea") or {}).get("total"), fila.get("mercado_margen")
+    salida = []
+
+    def pasos(principal, maximo):
+        return [principal + i for i in range(-int(maximo), int(maximo) + 1)]
+
+    def sumar(tipo, linea, p, texto, **mas):
+        salida.append(dict(mas, tipo=tipo, linea=linea, p=round(p, 3), texto=texto))
+
+    listas = [("total", None, d["total"], t, cfg["sigma_total"], cfg["alt_total"])]
+    for eq, pts, signo in ((l, d["local"], 1), (v, d["visita"], -1)):
+        listas.append(("equipo", eq, pts, None if t is None or m is None else (t + signo * m) / 2,
+                       cfg["sigma_equipo"], cfg["alt_equipo"]))
+    for tipo, eq, duela, linea, sigma, maximo in listas:
+        centro = _centro(duela, linea, cfg)
+        for L in pasos(_media_linea(centro if linea is None else linea), maximo):
+            for lado, signo in (("más", 1), ("menos", -1)):
+                texto = "%s %s de %s%s" % (eq or "Total", lado, L, " puntos" if eq else "")
+                sumar(tipo, L, _fi(signo * (centro - L) / sigma), texto, lado=lado, **({"equipo": eq} if eq else {}))
+    for eq, signo in ((l, 1), (v, -1)):
+        centro = signo * _centro(d["margen"], m, cfg)
+        for h in pasos(_media_linea(-centro if m is None else -signo * m), cfg["alt_spread"]):
+            sumar("spread", h, _fi((centro + h) / cfg["sigma_margen"]), "%s %+.1f" % (eq, h), equipo=eq)
+    return salida
+
+
+ESQUEMA_PARLAYS = """
+CREATE TABLE IF NOT EXISTS parlays(jornada TEXT, creado TEXT, datos TEXT, PRIMARY KEY(jornada, creado));
+CREATE TRIGGER IF NOT EXISTS parlays_fijos BEFORE UPDATE ON parlays BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
+CREATE TRIGGER IF NOT EXISTS parlays_completos BEFORE DELETE ON parlays BEGIN SELECT RAISE(ABORT, 'no se borra'); END;
+"""
+
+
+def guardar_parlays(db, jornada, cuando, combinadas, partidos):
+    """partidos: {"VIS @ LOC": id}. Se guardan antes de jugar y no se pueden cambiar."""
+    db.executescript(ESQUEMA_PARLAYS)
+    if not combinadas:
+        return
+    datos = {s: {"p": x["p"], "piernas": [dict(c, pid=partidos.get(c["partido"])) for c in x["piernas"]]}
+             for s, x in combinadas.items()}
+    db.execute("INSERT OR IGNORE INTO parlays VALUES(?,?,?)", (str(jornada), cuando, json.dumps(datos)))
+
+
+def _calificar_pierna(db, c, creado):
+    """"ganada", "perdida", "anulada" o "pendiente"."""
+    fila = db.execute("SELECT inicio,local,visita,pts_local,pts_visita,estado,caja,aviso,cuartos_local,cuartos_visita "
+                      "FROM partidos WHERE id=?", (c.get("pid"),)).fetchone()
+    if not fila:
+        return "pendiente"
+    inicio, local, visita, pl, pv, estado, con_caja, aviso, q_local, q_visita = fila
+    if estado != "final" or pl is None or pv is None or (c["tipo"] == "jugador" and not con_caja):
+        return "pendiente"
+    if aviso or _fecha(creado) >= _fecha(inicio):
+        return "anulada"
+    caja = {(eq, clave(n)): {"min": mn, "pts": p, "reb": r, "ast": a, "tri": t} for eq, n, mn, p, r, a, t in
+            db.execute("SELECT equipo,nombre,min,pts,reb,ast,triples FROM jugadores WHERE partido=?", (c["pid"],))}
+    cuartos = [[int(n) for n in (q or "").split(",") if n] for q in (q_local, q_visita)]
+    gano = _resultado(c, local, visita, pl, pv, caja, cuartos)
+    return "anulada" if gano is None else "ganada" if gano else "perdida"
+
+
+def historial_parlays(db, cuantos=14):
+    """Por jornada cuenta la última versión guardada antes del primer partido; si no hay, la primera que se guardó."""
+    db.executescript(ESQUEMA_PARLAYS)
+    tipos, ultimos = {}, []
+    for (jornada,) in db.execute("SELECT DISTINCT jornada FROM parlays ORDER BY jornada").fetchall():
+        fotos = db.execute("SELECT creado,datos FROM parlays WHERE jornada=? ORDER BY creado", (jornada,)).fetchall()
+        inicios = []
+        for c in [c for x in json.loads(fotos[0][1]).values() for c in x["piernas"]]:
+            r = db.execute("SELECT inicio FROM partidos WHERE id=?", (c.get("pid"),)).fetchone()
+            if r:
+                inicios.append(_fecha(r[0]))
+        previas = [f for f in fotos if inicios and _fecha(f[0]) < min(inicios)]
+        creado, datos = previas[-1] if previas else fotos[0]
+        for tipo, x in json.loads(datos).items():
+            piernas = [{"texto": c["texto"], "partido": c["partido"], "p": c["p"],
+                        "estado": _calificar_pierna(db, c, creado)} for c in x["piernas"]]
+            estados = [c["estado"] for c in piernas]
+            estado = ("perdido" if "perdida" in estados else "pendiente" if "pendiente" in estados
+                      else "ganado" if "ganada" in estados else "anulado")
+            g = tipos.setdefault(tipo, {"n": 0, "ganados": 0, "piernas": 0, "piernas_ganadas": 0, "p": 0.0})
+            if estado in ("ganado", "perdido"):
+                g["n"] += 1
+                g["ganados"] += estado == "ganado"
+                g["p"] += x["p"]
+            g["piernas"] += sum(e in ("ganada", "perdida") for e in estados)
+            g["piernas_ganadas"] += estados.count("ganada")
+            ultimos.append({"jornada": jornada, "tipo": tipo, "estado": estado, "piernas": piernas})
+    for g in tipos.values():
+        p = g.pop("p")
+        g["dicho"] = round(100 * p / g["n"]) if g["n"] else None
+    return {"tipos": tipos, "ultimos": ultimos[::-1][:cuantos]}
 
 
 def guardar(db, pid, cuando, lista):

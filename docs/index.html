@@ -193,6 +193,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .mas{display:block;width:100%;margin-top:8px;border:1px solid var(--linea);border-radius:10px;padding:6px;background:var(--panel);color:var(--texto);font-weight:700;font-size:.8rem}
 .mas[aria-pressed=true]{background:var(--ok);color:var(--fondo);border-color:var(--ok)}
 .rc details{margin:8px 0 0;padding:8px 10px}.rc details p{margin:4px 0;font-size:.82rem}
+.tipos.envuelve{flex-wrap:wrap;overflow:visible}
 .boleto{border:2px solid var(--acento);border-radius:16px;background:var(--panel);padding:12px;margin-bottom:12px}
 .boleto.op2{border-color:var(--otro)}
 .pata{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linea)}.pata small{display:block;color:var(--suave)}
@@ -235,6 +236,7 @@ body{padding-bottom:64px}
 </section>
 <section id="picks" hidden>
 <input id="busca" type="search" placeholder="🔎 Buscar jugador" autocomplete="off">
+<button class="atajo" id="abregen">🎰 Generador de parlays</button>
 <div class="filtro" id="filtro"></div>
 <div id="lista"></div>
 <div class="panel" id="registro"></div>
@@ -582,6 +584,13 @@ function panelAutopsia(){
  <details><summary>Por mercado</summary>${Object.entries(a.mercado).map(([m,x])=>{const k=Object.keys(CAUSA).sort((i,j)=>x[j]-x[i])[0];return `<p><small><b>${MER[m]}</b>: ${x.fallos} fallos. Lo más común: ${CAUSA[k].toLowerCase()} (${x[k]})</small></p>`}).join("")}</details>
  <details><summary>Últimos fallos</summary>${a.ultimos.map(u=>`<p><small>❌ <b>${esc(u.jugador)}</b> ${u.lado} de ${u.linea} ${MER[u.mercado]}: hizo ${u.real}, jugó ${u.min_real} de ${u.min_proy} min. ${CAUSA[u.causa]}.</small></p>`).join("")}</details></div>`;
 }
+const NOMPAR={alta:"Alta probabilidad",oportunidad:"Oportunidad"};
+function panelParlaysRend(){
+ const h=datos.parlays_historial;
+ if(!h||!h.ultimos.length)return '<div class="panel"><h3>Parlays recomendados</h3><p>Aparecerán aquí desde la siguiente actualización antes de los partidos, y se califican solos.</p></div>';
+ const M={ganado:"✅ Pegó",perdido:"❌ Falló",pendiente:"⏳ Pendiente",anulado:"➖ Anulado"},I={ganada:"✅",perdida:"❌",pendiente:"⏳",anulada:"➖"};
+ return `<div class="panel"><h3>Parlays recomendados</h3><div class="scroll"><table><tr><th>Parlay</th><th>Pegados</th><th>Esperado</th><th>Selecciones</th></tr>${Object.entries(h.tipos).map(([k,g])=>`<tr><td>${NOMPAR[k]}</td><td>${g.ganados}/${g.n}</td><td>${g.dicho==null?"—":g.dicho+"%"}</td><td>${g.piernas_ganadas}/${g.piernas}</td></tr>`).join("")}</table></div>${h.ultimos.map(u=>`<details><summary>${esc(u.jornada.slice(8,10)+"/"+u.jornada.slice(5,7))} · ${NOMPAR[u.tipo]} · ${M[u.estado]}</summary>${u.piernas.map(c=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)} · ${Math.round(c.p*100)}%</small></div><span>${I[c.estado]}</span></div>`).join("")}</details>`).join("")}<p class="rango">Cuenta la última versión guardada antes del primer partido del día.</p></div>`;
+}
 function panelReco(){
  const r=datos.recomendadas;if(!r)return "";
  if(!r.grupos.length)return '<div class="panel"><h3>¿Aciertan las recomendaciones?</h3><p>Todavía no hay recomendaciones calificadas.</p></div>';
@@ -642,8 +651,9 @@ function vistaBusca(){
   return `<h3>${badge(j.equipo)} ${esc(j.jugador)} <small class="rango">${esc(partidoDe(j.equipo))} · ${j.min} min proyectados · calidad ${j.calidad}</small></h3>${suyos.length?rejilla(suyos,lista):'<p class="nota">Ningún pick suyo pasa los filtros de Duela.</p>'}<details><summary>Proyección en todos los mercados</summary>${filas}<p class="rango">Línea estimada cerca de su mediana reciente. No pasa los filtros de Duela.</p></details>`;
  }).join("")+(xs.length>4?`<p class="rango">Hay ${xs.length} coincidencias; escribe más del nombre.</p>`:"");
 }
-$("busca").oninput=e=>{busqueda=e.target.value.trim();$("filtro").hidden=!!busqueda;vistaPicks()};
-$("atajo").onclick=()=>{filtro="mejores";secReco="";busqueda=$("busca").value="";$("filtro").hidden=false;vistaPicks();ver("picks");scrollTo(0,0)};
+$("busca").oninput=e=>{busqueda=e.target.value.trim();$("filtro").hidden=$("abregen").hidden=!!busqueda;vistaPicks()};
+$("abregen").onclick=()=>{filtro="gen";vistaPicks()};
+$("atajo").onclick=()=>{filtro="mejores";secReco="";busqueda=$("busca").value="";$("filtro").hidden=$("abregen").hidden=false;vistaPicks();ver("picks");scrollTo(0,0)};
 // mi ticket
 const guardaTk=()=>{try{localStorage.setItem("duela_ticket",JSON.stringify(ticket))}catch(e){}};
 function textoTk(){
@@ -675,11 +685,96 @@ document.addEventListener("click",e=>{
  else return;
  guardaTk();pintaTk();
 });
+// generador de parlays: busca, para cada mercado pedido, la línea más probable que alcanza el momio mínimo
+const GM={total:"Total",equipo:"Pts de equipo",spread:"Spread",pts:"Puntos",reb:"Rebotes",ast:"Asistencias",pra:"PRA",tri:"Triples"};
+const GDEF={n:5,min:1.4,fuente:"jugadores",mercados:["tri"],dir:"más",junto:0};
+let gen=Object.assign({},GDEF),genFuera=new Set(),genLista=[];
+try{Object.assign(gen,JSON.parse(localStorage.getItem("duela_generador"))||{})}catch(e){}
+const cuota=p=>p>=.81?Math.max(1.01,1/Math.min(.99,p+.095)):1.05/p;
+function candidatosGen(){
+ const sale=[],usa=f=>gen.fuente===f||gen.fuente==="ambos",dirs=gen.dir?[gen.dir]:["más","menos"];
+ (datos.partidos||[]).forEach(p=>{
+  if(p.estado!=="pre")return;const partido=`${p.visita} @ ${p.local}`;
+  if(usa("partido"))(p.escalera||[]).forEach(x=>{
+   if(!gen.mercados.includes(x.tipo)||(x.tipo!=="spread"&&gen.dir&&x.lado!==gen.dir))return;
+   const m=cuota(x.p);if(m<gen.min-1e-9)return;
+   const apoyo=(p.recomienda||[]).some(r=>r.tipo===x.tipo&&(!x.equipo||r.equipo===x.equipo)&&(x.tipo==="spread"||r.lado===x.lado));
+   sale.push({partido,texto:x.texto,p:x.p,momio:m,j:null,apoyo,quien:x.tipo+(x.equipo&&x.tipo==="equipo"?x.equipo:""),nota:x.p+(apoyo?.05:0)});
+  });
+  if(usa("jugadores")&&p.picks)p.picks.jugadores.forEach(j=>{
+   if(j.min<18)return;
+   gen.mercados.forEach(k=>{const c=j.curvas[k];if(!c||!c.u.length)return;
+    dirs.forEach(lado=>{
+     // "menos" casi solo se ofrece en la línea principal (cerca de la mediana); "más" sí tiene alternas
+     const u=c.u.slice(-10).sort((a,b)=>a-b),med=(u[Math.floor((u.length-1)/2)]+u[Math.floor(u.length/2)])/2,tope=lado==="menos"?Math.floor(med)+.5:80;
+     let mejor=null;
+     for(let L=.5;L<=tope&&L<80;L++){const q=prob(c,L,lado).p;if(q>0&&q<.995&&cuota(q)>=gen.min-1e-9&&(!mejor||q>mejor.q))mejor={L,q}}
+     if(!mejor||mejor.q<.6*Math.min(1,1.05/gen.min))return;
+     const v=c.u.filter(a=>a!==mejor.L),ok=v.filter(a=>lado==="más"?a>mejor.L:a<mejor.L).length;
+     const apoyo=p.picks.lista.some(x=>x.jugador===j.jugador&&x.mercado===k&&x.lado===lado);
+     sale.push({partido,texto:`${j.jugador} ${lado} de ${mejor.L} ${MER[k].toLowerCase()}`,p:mejor.q,momio:cuota(mejor.q),apoyo,quien:j.jugador,
+      j:{jugador:j.jugador,equipo:j.equipo,mercado:k,lado,linea:mejor.L},cumple:`${ok} de ${v.length}`,calidad:j.calidad,duda:j.preliminar,
+      nota:(mejor.q+(ok+1)/(v.length+2))/2+(apoyo?.05:0)-(j.calidad==="C"?.1:0)-(j.preliminar?.03:0)});
+    });
+   });
+  });
+ });
+ return sale.sort((a,b)=>b.nota-a.nota);
+}
+function armarGen(){
+ const sale=[],usados=new Set(),porJuego={},todos=candidatosGen().filter(c=>!genFuera.has(c.partido+"|"+c.texto));
+ // primero reparte entre partidos; si faltan, va subiendo cuántas permite de cada uno
+ for(let tope=1;tope<=(gen.junto||gen.n)&&sale.length<gen.n;tope++)for(const c of todos){
+  const llave=c.partido+"|"+c.quien;
+  if(sale.length>=gen.n||usados.has(llave)||(porJuego[c.partido]||0)>=tope)continue;
+  usados.add(llave);porJuego[c.partido]=(porJuego[c.partido]||0)+1;sale.push(c);
+ }
+ return sale;
+}
+const chipG=(campo,valor,texto,si)=>`<button data-g="${campo}" data-val="${valor}" aria-pressed="${si}">${texto}</button>`;
+function vistaGen(){
+ const ps=datos.partidos||[];ps.forEach(traerPicks);
+ const usa=f=>gen.fuente===f||gen.fuente==="ambos";
+ const mercados=Object.entries(GM).filter(([k])=>["total","equipo","spread"].includes(k)?usa("partido"):usa("jugadores"));
+ genLista=armarGen();
+ const p=genLista.reduce((s,c)=>s*c.p,1),m=genLista.reduce((s,c)=>s*c.momio,1),flojas=genLista.filter(c=>!c.apoyo).length;
+ const form=`<div class="panel"><h3>Generador de parlays</h3><div class="arriba dos"><label>Selecciones<input data-gi="n" type="number" min="2" max="15" value="${gen.n}"></label><label>Momio mínimo de cada una<input data-gi="min" type="number" min="1.1" max="10" step="0.05" value="${gen.min}"></label></div>
+ <p class="rango">De qué</p><div class="tipos">${[["jugadores","Jugadores"],["partido","Partido"],["ambos","Ambos"]].map(([k,t])=>chipG("fuente",k,t,gen.fuente===k)).join("")}</div>
+ <p class="rango">Mercados (puedes marcar varios)</p><div class="tipos envuelve">${mercados.map(([k,t])=>chipG("mercados",k,t,gen.mercados.includes(k))).join("")}</div>
+ <p class="rango">Dirección</p><div class="tipos">${[["","Más y menos"],["más","Solo más"],["menos","Solo menos"]].map(([k,t])=>chipG("dir",k,t,gen.dir===k)).join("")}</div>
+ <p class="rango">Máximo por partido</p><div class="tipos">${[[0,"Repartir solo"],[1,"1"],[2,"2"],[3,"3"]].map(([k,t])=>chipG("junto",k,t,gen.junto===k)).join("")}</div></div>`;
+ if(!mercados.some(([k])=>gen.mercados.includes(k)))return form+'<p class="nota">Marca al menos un mercado.</p>';
+ const cargando=usa("jugadores")&&ps.some(x=>!x.picks&&x.picks_archivo)?'<p class="nota">Cargando jugadores…</p>':"";
+ const viejo=usa("partido")&&!ps.some(x=>x.escalera)?'<p class="nota">Las líneas de partido aparecen después de la siguiente actualización.</p>':"";
+ if(!genLista.length)return form+cargando+viejo+'<p class="nota">No hay nada que cumpla eso. Baja el momio mínimo o marca más mercados (y revisa que queden partidos sin empezar).</p>';
+ return form+cargando+viejo+`<div class="boleto op2"><h3>Tu combinación</h3>${genLista.map((c,i)=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)} · momio aprox. ${c.momio.toFixed(2)}${c.cumple?` · cumplió ${c.cumple}`:""}${c.apoyo?"":" · ⚠ forzada"}${c.duda?" · falta confirmar si juega":""}</small></div><div style="text-align:right"><b>${Math.round(c.p*100)}%</b><br><button class="quita" data-cambia="${i}">cambiar</button></div></div>`).join("")}
+ <div class="totales"><div><b>${Math.round(100*p)<1?"<1":Math.round(100*p)}%</b><small>pegan las ${genLista.length}</small></div><div><b>${m.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${(1/p).toFixed(1)}</b><small>momio que tendría que pagar</small></div></div>
+ ${genLista.length<gen.n?`<p class="nota">Solo encontré ${genLista.length} de ${gen.n}.</p>`:""}${flojas?`<p class="rango">${flojas} de ${genLista.length} son forzadas: cumplen tu momio, pero Duela no las recomienda.</p>`:""}<button class="mas" data-genticket>Pasar a mi ticket</button>${genFuera.size?'<button class="mas" data-genreset>Volver a la primera combinación</button>':""}</div><p class="rango">Momios y líneas estimados: confirma en tu casa. "Momio que tendría que pagar" es lo mínimo para no perder a la larga con estas probabilidades.</p>`;
+}
+const guardaGen=()=>{genFuera=new Set();try{localStorage.setItem("duela_generador",JSON.stringify(gen))}catch(e){}};
+document.addEventListener("change",e=>{
+ const k=e.target.dataset&&e.target.dataset.gi;if(!k)return;
+ const v=parseFloat(e.target.value);gen[k]=k==="n"?Math.min(15,Math.max(2,Math.round(v)||GDEF.n)):Math.min(10,Math.max(1.1,v||GDEF.min));
+ guardaGen();vistaPicks();
+});
+document.addEventListener("click",e=>{
+ const b=e.target.closest&&e.target.closest("button[data-g],button[data-cambia],button[data-genticket],button[data-genreset]");if(!b)return;
+ const d=b.dataset;
+ if(d.g){if(d.g==="mercados")gen.mercados=gen.mercados.includes(d.val)?gen.mercados.filter(x=>x!==d.val):[...gen.mercados,d.val];
+  else gen[d.g]=d.g==="junto"?+d.val:d.val;
+  if(d.g==="fuente"&&d.val!=="jugadores"&&!gen.mercados.some(x=>["total","equipo","spread"].includes(x)))gen.mercados=[...gen.mercados,"total","equipo","spread"];
+  guardaGen()}
+ else if(d.cambia!=null){const c=genLista[+d.cambia];genFuera.add(c.partido+"|"+c.texto)}
+ else if(d.genreset!=null)genFuera=new Set();
+ else{genLista.forEach(c=>{const id=c.partido+"|"+c.texto;if(!ticket.some(t=>t.id===id))ticket.push({id,partido:c.partido,texto:c.texto,p:c.p,momio:c.momio,jornada:datos.jornada,j:c.j})});guardaTk();$("tk").hidden=false;pintaTk();return}
+ vistaPicks();
+});
 function vistaPicks(){
  const ps=datos.partidos||[];
  $("filtro").innerHTML=[["mejores","Mejores de la jornada"],["alta","Alta probabilidad"],["oportunidad","Oportunidades"],["todos",todos?"✓ Todos los partidos":"Todos los partidos"]].map(([k,t])=>`<button data-f="${k}" aria-pressed="${k===filtro||(k==="todos"&&todos)}">${t}</button>`).join("");
  if(!ps.length){$("lista").innerHTML='<div class="panel">No hay partidos próximos cargados.</div>';return}
  if(busqueda){$("lista").innerHTML=vistaBusca();return}
+ if(filtro==="gen"){$("lista").innerHTML=vistaGen();return}
  if(filtro==="mejores"){$("lista").innerHTML=vistaMejores();return}
  if(!todos){$("lista").innerHTML=bloquePicks(ps[elegido]);return}
  ps.forEach(traerPicks);
@@ -791,7 +886,7 @@ function pintar(){
  const barras=(titulo,clave,nota)=>{const filas=[["Duela",t.duela],["Sin jugadores",t.sin_jug],["Elo",t.elo],["Siempre local",t.local]],max=Math.max(...filas.map(f=>f[1][clave]));
   return `<div class="panel"><h3>${titulo}</h3>${filas.map(([n,x],i)=>`<div class="comp"><div class="cab"><span>${n}</span><b>${x[clave]}${clave==="acierto"?"%":" pts"}</b></div><div class="riel"><i style="width:${100*x[clave]/max}%;background:var(${i?"--suave":"--acento"})"></i></div></div>`).join("")}<p class="rango">${nota}</p></div>`};
  const cal=t&&t.calibracion?`<div class="panel"><h3>¿Acierta lo que dice?</h3>${t.calibracion.map(([banda,n,dicho,real])=>`<div class="comp"><div class="cab"><span>Cuando dijo ${banda}% (${n} partidos)</span><b>ganó ${real}%</b></div><div class="riel"><i style="width:${dicho}%;background:var(--suave)"></i></div><div class="riel"><i style="width:${real}%;background:var(--acento)"></i></div></div>`).join("")}<p class="rango">Gris: lo que Duela dijo en promedio. Verde: lo que pasó. Mientras más parecidas, mejor.</p></div>`:"";
- $("rendimiento").innerHTML=resumenRend()+panelAutopsia()+panelReco()+panelPicks()+`<details id="tecnico"${tecnicoAbierto?" open":""}><summary>Ver detalles técnicos</summary>`+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>')+"</details>";
+ $("rendimiento").innerHTML=resumenRend()+panelParlaysRend()+panelAutopsia()+panelReco()+panelPicks()+`<details id="tecnico"${tecnicoAbierto?" open":""}><summary>Ver detalles técnicos</summary>`+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>')+"</details>";
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};

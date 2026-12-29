@@ -574,6 +574,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
             for p, fila in zip(partidos, partidos_pag):
                 if p.get("estado") == "pre" and p.get("id") and fila.get("duela"):
                     fila["recomienda"] = recomendar.partido(fila, cfg.get("recomendar"))
+                    fila["escalera"] = recomendar.escalera(fila, cfg.get("recomendar"))
                     if ventaja._antes_de_empezar(p.get("inicio"), ahora):
                         recomendar.guardar(db, p["id"], ahora.isoformat(timespec="seconds"), fila["recomienda"])
             db.commit()
@@ -618,6 +619,14 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
     except Exception as e:
         record = top = combinadas = None
         avisos.append("Sin calificación de recomendaciones: " + str(e)[:100])
+    try:  # guardar y calificar los parlays tampoco detiene nada
+        recomendar.guardar_parlays(db, jornada, ahora.isoformat(timespec="seconds"), combinadas,
+                                   {"%s @ %s" % (p["visita"], p["local"]): p.get("id") for p in partidos or []})
+        db.commit()
+        historial = recomendar.historial_parlays(db)
+    except Exception as e:
+        historial = None
+        avisos.append("Sin historial de parlays: " + str(e)[:100])
     db.close()
     try:
         ruta = Path(__file__).parent / "parametros.json"
@@ -625,7 +634,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "mejores": top, "parlays": combinadas, "recomendadas": record,
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "mejores": top, "parlays": combinadas, "parlays_historial": historial, "recomendadas": record,
             "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}

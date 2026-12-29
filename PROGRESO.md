@@ -442,3 +442,4 @@
 - Aparte: el usuario pidió a otra IA investigar modelos; llegará un .md.
 
 29-dic: recomendaciones en tarjetas, "Mi ticket" (solo en el navegador), buscador de jugador y autopsia de fallos de picks (aprendizaje.autopsia_picks, se ve en Rendimiento).
+29-dic: generador de parlays (Picks → Generador) y parlays recomendados calificados en Rendimiento (tabla parlays, recomendar.historial_parlays).
