@@ -445,3 +445,4 @@
 29-dic: generador de parlays (Picks → Generador) y parlays recomendados calificados en Rendimiento (tabla parlays, recomendar.historial_parlays).
 29-dic: sin emojis, navegación abajo en celular, Picks en tres modos (Lo mejor / Todos los picks / Generador), Fútbol y Córners.
 29-dic: el generador calcula su momio aparte (PAGA_PROMO=.82, medido con 10 líneas reales); el resto de la página no cambia.
+29-dic: gráfica de últimos 10 en picks, vistazo por partido, resumen de la última jornada, momio no-alta = .94/p, autopsia compara más/menos y menos con minutos estables (solo medición; decidir en la siguiente calibración).

@@ -179,6 +179,18 @@ def _causa(c, proy, real, margen):
     return "poquito" if abs(c["real"] - c["linea"]) <= cerca else "estimacion"
 
 
+def _minutos_inestables(db, c, proy):
+    """Puede jugar mucho más de lo previsto: suplente, o en sus últimos 10 ya jugó 8+ minutos arriba."""
+    previos = [r[0] for r in db.execute(
+        "SELECT j.min FROM jugadores j JOIN partidos p ON p.id=j.partido WHERE j.equipo=? AND j.nombre=? "
+        "AND p.dia<? AND j.min>0 ORDER BY p.dia DESC LIMIT 10", (c["equipo"], c["jugador"], c["dia"]))]
+    return proy < 24 or bool(previos) and max(previos) - proy >= 8
+
+
+def _acierto(lista):
+    return {"n": len(lista), "ganados": sum(c["gano"] for c in lista)}
+
+
 def autopsia_picks(db, casos):
     listas, cajas, margenes, revisados = {}, {}, {}, []
     for c in casos:
@@ -196,9 +208,15 @@ def autopsia_picks(db, casos):
                                   normal=abs(real - proy) < max(MIN_DISTINTOS, 0.15 * proy),
                                   causa=None if c["gano"] else _causa(c, proy, real, margenes[pid])))
     fallos = [c for c in revisados if not c["gano"]]
+    menos = [(c, _minutos_inestables(db, c, c["min_proy"])) for c in revisados if c["lado"] == "menos"]
+    ayer = max((c["dia"] for c in casos), default=None)
     contar = lambda lista: {k: sum(c["causa"] == k for c in lista) for k in CAUSAS}
     acierto = lambda lista: {"n": len(lista), "ganados": sum(c["gano"] for c in lista)}
-    return {"n": len(revisados), "sin_minutos": len(casos) - len(revisados), "fallos": len(fallos),
+    return {"lados": {lado: _acierto([c for c in casos if c["lado"] == lado]) for lado in ("más", "menos")},
+            "menos_minutos": {"estables": _acierto([c for c, inestable in menos if not inestable]),
+                              "inestables": _acierto([c for c, inestable in menos if inestable])},
+            "ayer": dict(_acierto([c for c in casos if c["dia"] == ayer]), dia=ayer),
+            "n": len(revisados), "sin_minutos": len(casos) - len(revisados), "fallos": len(fallos),
             "causas": contar(fallos),
             "mercado": {m: dict(contar([c for c in fallos if c["mercado"] == m]),
                                 fallos=sum(c["mercado"] == m for c in fallos))

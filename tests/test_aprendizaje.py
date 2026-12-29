@@ -57,6 +57,8 @@ class Aprendizaje(unittest.TestCase):
         self.assertEqual((r["n"], r["fallos"]), (4, 3))
         self.assertEqual((r["causas"]["paliza"], r["causas"]["poquito"], r["causas"]["estimacion"]), (1, 1, 1))
         self.assertEqual(r["distintos"], {"n": 1, "ganados": 0})
+        self.assertEqual(r["lados"]["más"], {"n": 4, "ganados": 1})
+        self.assertEqual(r["ayer"], {"n": 4, "ganados": 1, "dia": "2026-12-01"})
 
     def test_los_picks_guardados_no_se_cambian(self):
         db = base()
