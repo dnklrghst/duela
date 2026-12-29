@@ -432,3 +432,11 @@
   o sea casi la final, y salía 0. Ahora se mide desde la primera foto. Retorno y compuerta sin cambios.
 - NHL: "no jugó" contaba a todos los proyectados; ahora solo candidatos.
 - Modelos sin cambios: pocos casos. Soccer: 0 de 83 candidatos calificados; si sigue así tras el 30-dic, revisar.
+
+## Peticiones del usuario (28-dic-2026, noche)
+- Recomendaciones de 1ª mitad y 1er cuarto (ganador, spread, total). Líneas de la casa estimadas; SIN probar.
+- Líneas alternas de partido limitadas cerca de la principal (CFG alt_*; ajustable en config.json "recomendar").
+  Faltan capturas de las alternas que sí ofrece la casa.
+- Picks: filtro por tipo y botón "Forzar pick". Mejores de la jornada: parlay de alta y de oportunidad (4).
+- Probado: pruebas NBA y navegador 390px con los datos del 28-dic. NO probado en Windows.
+- Aparte: el usuario pidió a otra IA investigar modelos; llegará un .md.

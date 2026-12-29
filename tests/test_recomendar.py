@@ -16,11 +16,11 @@ class Recomendar(unittest.TestCase):
         x = r.partido(fila())
         total = {y["seccion"]: y for y in x if y["tipo"] == "total"}
         self.assertEqual(total["alta"]["lado"], "más")
-        self.assertLess(total["alta"]["linea"], total["oportunidad"]["linea"])
-        self.assertGreater(total["alta"]["p"], total["oportunidad"]["p"])
+        self.assertLessEqual(total["alta"]["linea"], total["oportunidad"]["linea"])
+        self.assertGreaterEqual(total["alta"]["p"], total["oportunidad"]["p"])
         spread = {y["seccion"]: y for y in x if y["tipo"] == "spread"}
         self.assertEqual(spread["alta"]["equipo"], "BOS")
-        self.assertGreater(spread["alta"]["linea"], spread["oportunidad"]["linea"])
+        self.assertGreaterEqual(spread["alta"]["linea"], spread["oportunidad"]["linea"])
         self.assertEqual(len([y for y in x if y["tipo"] == "equipo"]), 4)
 
     def test_lo_que_no_suma_es_solo_dato(self):
@@ -59,8 +59,8 @@ class Recomendar(unittest.TestCase):
     def test_calificacion_usa_la_ultima_antes_de_empezar(self):
         db = sqlite3.connect(":memory:")
         db.executescript(r.ESQUEMA + "CREATE TABLE partidos(id,dia,inicio,local,visita,pts_local,pts_visita,estado,"
-                         "caja,aviso); CREATE TABLE jugadores(partido,equipo,nombre,min,pts,reb,ast,triples);")
-        db.execute("INSERT INTO partidos VALUES('1','2026-12-28','2026-12-29T00:00Z','BOS','NY',120,100,'final',1,'')")
+                         "caja,aviso,cuartos_local,cuartos_visita); CREATE TABLE jugadores(partido,equipo,nombre,min,pts,reb,ast,triples);")
+        db.execute("INSERT INTO partidos VALUES('1','2026-12-28','2026-12-29T00:00Z','BOS','NY',120,100,'final',1,'','30,30,30,30','25,25,25,25')")
         db.execute("INSERT INTO jugadores VALUES('1','BOS','Al Uno',30,20,5,5,2)")
         base = [{"tipo": "total", "seccion": "alta", "lado": "más", "linea": 210.5, "p": 0.8, "texto": "t"},
                 {"tipo": "spread", "seccion": "alta", "equipo": "NY", "linea": 4.5, "p": 0.8, "texto": "s"},
@@ -70,6 +70,43 @@ class Recomendar(unittest.TestCase):
         r.guardar(db, "1", "2026-12-29T01:00:00+00:00", [dict(base[0], linea=300.5)])  # ya empezado: no cuenta
         g = {(x["tipo"], x["seccion"]): x["ganados"] for x in r.resumen(db)["grupos"]}
         self.assertEqual(g, {("total", "alta"): 1, ("spread", "alta"): 0, ("jugador", "alta"): 1})
+
+    def test_lineas_alternas_no_se_alejan_de_la_principal(self):
+        x = r.partido(fila())
+        for y in x:
+            if y["tipo"] == "total":
+                self.assertLessEqual(abs(y["linea"] - 220.0), r.CFG["alt_total"] + 0.5)
+            elif y["tipo"] == "spread":
+                self.assertLessEqual(abs(y["linea"] + 4.0), r.CFG["alt_spread"] + 0.5)
+            elif y["tipo"] == "equipo":
+                principal = 112.0 if y["equipo"] == "BOS" else 108.0
+                self.assertLessEqual(abs(y["linea"] - principal), r.CFG["alt_equipo"] + 0.5)
+
+    def test_mitad_y_cuarto(self):
+        f = fila()
+        t = lambda n, m, tot: {"t": n, "margen": m, "total": tot}
+        f["duela"]["tramos"] = {"mitades": [t("1ª mitad", 6.0, 113.0)], "cuartos": [t("1C", 3.0, 57.0)]}
+        x = r.periodos(f, r.CFG)
+        ganador = [y for y in x if y["mercado"] == "ganador"]
+        self.assertEqual([y["equipo"] for y in ganador], ["BOS", "BOS"])
+        self.assertTrue(all(0.5 < y["p"] < 0.85 for y in ganador))
+        self.assertEqual({y["tramo"] for y in x}, {"1ª mitad", "1er cuarto"})
+        self.assertEqual(r._resultado(ganador[0], "BOS", "NY", 0, 0, {}, [[30, 30], [25, 25]]), 1)
+        total = dict(tipo="periodo", tramo="1er cuarto", mercado="total", lado="más", linea=56.5)
+        self.assertEqual(r._resultado(total, "BOS", "NY", 0, 0, {}, [[30], [25]]), 0)
+
+    def test_parlays_reparten_entre_partidos(self):
+        pick = lambda j, p, s: {"jugador": j, "p": p, "seccion": s, "lado": "más", "linea": 1.5, "mercado": "reb",
+                                "calidad": "A", "momio_min": 1.2}
+        filas = [{"local": "L%d" % i, "visita": "V%d" % i, "picks": {"lista": [
+            pick("a%d" % i, 0.9 - i / 100, "alta"), pick("b%d" % i, 0.88, "alta"),
+            pick("c%d" % i, 0.7, "oportunidad")]}} for i in range(4)]
+        x = r.parlays(filas)
+        self.assertEqual(len({c["partido"] for c in x["alta"]["piernas"]}), 4)
+        self.assertEqual(len(x["oportunidad"]["piernas"]), 4)
+        self.assertAlmostEqual(x["oportunidad"]["p"], 0.7 ** 4, places=2)
+        dos = r.parlays(filas[:2])
+        self.assertEqual(len(dos["alta"]["piernas"]), 4)
 
 
 if __name__ == "__main__":

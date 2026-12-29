@@ -614,8 +614,9 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
     try:
         record = recomendar.resumen(db)
         top = recomendar.mejores(partidos_pag)
+        combinadas = recomendar.parlays(partidos_pag)
     except Exception as e:
-        record = top = None
+        record = top = combinadas = None
         avisos.append("Sin calificación de recomendaciones: " + str(e)[:100])
     db.close()
     try:
@@ -624,7 +625,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
         prueba = dict(guardado["prueba"], calibracion=guardado.get("calibracion"))
     except (OSError, ValueError, KeyError):
         prueba = None
-    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "mejores": top, "recomendadas": record,
+    return {"prueba": prueba, "mercado": mercado, "modelo_equipo": modelo_equipo, "ventaja": medicion, "picks_calificados": calificados, "mejores": top, "parlays": combinadas, "recomendadas": record,
             "jornada": jornada.isoformat() if partidos is not None else previo.get("jornada"),
             "partidos": partidos_pag, "datos_de": datos_de, "fuentes": fuentes, "cobertura": cobertura,
             "dias_pendientes": restantes, "avisos": avisos}
