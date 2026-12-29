@@ -280,7 +280,8 @@ def parlays(filas, piernas=4):
                 if c["seccion"] != seccion or c.get("calidad") == "C" or c.get("contradice"):
                     continue
                 texto = "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]])
-                todas.append((bool(c.get("preliminar")), -c["p"], juego, c["jugador"], _pierna(juego, texto, c)))
+                todas.append((bool(c.get("preliminar")), -c["p"], juego, c["jugador"], dict(_pierna(juego, texto, c), jugador=c["jugador"], equipo=c.get("equipo"),
+                                                                     mercado=c["mercado"], lado=c["lado"], linea=c["linea"])))
             if seccion == "alta":  # proyecciones del partido solo si son muy probables
                 for x in fila.get("recomienda") or []:
                     if x["tipo"] != "jugador" and x["p"] >= 0.82:

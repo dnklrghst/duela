@@ -41,6 +41,23 @@ class Aprendizaje(unittest.TestCase):
         self.assertEqual(r["ultimos"][0]["real"], 16)
         self.assertEqual(r["jugadores"]["pts"], {"n": 1, "error": 3.0, "sesgo": -3.0})
 
+    def test_autopsia_dice_por_que_fallo(self):
+        db = base()
+        db.execute("INSERT INTO partidos(id,dia,inicio,local,visita,pts_local,pts_visita,estado,caja) VALUES"
+                   "('1','2026-12-01','2026-12-02T00:00Z','BOS','NY',130,100,'final',1)")
+        cuando = "2026-12-01T20:00:00+00:00"
+        nombres = ("Banca", "Cerca", "Lejos", "Gano")
+        db.execute("INSERT INTO candidatos VALUES('1',?,?)",
+                   (cuando, json.dumps([pick(n, 20.5) for n in nombres])))
+        for i, (n, mins, pts) in enumerate((("Banca", 22, 9), ("Cerca", 34, 20), ("Lejos", 33, 8), ("Gano", 34, 30))):
+            db.execute("INSERT INTO jugadores VALUES('1','BOS',?,?,1,?,?,0,0,0)", (str(i), n, mins, pts))
+        a.guardar_proyeccion(db, "1", cuando,
+                             [{"equipo": "BOS", "jugador": n, "min": 34, "curvas": {}} for n in nombres])
+        r = a.resumen(db)["autopsia"]
+        self.assertEqual((r["n"], r["fallos"]), (4, 3))
+        self.assertEqual((r["causas"]["paliza"], r["causas"]["poquito"], r["causas"]["estimacion"]), (1, 1, 1))
+        self.assertEqual(r["distintos"], {"n": 1, "ganados": 0})
+
     def test_los_picks_guardados_no_se_cambian(self):
         db = base()
         db.execute("INSERT INTO candidatos VALUES('1','x','[]')")

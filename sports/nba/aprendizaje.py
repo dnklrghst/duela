@@ -76,7 +76,7 @@ def calificar(db):
             if real == c["linea"]:
                 anulados += 1
                 continue
-            salida.append({"dia": dia, "partido": "%s @ %s" % (visita, local), "jugador": c["jugador"],
+            salida.append({"dia": dia, "pid": pid, "equipo": c["equipo"], "partido": "%s @ %s" % (visita, local), "jugador": c["jugador"],
                            "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "real": real,
                            "p": c["p"], "p_modelo": c.get("p_modelo", c["p"]), "seccion": c["seccion"],
                            "calidad": c["calidad"], "gano": int((real > c["linea"]) == (c["lado"] == "más"))})
@@ -162,11 +162,58 @@ def error_jugadores(db):
             for k, v in dif.items() if v}
 
 
+# Autopsia: por qué no pegó cada pick fallado. Solo describe; no cambia ningún porcentaje.
+PALIZA = 18         # puntos de diferencia final para llamarlo paliza
+MIN_DISTINTOS = 4   # minutos (o 15% de lo proyectado) para decir que no jugó lo esperado
+CAUSAS = ("paliza", "menos_min", "mas_min", "poquito", "estimacion")
+
+
+def _causa(c, proy, real, margen):
+    """Primero lo que pasó con sus minutos; si jugó lo esperado, por cuánto falló."""
+    dif, umbral = real - proy, max(MIN_DISTINTOS, 0.15 * proy)
+    if c["lado"] == "más" and dif <= -umbral:
+        return "paliza" if margen >= PALIZA else "menos_min"
+    if c["lado"] == "menos" and dif >= umbral:
+        return "mas_min"
+    cerca = 0.5 if c["mercado"] in ("reb", "ast", "tri") else 1.5
+    return "poquito" if abs(c["real"] - c["linea"]) <= cerca else "estimacion"
+
+
+def autopsia_picks(db, casos):
+    listas, cajas, margenes, revisados = {}, {}, {}, []
+    for c in casos:
+        pid = c["pid"]
+        if pid not in cajas:
+            inicio, a, b = db.execute("SELECT inicio,pts_local,pts_visita FROM partidos WHERE id=?", (pid,)).fetchone()
+            lista = _ultima_antes(db, "proy_jugadores", pid, inicio) or []
+            listas[pid] = {(f[0], clave(f[1])): f[2] for f in lista}
+            cajas[pid] = _caja(db, pid)
+            margenes[pid] = abs((a or 0) - (b or 0))
+        llave = (c["equipo"], clave(c["jugador"]))
+        proy, real = listas[pid].get(llave), cajas[pid][llave]["min"]
+        if proy:
+            revisados.append(dict(c, min_proy=round(proy), min_real=round(real),
+                                  normal=abs(real - proy) < max(MIN_DISTINTOS, 0.15 * proy),
+                                  causa=None if c["gano"] else _causa(c, proy, real, margenes[pid])))
+    fallos = [c for c in revisados if not c["gano"]]
+    contar = lambda lista: {k: sum(c["causa"] == k for c in lista) for k in CAUSAS}
+    acierto = lambda lista: {"n": len(lista), "ganados": sum(c["gano"] for c in lista)}
+    return {"n": len(revisados), "sin_minutos": len(casos) - len(revisados), "fallos": len(fallos),
+            "causas": contar(fallos),
+            "mercado": {m: dict(contar([c for c in fallos if c["mercado"] == m]),
+                                fallos=sum(c["mercado"] == m for c in fallos))
+                        for m in sorted({c["mercado"] for c in fallos})},
+            "normales": acierto([c for c in revisados if c["normal"]]),
+            "distintos": acierto([c for c in revisados if not c["normal"]]),
+            "ultimos": [{k: c[k] for k in ("dia", "partido", "jugador", "mercado", "lado", "linea", "real",
+                                           "min_proy", "min_real", "causa")} for c in fallos[-25:]][::-1]}
+
+
 def resumen(db):
     casos, anulados = calificar(db)
     por = lambda campo: {v: _grupo([c for c in casos if c[campo] == v]) for v in sorted({c[campo] for c in casos})}
     return {"total": _grupo(casos), "anulados": anulados, "mercado": por("mercado"), "seccion": por("seccion"),
             "correcciones": correcciones(casos), "minimo": MINIMO_CASOS, "minimo_fechas": MINIMO_DIAS,
-            "jugadores": error_jugadores(db),
+            "jugadores": error_jugadores(db), "autopsia": autopsia_picks(db, casos),
             "ultimos": [{k: c[k] for k in ("dia", "partido", "jugador", "mercado", "lado", "linea", "real", "gano")}
                         for c in casos[-40:]][::-1]}

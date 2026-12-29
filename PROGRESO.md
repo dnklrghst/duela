@@ -440,3 +440,5 @@
 - Picks: filtro por tipo y botón "Forzar pick". Mejores de la jornada: parlay de alta y de oportunidad (4).
 - Probado: pruebas NBA y navegador 390px con los datos del 28-dic. NO probado en Windows.
 - Aparte: el usuario pidió a otra IA investigar modelos; llegará un .md.
+
+29-dic: recomendaciones en tarjetas, "Mi ticket" (solo en el navegador), buscador de jugador y autopsia de fallos de picks (aprendizaje.autopsia_picks, se ve en Rendimiento).
