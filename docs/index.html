@@ -699,7 +699,10 @@ const GM={total:"Total",equipo:"Pts de equipo",spread:"Spread",pts:"Puntos",reb:
 const GDEF={n:5,min:1.4,fuente:"jugadores",mercados:["tri"],dir:"más",junto:0};
 let gen=Object.assign({},GDEF),genFuera=new Set(),genLista=[];
 try{Object.assign(gen,JSON.parse(localStorage.getItem("duela_generador"))||{})}catch(e){}
-const cuota=p=>p>=.81?Math.max(1.01,1/Math.min(.99,p+.095)):1.05/p;
+// Solo para el generador: las promos pagan bastante menos que el momio aproximado del resto de la página.
+// Medido el 29-dic con 10 líneas reales: momio x probabilidad quedó alrededor de 0.82.
+const PAGA_PROMO=.82;
+const cuota=p=>Math.max(1.01,PAGA_PROMO/p);
 function candidatosGen(){
  const sale=[],usa=f=>gen.fuente===f||gen.fuente==="ambos",dirs=gen.dir?[gen.dir]:["más","menos"];
  (datos.partidos||[]).forEach(p=>{
@@ -718,10 +721,10 @@ function candidatosGen(){
      const u=c.u.slice(-10).sort((a,b)=>a-b),med=(u[Math.floor((u.length-1)/2)]+u[Math.floor(u.length/2)])/2,tope=lado==="menos"?Math.floor(med)+.5:80;
      let mejor=null;
      for(let L=.5;L<=tope&&L<80;L++){const q=prob(c,L,lado).p;if(q>0&&q<.995&&cuota(q)>=gen.min-1e-9&&(!mejor||q>mejor.q))mejor={L,q}}
-     if(!mejor||mejor.q<.6*Math.min(1,1.05/gen.min))return;
+     if(!mejor||mejor.q<.6*Math.min(1,PAGA_PROMO/gen.min))return;
      const v=c.u.filter(a=>a!==mejor.L),ok=v.filter(a=>lado==="más"?a>mejor.L:a<mejor.L).length;
      const apoyo=p.picks.lista.some(x=>x.jugador===j.jugador&&x.mercado===k&&x.lado===lado);
-     sale.push({partido,texto:`${j.jugador} ${lado} de ${mejor.L} ${MER[k].toLowerCase()}`,p:mejor.q,momio:cuota(mejor.q),apoyo,quien:j.jugador,
+     sale.push({partido,texto:`${j.jugador} ${lado==="más"?`${mejor.L+.5}+`:`menos de ${mejor.L}`} ${MER[k].toLowerCase()}`,p:mejor.q,momio:cuota(mejor.q),apoyo,quien:j.jugador,
       j:{jugador:j.jugador,equipo:j.equipo,mercado:k,lado,linea:mejor.L},cumple:`${ok} de ${v.length}`,calidad:j.calidad,duda:j.preliminar,
       nota:(mejor.q+(ok+1)/(v.length+2))/2+(apoyo?.05:0)-(j.calidad==="C"?.1:0)-(j.preliminar?.03:0)});
     });
@@ -758,7 +761,7 @@ function vistaGen(){
  if(!genLista.length)return form+cargando+viejo+'<p class="nota">No hay nada que cumpla eso. Baja el momio mínimo o marca más mercados (y revisa que queden partidos sin empezar).</p>';
  return form+cargando+viejo+`<div class="boleto op2"><h3>Tu combinación</h3>${genLista.map((c,i)=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)} · momio aprox. ${c.momio.toFixed(2)}${c.cumple?` · cumplió ${c.cumple}`:""}${c.apoyo?"":" · forzada"}${c.duda?" · falta confirmar si juega":""}</small></div><div style="text-align:right"><b>${Math.round(c.p*100)}%</b><br><button class="quita" data-cambia="${i}">cambiar</button></div></div>`).join("")}
  <div class="totales"><div><b>${Math.round(100*p)<1?"<1":Math.round(100*p)}%</b><small>pegan las ${genLista.length}</small></div><div><b>${m.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${(1/p).toFixed(1)}</b><small>momio que tendría que pagar</small></div></div>
- ${genLista.length<gen.n?`<p class="nota">Solo encontré ${genLista.length} de ${gen.n}.</p>`:""}${flojas?`<p class="rango">${flojas} de ${genLista.length} son forzadas: cumplen tu momio, pero Duela no las recomienda.</p>`:""}<button class="mas" data-genticket>Pasar a mi ticket</button>${genFuera.size?'<button class="mas" data-genreset>Volver a la primera combinación</button>':""}</div><p class="rango">Momios y líneas estimados: confirma en tu casa. "Momio que tendría que pagar" es lo mínimo para no perder a la larga con estas probabilidades.</p>`;
+ ${genLista.length<gen.n?`<p class="nota">Solo encontré ${genLista.length} de ${gen.n}.</p>`:""}${flojas?`<p class="rango">${flojas} de ${genLista.length} son forzadas: cumplen tu momio, pero Duela no las recomienda.</p>`:""}<button class="mas" data-genticket>Pasar a mi ticket</button>${genFuera.size?'<button class="mas" data-genreset>Volver a la primera combinación</button>':""}</div><p class="rango">Momios calculados a la baja (como pagan las promos) y líneas estimadas: confirma en tu casa. "9+" es lo mismo que "más de 8.5". "Momio que tendría que pagar" es lo mínimo para no perder a la larga con estas probabilidades.</p>`;
 }
 const guardaGen=()=>{genFuera=new Set();try{localStorage.setItem("duela_generador",JSON.stringify(gen))}catch(e){}};
 document.addEventListener("change",e=>{

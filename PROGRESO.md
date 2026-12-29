@@ -444,3 +444,4 @@
 29-dic: recomendaciones en tarjetas, "Mi ticket" (solo en el navegador), buscador de jugador y autopsia de fallos de picks (aprendizaje.autopsia_picks, se ve en Rendimiento).
 29-dic: generador de parlays (Picks → Generador) y parlays recomendados calificados en Rendimiento (tabla parlays, recomendar.historial_parlays).
 29-dic: sin emojis, navegación abajo en celular, Picks en tres modos (Lo mejor / Todos los picks / Generador), Fútbol y Córners.
+29-dic: el generador calcula su momio aparte (PAGA_PROMO=.82, medido con 10 líneas reales); el resto de la página no cambia.
