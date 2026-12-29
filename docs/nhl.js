@@ -112,8 +112,8 @@ function tablaMercados(j,n){
 function loMasClaro(j){
  const c=combo(j),lista=mercados(j,0).filter(m=>datos.activos.includes(m.k)&&!datos.vigilar.includes(m.k)).map(m=>{
   const p=probabilidad(datos,c,m.k).p,i=p.indexOf(Math.max(...p));return{t:(m.k==="moneyline"?"Gana ":m.k==="tres_vias"?"60 min: ":"")+m.op[i],p:p[i]};
- }).sort((a,b)=>b.p-a.p).slice(0,3);
- return `<div class="panel"><h3>Lo más claro según Duela</h3>${lista.length?lista.map(x=>`<div class="reco"><div class="rl"><b>${esc(x.t)}</b><span>${pc(x.p)}</span></div><small>Momio justo ${justo(x.p)}</small></div>`).join(""):"<p>En este partido no hay mercados activos.</p>"}<p class="rango">No es recomendación: que algo sea probable no dice que lo paguen bien.</p></div>`;
+ }).sort((a,b)=>b.p-a.p).slice(0,3),partido=`${j.visita} @ ${j.local}`;
+ return `<div class="panel"><h3>Lo más claro según Duela</h3>${lista.length?`<div class="rg">${lista.map(x=>`<article class="rc"><div class="op"><div class="op-t">${esc(x.t)}</div><div class="op-p">${pc(x.p)}</div><div class="riel"><i style="width:${pc(x.p)};background:var(--ok)"></i></div><small>Momio justo ${justo(x.p)}</small>${empezo(j)?"":botonTk({texto:x.t,p:x.p},partido,momioAprox({p:x.p}),j.inicio)}</div></article>`).join("")}</div>`:"<p>En este partido no hay mercados activos.</p>"}<p class="rango">No es recomendación: que algo sea probable no dice que lo paguen bien.</p></div>`;
 }
 function unaTabla(j,lista){
  const c=combo(j);

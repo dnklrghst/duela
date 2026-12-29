@@ -50,6 +50,32 @@ def partido(juego, prob, semana):
     }
 
 
+def avisar_descansos(raiz, datos):
+    """Semana 17 en adelante: un equipo muy arriba o muy abajo en la tabla puede guardar titulares."""
+    finales = [p for p in datos["partidos"] if p["tipo"] == "REG" and (p["semana"] or 0) >= 17]
+    if not finales:
+        return
+    db = historial.abrir(raiz)
+    try:
+        filas = db.execute("SELECT home_team,away_team,home_score,away_score FROM partidos WHERE game_type='REG' "
+                           "AND home_score IS NOT NULL AND season=(SELECT MAX(season) FROM partidos WHERE "
+                           "game_type='REG' AND home_score IS NOT NULL)").fetchall()
+    finally:
+        db.close()
+    marca = {}
+    for local, visita, a, b in filas:
+        for equipo, favor, contra in ((local, a, b), (visita, b, a)):
+            g, n = marca.get(equipo, (0, 0))
+            marca[equipo] = (g + (1 if favor > contra else 0.5 if favor == contra else 0), n + 1)
+    for p in finales:
+        for equipo in (p["visita"], p["local"]):
+            g, n = marca.get(equipo, (0, 0))
+            if n >= 10 and not 0.3 < g / n < 0.7:
+                p["avisos"] = list(p["avisos"]) + [
+                    "OJO: %s (%g de %d ganados) podría cuidar titulares o probar suplentes en estas últimas semanas. "
+                    "Confírmalo antes de usar picks de sus jugadores." % (equipo, g, n)]
+
+
 def armar(juegos, avisos, cuando, prob, ahora):
     return {
         "generado": ahora.isoformat(timespec="seconds"),
@@ -64,6 +90,10 @@ def generar(raiz, ahora, cargar=vivo.cargar):
     par = json.loads(pr.PARAMETROS.read_text(encoding="utf-8"))
     juegos, avisos = cargar(raiz, ahora, par)
     datos = armar(juegos, avisos, semanas(raiz), par["prob"], ahora)
+    try:
+        avisar_descansos(raiz, datos)
+    except Exception as e:
+        datos["avisos"].append("Sin aviso de descansos: " + str(e)[:100])
     try:  # medir la ventaja nunca impide mostrar los partidos
         datos["ventaja"] = ventaja.registrar(raiz, juegos, avisos, ahora)
     except Exception as e:

@@ -87,7 +87,7 @@ def candidatos(dist, calibrado, mercado, mu, historia, d=0.0):
             continue
         previos = [x[mercado] for x in historia[-10:]]
         salida.append({"mercado": mercado, "linea": linea, "lado": lado, "p": round(p, 3), "p_modelo": round(original, 3), "seccion": seccion,
-                       "alterna": linea != principal, "momio_min": round((1 + MARGEN_MOMIO) / p, 2),
+                       "alterna": linea != principal, "ultimos": previos, "momio_min": round((1 + MARGEN_MOMIO) / p, 2),
                        "historial": [sum((v > linea) == (lado == "más") for v in previos), len(previos)],
                        "calibrado": pj.banda(p) in calibrado.get(mercado, [])})
     return salida

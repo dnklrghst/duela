@@ -446,3 +446,4 @@
 29-dic: sin emojis, navegación abajo en celular, Picks en tres modos (Lo mejor / Todos los picks / Generador), Fútbol y Córners.
 29-dic: el generador calcula su momio aparte (PAGA_PROMO=.82, medido con 10 líneas reales); el resto de la página no cambia.
 29-dic: gráfica de últimos 10 en picks, vistazo por partido, resumen de la última jornada, momio no-alta = .94/p, autopsia compara más/menos y menos con minutos estables (solo medición; decidir en la siguiente calibración).
+29-dic: NFL: aviso de titulares (sem 17+), mercados en observación (20+ casos y 12 pts abajo), tarjetas con gráfica y ticket; NHL: tarjetas con ticket; ticket compartido entre deportes. Fútbol sí califica (10 de 90 fotografiados).
