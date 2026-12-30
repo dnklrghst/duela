@@ -179,7 +179,7 @@ main.en-soc>nav,main.en-soc>#cabeza,main.en-soc>section{display:none}
 h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .verap{display:block;width:100%;border:1px solid var(--linea);border-radius:12px;padding:8px;margin:0 0 12px;background:var(--panel2);font-weight:600;font-size:.82rem}
 #soccer table.ap td,#soccer table.ap th{white-space:normal;padding-left:2px;padding-right:2px}#soccer table.ap td:first-child,#soccer table.ap th:first-child{text-align:left;width:52%}#soccer table.ap small{display:block}
-#soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}#soccer nav button{font-size:.62rem;padding-left:0;padding-right:0;min-width:0}
+#soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}#soccer nav{gap:1px;overflow-x:auto;padding-left:3px;padding-right:3px}#soccer nav button{font-size:.57rem;letter-spacing:-.01em;padding-left:1px;padding-right:1px;flex:1 0 auto}
 .tipos{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.tipos button{flex:none;border:1px solid var(--linea);border-radius:99px;padding:7px 12px;background:var(--panel);font-weight:600;font-size:.8rem}.tipos button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}.forzar{display:block;width:100%;border:1px dashed var(--linea);border-radius:12px;padding:9px;margin-bottom:12px;background:var(--panel2);font-weight:700}.reco{border-top:1px solid var(--linea);padding:10px 0}.reco .rl{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.reco .rl span{font-weight:700}.reco details{margin:6px 0 0;padding:6px 10px}.sem{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.sem i{font-style:normal}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:14px}
 .rc{border:1px solid var(--linea);background:var(--panel);border-radius:16px;padding:12px}
@@ -201,6 +201,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .seg button{flex:1;border:0;background:none;color:var(--texto);border-radius:10px;padding:9px 4px;font-weight:700;font-size:.85rem}
 .seg button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}
 .lec{border-top:1px solid var(--linea);padding:10px 0 4px}.lec-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.lec-cab small{display:block;color:var(--suave,inherit);opacity:.7;font-size:.75rem}.lec-cab b{white-space:nowrap}.lec-cab .lec-lado{text-align:right}.lec-cab b.l-mas{color:var(--ok)}.lec-cab b.l-menos{color:var(--acento)}
+.mejor{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-top:1px solid var(--linea);color:var(--texto);padding:10px 0;font:inherit;cursor:pointer}.mejor small{display:block;opacity:.7;font-size:.75rem}.mejor>b{color:var(--acento)}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
 @media(max-width:700px){
  main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
@@ -932,7 +933,7 @@ try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dat
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
 <script src="nhl.js?v=10"></script>
-<script src="soccer.js?v=13"></script>
+<script src="soccer.js?v=14"></script>
 <script src="nfl.js?v=12"></script>
 </body>
 </html>

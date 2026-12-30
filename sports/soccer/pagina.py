@@ -223,6 +223,8 @@ PARLAY_LINEAS = {"goles": {"total": (1.5, 2.5, 3.5), "equipo": (0.5, 1.5, 2.5)},
                  "esq": {"total": (7.5, 8.5, 9.5, 10.5, 11.5, 12.5), "equipo": (2.5, 3.5, 4.5, 5.5, 6.5)}}
 LINEAS_CASA = {"total": (6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5), "equipo": (1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5)}
 COSA = {"goles": "goles", "esq": "córners"}
+# Simulando el parlay 2023-26, los "más de" córners salían unos 3 puntos inflados (dijo 74, pasó 71)
+AJUSTE_MAS_CORNERS = 0.03
 
 
 def respaldo(dist, tipo):
@@ -251,7 +253,8 @@ def piernas_de(p, liga, correcciones):
                     continue
                 mas = picks.corregir(min(max(1 - sum(p[campo][quien][:int(linea) + 1]), 0.0), 1.0),
                                      correcciones.get(pre + mercado))
-                for lado, x in (("mas", mas), ("menos", 1 - mas)):
+                alto = mas - AJUSTE_MAS_CORNERS if que == "esq" else mas
+                for lado, x in (("mas", alto), ("menos", 1 - mas)):
                     sujeto = "Total" if quien == "total" else p[quien]
                     salida.append({"pid": p["id"], "liga": p["liga"], "inicio": p["inicio"], "local": p["local"],
                                    "visita": p["visita"], "que": que, "quien": quien, "linea": linea, "lado": lado,
