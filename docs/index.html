@@ -555,7 +555,7 @@ const txt=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 function parlayHoy(x){
  if(!x)return '<div class="panel"><h3>Parlay del día</h3><p class="rango">No hay al menos 2 picks que valgan la pena.</p></div>';
  const m=p=>Math.max(1.01,.94/p),total=x.piernas.reduce((s,c)=>s*m(c.p),1);
- return `<div class="boleto"><h3>Parlay del ${x.dia.slice(8,10)}/${x.dia.slice(5,7)}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${txt(c.texto)}</b><small>${txt(c.partido)} · momio aprox. ${m(c.p).toFixed(2)}${falta(c.inicio)==="ya empezó"?" · ya empezó":""}</small></div><b>${Math.round(100*c.p)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegar todo</small></div><div><b>${total.toFixed(2)}</b><small>momio aprox.</small></div></div></div>`;
+ return `<div class="boleto"><h3>Parlay del ${x.dia.slice(8,10)}/${x.dia.slice(5,7)}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${txt(c.texto)}</b><small>${txt(c.partido)} · momio aprox. ${m(c.p).toFixed(2)}${falta(c.inicio)==="ya empezó"?" · ya empezó":""}</small>${c.nota?`<small>${txt(c.nota)}</small>`:""}</div><b>${Math.round(100*c.p)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegar todo</small></div><div><b>${total.toFixed(2)}</b><small>momio aprox.</small></div></div></div>`;
 }
 function parlayRend(h){
  if(!h||!h.ultimos.length)return '<div class="panel"><h3>Parlays recomendados</h3><p class="rango">Aparecerán aquí desde la siguiente actualización antes de los partidos, y se califican solos.</p></div>';

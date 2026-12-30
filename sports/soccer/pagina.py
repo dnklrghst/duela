@@ -220,14 +220,22 @@ def linea_de(db, partido):
 
 
 PARLAY_LINEAS = {"goles": {"total": (1.5, 2.5, 3.5), "equipo": (0.5, 1.5, 2.5)},
-                 "esq": {"total": (), "equipo": ()}}
+                 "esq": {"total": (7.5, 8.5, 9.5, 10.5, 11.5, 12.5), "equipo": (2.5, 3.5, 4.5, 5.5, 6.5)}}
 LINEAS_CASA = {"total": (6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5), "equipo": (1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5)}
 COSA = {"goles": "goles", "esq": "córners"}
 
 
+def respaldo(dist, tipo):
+    """(línea más pareja, "más" o "menos", %) de una distribución de córners."""
+    mas_de = lambda n: 1 - sum(dist[:int(n) + 1])
+    linea = min(LINEAS_CASA[tipo], key=lambda n: abs(mas_de(n) - 0.5))
+    x = mas_de(linea)
+    return linea, "más" if x >= 0.5 else "menos", round(100 * max(x, 1 - x))
+
+
 def piernas_de(p, liga, correcciones):
     """Posibles piernas de un partido: goles y córners, del partido o de un equipo. Solo mercados activos.
-    Córners: solo la línea más pareja, que es la que la casa deja abierta. Goles: también las alternas."""
+    Córners: cada pierna lleva además hacia dónde ir en la línea pareja, por si la casa no abre la alterna."""
     if p["nuevos"]:
         return []
     salida = []
@@ -236,10 +244,8 @@ def piernas_de(p, liga, correcciones):
             continue
         for quien in ("total", "local", "visita"):
             tipo = "total" if quien == "total" else "equipo"
-            lineas = PARLAY_LINEAS[que][tipo]
-            if que == "esq":
-                lineas = (min(LINEAS_CASA[tipo], key=lambda n: abs(sum(p[campo][quien][:int(n) + 1]) - 0.5)),)
-            for linea in lineas:
+            pareja = respaldo(p[campo][quien], tipo) if que == "esq" else None
+            for linea in PARLAY_LINEAS[que][tipo]:
                 mercado = "%s %.1f" % (tipo, linea)
                 if mercado not in liga.get(que, []):
                     continue
@@ -252,6 +258,8 @@ def piernas_de(p, liga, correcciones):
                                    "p": round(x, 3), "partido": "%s vs %s" % (p["local"], p["visita"]),
                                    "texto": "%s %s de %s %s" % (sujeto, "más" if lado == "mas" else "menos",
                                                                linea, COSA[que])})
+                    if pareja and pareja[0] != linea:
+                        salida[-1]["nota"] = "Si no está esa línea: %s de %s (%d%%)" % (pareja[1], pareja[0], pareja[2])
     return salida
 
 
