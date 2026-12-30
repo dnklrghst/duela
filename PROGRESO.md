@@ -450,3 +450,4 @@
 29-dic: NFL acarreos 'más' ajustado por rol (suplente -0.46, titular +0.28 en log-odds); medido 2023-2025 y examinado en 2026. Carrera+recepción está bien en 8 mil casos: su mala racha en vivo no justifica tocarlo.
 - 29-dic: se quitaron Mi ticket y Mi registro; tarjetas con menos etiquetas (detalle en "Por qué"), encabezado fijo, transiciones y menos avisos.
 - 29-dic: Lo mejor y parlays sugeridos: piso de momio (alta ~1.08, oportunidad ~1.34) sin tope; compiten todas las líneas y decide contexto + probabilidad (recomendar.py).
+- 29-dic: Lo mejor agrupado (Jugadores/Partido/Mitades), un solo cuadro de parlay, cuenta regresiva en partidos y color de equipo en tarjetas.

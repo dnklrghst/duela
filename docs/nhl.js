@@ -297,7 +297,7 @@ function pintar(){
  let j=lista.find(x=>x.id===elegido);
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j.id}
  s+=`<div class="filtro">${dias.map(d=>`<button data-nh="dia" data-k="${esc(d)}" aria-pressed="${d===dia}">${esc(d)}</button>`).join("")}</div>`;
- s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
+ s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
  raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):vistaPartido(j));
  const tira=raiz.querySelector(".tira"),activo=tira.querySelector("[aria-pressed=true]");

@@ -226,6 +226,10 @@ details.porque>summary .pt{width:7px;height:7px}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidden]){animation:entra .2s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rc.conf,.pk.conf{border-left:4px solid var(--eq)}
+.falta{display:block;font-style:normal;font-size:.68rem;font-weight:600;color:var(--acento)}
+.tira button.ya{opacity:.5}.tira button.ya .falta{color:var(--suave)}
+.boleto .seg{margin-top:8px}
 </style>
 </head>
 <body>
@@ -271,6 +275,9 @@ const EQ={ATL:["Hawks","#c8102e"],BOS:["Celtics","#007a33"],BKN:["Nets","#3a3a3a
 const eq=e=>EQ[e]||[e,"#587570"];
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hora=p=>p.estado==="final"&&p.marcador?"Final "+p.marcador.join("-"):p.estado==="in"?"En juego":p.inicio?new Intl.DateTimeFormat("es-MX",{timeZone:"America/Mexico_City",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(p.inicio)):"";
+const falta=i=>{const m=(new Date(i)-Date.now())/60000;return !i||isNaN(m)?"":m<=0?"ya empezó":m<60?"en "+Math.ceil(m)+" min":m<1440?"en "+Math.floor(m/60)+" h":"en "+Math.floor(m/1440)+(m<2880?" día":" días")};
+const chipHora=i=>`<em class="falta" data-ini="${i}">${falta(i)}</em>`;
+setInterval(()=>document.querySelectorAll(".falta[data-ini]").forEach(e=>{e.textContent=falta(e.dataset.ini);if(e.textContent==="ya empezó")e.parentElement.classList.add("ya")}),60000);
 const hace=m=>m<1?"hace un momento":m<60?"hace "+Math.round(m)+" min":m<2880?"hace "+(m/60).toFixed(1)+" h":"hace "+Math.round(m/1440)+" días";
 function estado(){
  if(!datos)return;
@@ -524,7 +531,7 @@ const chipsReco=()=>`<div class="tipos">${[["","Todo"],...Object.entries(CORTO)]
 function tarjetaReco(todas,partido){
  const xs=todas.filter((x,i)=>todas.findIndex(y=>y.texto===x.texto)===i).sort((a,b)=>b.p-a.p),x=xs[0];
  const tag=x.tipo==="jugador"?(x.seccion==="alta"?"Jugador · alta prob.":"Jugador · oportunidad"):x.tipo==="periodo"?x.tramo:x.tipo==="equipo"?"Puntos "+x.equipo:SECC[x.tipo];
- return `<article class="rc"><div class="rc-h"><b>${esc(tag)}</b><span>${esc(partido)}</span></div><div class="ops${xs.length>1?" dos":""}">${xs.map((o,i)=>{const m=momioAprox(o);return `<div class="op">${xs.length>1?`<span class="op-e">${i?"Paga más":"Más segura"}</span>`:""}<div class="op-t">${esc(o.texto)}</div><div class="op-p">${Math.round(o.p*100)}%</div><div class="riel"><i style="width:${Math.round(o.p*100)}%;background:var(--ok)"></i></div><small>Momio aprox. ${m.toFixed(2)}</small></div>`}).join("")}</div><details class="porque"><summary><span>${APOYO[x.nivel]} · Por qué</span></summary>${porQue(x)}</details></article>`;
+ return `<article class="rc${x.tipo==="jugador"?" conf":""}"${x.tipo==="jugador"?` style="--eq:${eq(x.equipo)[1]}"`:""}><div class="rc-h"><b>${esc(tag)}</b><span>${esc(partido)}</span></div><div class="ops${xs.length>1?" dos":""}">${xs.map((o,i)=>{const m=momioAprox(o);return `<div class="op">${xs.length>1?`<span class="op-e">${i?"Paga más":"Más segura"}</span>`:""}<div class="op-t">${esc(o.texto)}</div><div class="op-p">${Math.round(o.p*100)}%</div><div class="riel"><i style="width:${Math.round(o.p*100)}%;background:var(--ok)"></i></div><small>Momio aprox. ${m.toFixed(2)}</small></div>`}).join("")}</div><details class="porque"><summary><span>${APOYO[x.nivel]} · Por qué</span></summary>${porQue(x)}</details></article>`;
 }
 function agrupar(xs,p){
  const g=new Map();
@@ -537,10 +544,14 @@ function recomendacion(p){
  v.sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo)||(a.seccion==="oportunidad")-(b.seccion==="oportunidad"));
  return `<h3>Recomendación de Duela</h3>${chipsReco()}<div class="rg">${agrupar(v,nombre)||'<p class="nota">Nada en esta sección para este partido.</p>'}</div>${avisoLigados(l.filter(x=>x.tipo==="jugador"))}`;
 }
+let parlaySel="alta",grupoSel="jugador";
 function panelParlays(){
- const l=datos.parlays||{},T={alta:"Parlay de alta probabilidad",oportunidad:"Parlay de oportunidad"};
- return Object.keys(T).filter(k=>l[k]).map(k=>{const x=l[k],momio=x.piernas.reduce((s,c)=>s*momioAprox(c),1);
-  return `<div class="boleto${k==="alta"?"":" op2"}"><h3>${T[k]}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)}</small></div><b>${Math.round(c.p*100)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegan las ${x.piernas.length}</small></div><div><b>${momio.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${Math.round(100*x.p*momio)}</b><small>regresan de cada 100</small></div></div></div>`}).join("");
+ const l=datos.parlays||{},T={alta:"Alta probabilidad",oportunidad:"Oportunidad"},hay=Object.keys(T).filter(k=>l[k]);
+ if(!hay.length)return "";
+ const k=hay.includes(parlaySel)?parlaySel:hay[0];
+ const x=l[k],momio=x.piernas.reduce((s,c)=>s*momioAprox(c),1);
+  const cambia=hay.length>1?`<div class="seg">${hay.map(h=>`<button data-pl="${h}" aria-pressed="${h===k}">${T[h]}</button>`).join("")}</div>`:"";
+  return `<div class="boleto${k==="alta"?"":" op2"}"><h3>Parlay recomendado${hay.length>1?"":" · "+T[k].toLowerCase()}</h3>${cambia}${x.piernas.map(c=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)}</small></div><b>${Math.round(c.p*100)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegan las ${x.piernas.length}</small></div><div><b>${momio.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${Math.round(100*x.p*momio)}</b><small>regresan de cada 100</small></div></div></div>`;
 }
 function resumenAyer(){
  const a=datos.picks_calificados&&datos.picks_calificados.autopsia,y=a&&a.ayer;if(!y||!y.n)return "";
@@ -550,8 +561,10 @@ function resumenAyer(){
 function vistaMejores(){
  const m=datos.mejores||{},hay=Object.values(m).some(x=>x.length);
  if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
- const lista=Object.keys(SECC).filter(k=>!secReco||(k==="alta"||k==="oportunidad"?"jugador":k)===secReco);
- return (secReco?"":resumenAyer()+panelParlays())+chipsReco()+lista.map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].slice(0,4).map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador"));
+ const G={jugador:["Jugadores",["alta","oportunidad"]],partido:["Partido",["total","spread","equipo"]],mitades:["Mitades",["periodo"]]};
+ const hayG=Object.keys(G).filter(g=>G[g][1].some(k=>(m[k]||[]).length)),g=hayG.includes(grupoSel)?grupoSel:hayG[0];
+ const menu=`<div class="seg">${hayG.map(h=>`<button data-mg="${h}" aria-pressed="${h===g}">${G[h][0]}</button>`).join("")}</div>`;
+ return resumenAyer()+panelParlays()+menu+G[g][1].map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].slice(0,4).map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+(g==="jugador"?avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador")):"");
 }
 const filaSem=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
 const cajaResumen=filas=>`<div class="panel"><h3>En resumen</h3>${filas}<p class="rango"><i class='pt ok'></i>se puede creer · <i class='pt aviso'></i>aún no se sabe · <i class='pt mal'></i>no usar</p></div>`;
@@ -645,7 +658,7 @@ function vistazo(p){
 }
 function tarjetaPick(c,lista){
  const h=c.historial||[],puntos=h[1]?Array.from({length:h[1]},(_,i)=>`<i${i<h[0]?' class="si"':""}></i>`).join(""):"";
- return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio aprox. <b>${momioAprox(c).toFixed(2)}</b></small></div></div>
+ return `<article class="pk conf" style="--eq:${eq(c.equipo)[1]}"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio aprox. <b>${momioAprox(c).toFixed(2)}</b></small></div></div>
  ${grafica(c)||(puntos?`<div class="puntos">${puntos}</div>`:"")}
 
  ${c.contradice?'<div class="chips"><em><i class="pt aviso"></i>no coincide con su historial</em></div>':""}
@@ -677,7 +690,8 @@ function vistaBusca(){
 $("busca").oninput=e=>{busqueda=e.target.value.trim();$("filtro").hidden=!!busqueda;vistaPicks()};
 $("atajo").onclick=()=>{filtro="mejores";secReco="";busqueda=$("busca").value="";$("filtro").hidden=false;vistaPicks();ver("picks");scrollTo(0,0)};
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest("button[data-sec]");if(b){secReco=b.dataset.sec;juegos();revisar()}
+ const b=e.target.closest&&e.target.closest("button[data-sec],button[data-pl],button[data-mg]");if(!b)return;const d=b.dataset;
+ if(d.sec!=null){secReco=d.sec;juegos();revisar()}else{if(d.pl)parlaySel=d.pl;else grupoSel=d.mg;vistaPicks()}
 });
 // generador de parlays: busca, para cada mercado pedido, la línea más probable que alcanza el momio mínimo
 const GM={total:"Total",equipo:"Pts de equipo",spread:"Spread",pts:"Puntos",reb:"Rebotes",ast:"Asistencias",pra:"PRA",tri:"Triples"};
@@ -821,7 +835,7 @@ function traerPicks(p){
 function juegos(){
  const ps=datos.partidos||[];elegido=Math.min(elegido,Math.max(0,ps.length-1));
  if(ps.length)traerPicks(ps[elegido]);
- $("tira").innerHTML=ps.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===elegido}">${badge(p.visita)}${badge(p.local)}<small>${esc(hora(p))}</small></button>`).join("");
+ $("tira").innerHTML=ps.map((p,i)=>`<button data-i="${i}" class="${p.estado!=="pre"||falta(p.inicio)==="ya empezó"?"ya":""}" aria-pressed="${i===elegido}">${badge(p.visita)}${badge(p.local)}<small>${esc(hora(p))}</small>${p.estado==="pre"?chipHora(p.inicio):""}</button>`).join("");
  $("juego").innerHTML=ps.length?tarjeta(ps[elegido]):'<div class="panel">No hay partidos próximos cargados.</div>';
  calcularLinea();
  vistaPicks();
@@ -888,8 +902,8 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
-<script src="nhl.js?v=7"></script>
-<script src="soccer.js?v=8"></script>
-<script src="nfl.js?v=11"></script>
+<script src="nhl.js?v=8"></script>
+<script src="soccer.js?v=9"></script>
+<script src="nfl.js?v=12"></script>
 </body>
 </html>

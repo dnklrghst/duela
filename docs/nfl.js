@@ -155,7 +155,7 @@ const sello=ok=>`<em>${ok?"calibrado":"sin calibrar"}</em>`;
 // mercados que van claramente abajo de lo prometido: con 20+ casos y 12 puntos o más por debajo
 const enObservacion=k=>{const g=(datos.picks_calificados||{mercado:{}}).mercado[k];return !!g&&g.n>=20&&100*g.ganados/g.n<=g.dicho-12};
 function tarjetaJugador(c,j){
- return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea}</div><div class="rango">${esc(MER[c.mercado])}</div></div></div>
+ return `<article class="pk conf" style="--eq:${eq(c.equipo)[1]}"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea}</div><div class="rango">${esc(MER[c.mercado])}</div></div></div>
  ${c.duda||enObservacion(c.mercado)?`<div class="chips">${c.duda?"<em>en duda</em>":""}${enObservacion(c.mercado)?'<em><i class="pt mal"></i>en observación</em>':""}</div>`:""}${barras(c.ultimos||[],c)}<p class="rango">Momio mínimo ${c.momio_min.toFixed(2)}</p><details class="porque"><summary>Detalles</summary><div class="chips">${sello(c.calibrado)}<em>línea estimada</em>${c.alterna?"<em>línea alterna</em>":""}<em>calidad ${c.calidad}</em></div><p class="rango">Se cumplió en ${c.historial[0]} de sus últimos ${c.historial[1]}.</p></details></article>`;
 }
 const borradorJ={};
@@ -340,7 +340,7 @@ function pintar(){
  let j=lista.find(x=>x.id===elegido);
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j.id}
  s+=`<div class="filtro">${semanas.map(x=>`<button data-nf="semana" data-k="${esc(claveSemana(x))}" aria-pressed="${claveSemana(x)===semana}">${esc(nombreSemana(x))}</button>`).join("")}</div>`;
- s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small></button>`).join("")}</div>`;
+ s+=`<div class="tira">${lista.map(x=>`<button data-nf="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
  s+=`<nav aria-label="Secciones de NFL">${[["partido","Partido"],["jugadores","Jugadores"],["periodos","Cuartos"],["rendimiento","Rendimiento"]].map(([v,t])=>`<button data-nf="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
  raiz.innerHTML=s+(vista==="rendimiento"?panelRendimiento():vista==="jugadores"?panelJugadores(j):vista==="periodos"?panelPeriodos(j):tarjeta(j));
