@@ -3,6 +3,7 @@
 "use strict";
 
 // ---- cuentas (hay pruebas que las revisan) ----
+const pc=x=>Math.round(100*x)+"%";
 // dist = probabilidad de 0, 1, 2...; línea entera o con medio
 function deLinea(dist,linea,lado){
  let mas=0,igual=0,menos=0;
@@ -51,7 +52,20 @@ function deJugador(p,activos,stat,linea,lado){
  if(!(k in p))return{estado:"sin calibrar"};
  return{estado:"calibrada",p:lado==="mas"?p[k]:1-p[k]};
 }
-if(typeof module!=="undefined"){module.exports={deLinea,veredicto,apuesta,corregir,deJugador};return}
+// Más o menos en una línea. p = probabilidad de "más de"; solo hay lectura si el mercado pasó el examen
+function lectura(p,activo,aviso){
+ if(!activo)return{lado:null,texto:"Sin señal",nota:"Duela no le gana a un promedio en esta línea."};
+ if(aviso)return{lado:null,texto:"No fiable",nota:"En esta liga Duela se está equivocando de nivel."};
+ const lado=p>=.5?"mas":"menos",q=Math.max(p,1-p);
+ if(q<.58)return{lado:null,texto:"Parejo",nota:pc(p)+" más · "+pc(1-p)+" menos"};
+ return{lado,texto:(lado==="mas"?"MÁS ":"MENOS ")+pc(q),nota:q>=.68?"Inclinación clara":"Inclinación ligera"};
+}
+// Cuántos de los partidos recientes pasaron la línea. cual: "total", "propio" o "rival"
+function pasaron(filas,linea,cual){
+ const v=filas.map(f=>cual==="total"?f[0]+f[1]:cual==="propio"?f[0]:f[1]);
+ return[v.filter(x=>x>linea).length,v.length];
+}
+if(typeof module!=="undefined"){module.exports={deLinea,veredicto,apuesta,corregir,deJugador,lectura,pasaron};return}
 
 // ---- página ----
 const raiz=document.getElementById("soccer"),main=document.querySelector("main");
@@ -62,7 +76,6 @@ const color=e=>COLORES[[...e].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,7)%COLORE
 const siglas=e=>{const p=e.replace(/^(FC|CF|CD|AC|AS|SC|SV|RC|CA|Club)\s+/i,"").split(/[\s.-]+/).filter(Boolean);return(p.length>2?p.map(x=>x[0]).join(""):p[0]||e).slice(0,3).toUpperCase()};
 const badge=(e,c)=>`<span class="eq ${c||""}" style="--eq:${color(e)}">${esc(siglas(e))}</span>`;
 const n1=x=>(+x).toFixed(1),n2=x=>(+x).toFixed(2);
-const pc=x=>Math.round(100*x)+"%";
 const justo=p=>p>0?(1/p).toFixed(2):"—";
 const fecha=(t,o)=>new Intl.DateTimeFormat("es-MX",Object.assign({timeZone:"America/Mexico_City"},o)).format(new Date(t));
 const horas=t=>(Date.now()-new Date(t))/36e5;
@@ -255,12 +268,33 @@ function vistaJugadores(j){
 function vistaPartido(j){
  const l=j.linea;
  const linea=l&&l.total!=null?`<div class="panel"><h3>Línea publicada</h3><p>Total de goles <b>${l.total}</b>${l.mas!=null?` · la línea le da ${pc(l.mas)} al «más de»`:""}</p><p class="rango">Guardada ${hace(horas(l.visto))}.</p></div>`:"";
- return encabezado(j)+linea+candidatos(j)+capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+captura(j,"goles")+`<div class="panel"><h3>Goles</h3>${tabla(j,"goles")}</div>`;
+ return encabezado(j)+linea+panelLectura(j,"goles")+candidatos(j)+capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+captura(j,"goles")+`<div class="panel"><h3>Goles</h3>${tabla(j,"goles")}</div>`;
+}
+function lineaDe(j,que,quien){
+ const tipo=quien==="total"?"total":"equipo",ops=LINEAS[que][tipo],b=borrador[j.id+"|lec|"+que+quien];
+ if(b!==undefined)return b;
+ const pub=que==="goles"&&quien==="total"&&j.linea?j.linea.total:null;
+ return ops.includes(pub)?pub:que==="goles"?(tipo==="total"?2.5:1.5):(tipo==="total"?9.5:4.5);
+}
+function panelLectura(j,que){
+ if(empezo(j)||(que==="esq"&&!j.esq))return"";
+ const aviso=que==="esq"&&!!datos.ligas[j.liga].aviso,cosa=COSA[que];
+ const bloques=["total","local","visita"].map(quien=>{
+  const l=lineaDe(j,que,quien),m=mercado(j,que,quien,l),p=corregir(deLinea(m.dist,l,"mas").p,m.ajuste),r=lectura(p,m.activo,aviso);
+  const esperado=quien==="total"?j[que][0]+j[que][1]:j[que][quien==="local"?0:1];
+  const hechos=[],dato=(texto,x)=>{if(x[1])hechos.push(`${esc(texto)}: <b>${x[0]} de ${x[1]}</b>`)},ult=lado=>(j.ult&&j.ult[lado][que])||[];
+  if(quien==="total")["local","visita"].forEach(x=>dato("Partidos de "+j[x],pasaron(ult(x),l,"total")));
+  else{dato(j[quien]+(que==="esq"?" sacó":" anotó"),pasaron(ult(quien),l,"propio"));
+   const rival=quien==="local"?"visita":"local";dato(j[rival]+" permitió",pasaron(ult(rival),l,"rival"))}
+  const botones=LINEAS[que][quien==="total"?"total":"equipo"].map(x=>`<button data-so="lec" data-k="${que}${quien}" data-l="${x}" aria-pressed="${x===l}">${x}</button>`).join("");
+  return `<div class="lec"><div class="lec-cab"><span>${esc(nombre(j,quien))}<small>Espera ${n1(esperado)} ${cosa}</small></span><b class="${r.lado||"no"}">${r.texto}</b></div><div class="seg chico">${botones}</div><p class="rango">${r.nota}${hechos.length?`<br>Pasaron de ${l} — ${hechos.join(" · ")}`:""}</p></div>`;
+ }).join("");
+ return `<div class="panel"><h3>¿Más o menos? ${cosa[0].toUpperCase()+cosa.slice(1)}</h3><p class="rango">Toca la línea que te dé tu casa.</p>${bloques}<p class="rango">El porcentaje sale del modelo. Lo reciente es contexto para que lo veas; no cambia el porcentaje.</p></div>`;
 }
 function vistaEsquinas(j){
  if(!j.esq)return '<div class="panel">Sin datos de córners para esta liga.</div>';
  const a=datos.ligas[j.liga].aviso;
- return (a?`<p class="nota">${esc(a)}</p>`:"")+encabezado(j,true)+candidatos(j,"esq")+captura(j,"esq")+`<div class="panel"><h3>Córners</h3>${tabla(j,"esq")}</div>`;
+ return (a?`<p class="nota">${esc(a)}</p>`:"")+encabezado(j,true)+panelLectura(j,"esq")+candidatos(j,"esq")+captura(j,"esq")+`<div class="panel"><h3>Córners</h3>${tabla(j,"esq")}</div>`;
 }
 function nombreCalificado(k){
  const p=/^(1t|2t|tj|esq) (.*)$/.exec(k),x=p?p[2]:k,antes={"1t":"1ª mitad","2t":"2ª mitad",tj:"Tarjetas",esq:"Córners"};
@@ -333,6 +367,7 @@ raiz.addEventListener("click",ev=>{
  const b=ev.target.closest("button[data-so]");if(!b||!datos)return;
  const que=b.dataset.so;
  if(que==="volver"){const j=actual();if(j){marcar(j,b.dataset.k,false);const y=scrollY;pintar();scrollTo(0,y)}return}
+ if(que==="lec"){const j=actual();if(j){borrador[j.id+"|lec|"+b.dataset.k]=Number(b.dataset.l);const y=scrollY;pintar();scrollTo(0,y)}return}
  if(que==="vista")vista=b.dataset.k;else if(que==="liga"){liga=b.dataset.k;elegido=null}else if(que==="partido")elegido=b.dataset.k;else return;
  pintar();
 });

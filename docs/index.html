@@ -200,6 +200,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:4px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;color:var(--texto);border-radius:10px;padding:9px 4px;font-weight:700;font-size:.85rem}
 .seg button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}
+.lec{border-top:1px solid var(--linea);padding:10px 0 4px}.lec-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.lec-cab small{display:block;color:var(--suave,inherit);opacity:.7;font-size:.75rem}.lec-cab b{white-space:nowrap}.lec-cab b.mas{color:var(--ok)}.lec-cab b.menos{color:var(--acento)}.lec-cab b.no{opacity:.6;font-size:.85rem}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
 @media(max-width:700px){
  main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
@@ -919,7 +920,7 @@ try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dat
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
 <script src="nhl.js?v=9"></script>
-<script src="soccer.js?v=9"></script>
+<script src="soccer.js?v=10"></script>
 <script src="nfl.js?v=12"></script>
 </body>
 </html>

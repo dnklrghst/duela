@@ -78,6 +78,21 @@ def leer(ruta):
         return ""
 
 
+def recientes(x, equipo, n=10):
+    """Últimos n partidos del equipo, del más nuevo al más viejo: [lo suyo, lo del rival] de goles y esquinas."""
+    salida = {}
+    for que, lista, campo in (("goles", "hist_goles", "goles"), ("esq", "hist_esq", "esquinas")):
+        filas = []
+        for p in reversed(x.get(lista, [])):
+            if equipo in (p["local"], p["visita"]):
+                a, b = ("local", "visita") if p["local"] == equipo else ("visita", "local")
+                filas.append([p["%s_%s" % (campo, a)], p["%s_%s" % (campo, b)]])
+                if len(filas) == n:
+                    break
+        salida[que] = filas
+    return salida
+
+
 def preparar_liga(db, liga, par_goles, par_esq, fecha):
     """Todo lo que se sabe de una liga antes de 'fecha': (estado de goles, de esquinas, referencias, nivel)."""
     partidos = [p for p in m.cargar_partidos(db, liga) if p["fecha"] < fecha]
@@ -93,7 +108,7 @@ def preparar_liga(db, liga, par_goles, par_esq, fecha):
             for e in (p["local"], p["visita"]):
                 jugados[e] = jugados.get(e, 0) + 1
     salida = {"goles": g, "ref_goles": ref_g, "rho": conf.get("rho", 0.0), "jugados": jugados,
-              "ultimo": partidos[-1]["fecha"], "esq": None, "nivel": None}
+              "ultimo": partidos[-1]["fecha"], "esq": None, "nivel": None, "hist_goles": partidos}
     con = [p for p in q.cargar_partidos(db, liga, conf) if p["fecha"] < fecha]
     if not con or not par_esq:
         return salida
@@ -101,7 +116,7 @@ def preparar_liga(db, liga, par_goles, par_esq, fecha):
     ref_e = q.referencias(con + [dict(con[-1], fecha=fecha)], par_esq["equipo_n"])[-1]["liga"]
     estado.avanzar(temporada(liga, fecha), fecha)
     ult = list(zip(con, esperados))[-q.NIVEL_N:]
-    salida.update(esq=estado, ref_esq=ref_e, par_esq=par_esq, nivel={
+    salida.update(esq=estado, hist_esq=con, ref_esq=ref_e, par_esq=par_esq, nivel={
         "n": len(ult), "hasta": con[-1]["fecha"],
         "real": round(sum(p["esquinas_local"] + p["esquinas_visita"] for p, _ in ult) / len(ult), 2),
         "modelo": round(sum(sum(x) for _, x in ult) / len(ult), 2)})
@@ -275,6 +290,7 @@ def generar(raiz, ahora):
                     p.update(id=pid, liga=liga, inicio=cuando.isoformat(timespec="minutes"), local=local,
                              visita=visita, linea=linea_de(live, pid),
                              nuevos=[e for e in (local, visita) if x["jugados"].get(e, 0) < 5])
+                    p["ult"] = {"local": recientes(x, local), "visita": recientes(x, visita)}
                     p["jug"] = None
                     if libro:
                         try:

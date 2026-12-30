@@ -455,3 +455,4 @@
 - 30-dic: Probar_argumentos.cmd ahora también mide "rival por posición" y triples (dijo/pasó). Falta correrlo con datos reales; sin cambios en la página hasta ver datos\resultado_argumentos.txt.
 - 30-dic: "Con él / Sin él" (sports/nba/sin_el.py): en Partidos > Equipos y en "Por qué" del heredero. Solo informa.
 - 30-dic: con el resultado real de Probar_argumentos, en "Lo mejor" solo pesan bajas, historial reciente y rival a su posición (sports/nba/posicion.py); el resto es "solo dato". Triples "más" 55-75%: -3.7 puntos.
+- Soccer (30-dic): panel "¿Más o menos?" (goles y córners, línea a elegir) con lectura solo en mercados activos y últimos 10 partidos como contexto.
