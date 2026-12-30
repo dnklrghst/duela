@@ -16,15 +16,15 @@ CREATE TRIGGER IF NOT EXISTS parlays_completos BEFORE DELETE ON parlays BEGIN SE
 """
 
 
-def sirve(p):
-    return p >= PMIN and PAGA / p >= PISO
+def sirve(p, piso=PISO):
+    return p >= PMIN and PAGA / p >= piso
 
 
-def elegir(opciones):
+def elegir(opciones, piso=PISO):
     """La pierna más probable de cada partido (la casa solo deja una) y, de esas, las 4 más probables."""
     mejor = {}
     for c in opciones:
-        if sirve(c["p"]) and c["p"] > mejor.get(c["pid"], {"p": 0})["p"]:
+        if sirve(c["p"], piso) and c["p"] > mejor.get(c["pid"], {"p": 0})["p"]:
             mejor[c["pid"]] = c
     piernas = sorted(mejor.values(), key=lambda c: (-c["p"], c["pid"]))[:MAXIMO]
     return piernas if len(piernas) >= MINIMO else []
@@ -38,7 +38,7 @@ def jornada(inicio):
     return _cuando(inicio).astimezone(CDMX).date().isoformat()
 
 
-def guardar(db, ahora, inicios, opciones):
+def guardar(db, ahora, inicios, opciones, piso=PISO):
     """inicios = hora de todos los partidos que hay; opciones = posibles piernas (con pid e inicio).
     Guarda, por día, lo que se elegiría con los partidos que aún no empiezan. Solo si cambió."""
     db.executescript(ESQUEMA)
@@ -49,7 +49,7 @@ def guardar(db, ahora, inicios, opciones):
         libres = [c for c in opciones if jornada(c["inicio"]) == dia and _cuando(c["inicio"]) > ahora]
         if not any(jornada(t) == dia and _cuando(t) > ahora for t in inicios):
             continue
-        piernas = elegir(libres)
+        piernas = elegir(libres, piso)
         ultima = db.execute("SELECT datos FROM parlays WHERE jornada=? ORDER BY creado DESC LIMIT 1", (dia,)).fetchone()
         if ultima:
             if json.loads(ultima[0])["piernas"] == piernas:

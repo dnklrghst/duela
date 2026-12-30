@@ -458,3 +458,4 @@
 - Soccer (30-dic): panel "¿Más o menos?" (goles y córners, línea a elegir) con lectura solo en mercados activos y últimos 10 partidos como contexto.
 - Soccer (30-dic): el panel siempre escoge lado. Prueba 2023-26 en la línea pareja: goles 55% (equipo 60%), córners 53-54%; contexto extra (forma, rival, descanso, etc.) no mejora (±0.2), no entra.
 - Parlay del día en NHL y soccer (core/parlay.py): máx 4, uno por partido, se guarda antes y se califica en Rendimiento. NHL: goles por equipo; soccer: goles y córners activos.
+- Parlay: piso NHL 1.30, soccer 1.25; córners solo en la línea más pareja (la casa suspende alternas).

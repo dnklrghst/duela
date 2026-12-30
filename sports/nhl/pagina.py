@@ -222,6 +222,9 @@ def foto(db, partido, datos, ahora):
 
 
 # ---------------------------------------------------------------- la página
+PISO_PARLAY = 1.30   # momio aproximado mínimo de cada pierna
+
+
 def piernas_parlay(partido, activos, vigilados):
     """Goles por equipo (2.5 y 3.5) de un partido, con los porteros que la página elige."""
     lados = partido["porteros"]
@@ -244,7 +247,7 @@ def piernas_parlay(partido, activos, vigilados):
 def parlay_del_dia(raiz, live, ahora, salida, activos, vigilados):
     """(parlay de hoy, historial): lo guarda antes de los partidos y califica los ya jugados."""
     opciones = [c for p in salida for c in piernas_parlay(p, activos, vigilados)]
-    parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones)
+    parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones, PISO_PARLAY)
     db = historial.abrir(raiz)
     try:
         jugados = {(p["fecha"], p["local"], p["visita"]): p for p in m.cargar_partidos(db) if len(p["periodos"]) == 3}

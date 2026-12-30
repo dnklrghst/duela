@@ -220,12 +220,14 @@ def linea_de(db, partido):
 
 
 PARLAY_LINEAS = {"goles": {"total": (1.5, 2.5, 3.5), "equipo": (0.5, 1.5, 2.5)},
-                 "esq": {"total": (8.5, 9.5, 10.5, 11.5), "equipo": (3.5, 4.5, 5.5)}}
+                 "esq": {"total": (), "equipo": ()}}
+LINEAS_CASA = {"total": (6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5), "equipo": (1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5)}
 COSA = {"goles": "goles", "esq": "córners"}
 
 
 def piernas_de(p, liga, correcciones):
-    """Posibles piernas de un partido: goles y córners, del partido o de un equipo. Solo mercados activos."""
+    """Posibles piernas de un partido: goles y córners, del partido o de un equipo. Solo mercados activos.
+    Córners: solo la línea más pareja, que es la que la casa deja abierta. Goles: también las alternas."""
     if p["nuevos"]:
         return []
     salida = []
@@ -234,7 +236,10 @@ def piernas_de(p, liga, correcciones):
             continue
         for quien in ("total", "local", "visita"):
             tipo = "total" if quien == "total" else "equipo"
-            for linea in PARLAY_LINEAS[que][tipo]:
+            lineas = PARLAY_LINEAS[que][tipo]
+            if que == "esq":
+                lineas = (min(LINEAS_CASA[tipo], key=lambda n: abs(sum(p[campo][quien][:int(n) + 1]) - 0.5)),)
+            for linea in lineas:
                 mercado = "%s %.1f" % (tipo, linea)
                 if mercado not in liga.get(que, []):
                     continue

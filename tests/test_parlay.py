@@ -20,6 +20,9 @@ class Parlay(unittest.TestCase):
         self.assertEqual(x[0]["p"], .74)                 # .90 pagaría una miseria
         self.assertEqual(parlay.elegir([pierna("1", .7)]), [])
 
+    def test_piso_de_nhl(self):
+        self.assertTrue(parlay.sirve(.74) and not parlay.sirve(.74, 1.30) and parlay.sirve(.70, 1.30))
+
     def test_guarda_antes_y_califica(self):
         db = sqlite3.connect(":memory:")
         ops = [pierna("1", .7), pierna("2", .6)]
