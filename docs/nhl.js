@@ -115,6 +115,24 @@ function loMasClaro(j){
  }).sort((a,b)=>b.p-a.p).slice(0,3),partido=`${j.visita} @ ${j.local}`;
  return `<div class="panel"><h3>Lo más claro según Duela</h3>${lista.length?`<div class="rg">${lista.map(x=>`<article class="rc"><div class="op"><div class="op-t">${esc(x.t)}</div><div class="op-p">${pc(x.p)}</div><div class="riel"><i style="width:${pc(x.p)};background:var(--ok)"></i></div><small>Momio justo ${justo(x.p)}</small></div></article>`).join("")}</div>`:"<p>En este partido no hay mercados activos.</p>"}<p class="rango">No es recomendación: que algo sea probable no dice que lo paguen bien.</p></div>`;
 }
+// Parlay del día: goles por equipo, uno por partido. Solo mercados activos y sin "vigilar". El total del partido
+// está apagado (no le ganó al promedio de la liga). Momio estimado, sin techo; con piso para que la línea exista.
+const PARLAY={piso:1.25,pmin:.58,max:4};
+const momioAprox=p=>.94/p;
+function parlayDelDia(lista){
+ const piernas=lista.filter(j=>!empezo(j)).map(j=>{
+  const c=combo(j),ops=[];
+  for(const[lado,e]of[["visita",j.visita],["local",j.local]])for(const x of["2.5","3.5"]){
+   const k=lado+"_"+x;if(!datos.activos.includes(k)||datos.vigilar.includes(k))continue;
+   probabilidad(datos,c,k).p.forEach((p,i)=>{if(p>=PARLAY.pmin&&momioAprox(p)>=PARLAY.piso)ops.push({p,texto:`${e} ${i?"menos":"más"} de ${x} goles`,partido:`${j.visita} @ ${j.local}`})});
+  }
+  return ops.sort((a,b)=>b.p-a.p)[0];
+ }).filter(Boolean).sort((a,b)=>b.p-a.p).slice(0,PARLAY.max);
+ if(!lista.some(j=>!empezo(j)))return "";
+ if(piernas.length<2)return '<div class="panel"><h3>Parlay de goles</h3><p class="rango">Hoy no salen al menos 2 picks que valgan la pena.</p></div>';
+ const p=piernas.reduce((s,x)=>s*x.p,1),m=piernas.reduce((s,x)=>s*momioAprox(x.p),1);
+ return `<div class="boleto"><h3>Parlay de goles por equipo</h3>${piernas.map(x=>`<div class="pata"><div><b>${esc(x.texto)}</b><small>${esc(x.partido)} · momio aprox. ${momioAprox(x.p).toFixed(2)}</small></div><b>${pc(x.p)}</b></div>`).join("")}<div class="totales"><div><b>${pc(p)}</b><small>pegan las ${piernas.length}</small></div><div><b>${m.toFixed(2)}</b><small>momio aprox.</small></div></div><p class="rango">Incluye prórroga. Uno por partido. Momios estimados: confirma la línea en tu casa.</p></div>`;
+}
 function unaTabla(j,lista){
  const c=combo(j);
  const bloques=lista.map(m=>{
@@ -299,7 +317,7 @@ function pintar(){
  s+=`<div class="filtro">${dias.map(d=>`<button data-nh="dia" data-k="${esc(d)}" aria-pressed="${d===dia}">${esc(d)}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):vistaPartido(j));
+ raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):parlayDelDia(lista)+vistaPartido(j));
  const tira=raiz.querySelector(".tira"),activo=tira.querySelector("[aria-pressed=true]");
  tira.scrollLeft=corrido;
  if(activo){const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}

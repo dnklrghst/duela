@@ -451,3 +451,4 @@
 - 29-dic: se quitaron Mi ticket y Mi registro; tarjetas con menos etiquetas (detalle en "Por qué"), encabezado fijo, transiciones y menos avisos.
 - 29-dic: Lo mejor y parlays sugeridos: piso de momio (alta ~1.08, oportunidad ~1.34) sin tope; compiten todas las líneas y decide contexto + probabilidad (recomendar.py).
 - 29-dic: Lo mejor agrupado (Jugadores/Partido/Mitades), un solo cuadro de parlay, cuenta regresiva en partidos y color de equipo en tarjetas.
+- 29-dic: NHL, parlay de goles por equipo (2 a 4, uno por partido, momio desde ~1.25; total de partido fuera por apagado). Rechazado: ledger/registro/tickets o app de seguimiento personal.
