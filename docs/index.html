@@ -112,7 +112,7 @@ details>summary{display:flex;justify-content:space-between}details>summary:after
 .comp{margin:10px 0}.comp .cab{display:flex;justify-content:space-between;font-size:.85rem}
 .comp .riel{margin-top:4px}
 input,select,button#cg,button#exp{background:var(--panel2);color:var(--texto);border:1px solid var(--linea)}
-@media print{nav,.tira,#tema,.filtro,#registro{display:none}body{background:#fff}details:not([open]){display:none}.panel{break-inside:avoid}}
+@media print{nav,.tira,#tema,.filtro{display:none}body{background:#fff}details:not([open]){display:none}.panel{break-inside:avoid}}
 .lin{border-top:1px solid var(--linea);padding:10px 0}.lin .cab{display:flex;justify-content:space-between;gap:8px;font-size:.9rem}
 .lin .riel{margin:6px 0}.lin .ent{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lin input,.arriba input,.arriba select{width:100%}
 .lin .ver{font-size:.78rem;color:var(--suave);margin-top:4px;min-height:1.2em}.lin .ver b{color:var(--ok)}
@@ -136,7 +136,7 @@ nav button{font-size:.72rem}
 .est small{display:block;font-size:.68rem;color:var(--suave);line-height:1.2}.est.cabe{border-top:0}
 .lin .ver b.aviso{color:var(--aviso)}.lin .ver b.mal{color:var(--mal)}
 table.vent td,table.vent th{white-space:normal;font-size:.8rem;padding:7px 3px}
-#eqadd,.lin button[data-eqanota],.lin button[data-eqborra]{color:var(--texto);border:1px solid var(--linea);border-radius:10px;background:var(--panel2)}#eqadd{padding:8px 14px;font-weight:700}
+#eqadd,.lin button[data-eqborra]{color:var(--texto);border:1px solid var(--linea);border-radius:10px;background:var(--panel2)}#eqadd{padding:8px 14px;font-weight:700}
 .deportes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.deportes button{border:1px solid var(--linea);border-radius:12px;padding:8px 2px;background:var(--panel);color:var(--texto);font-weight:800}.deportes button[aria-current]{background:var(--acento);color:var(--fondo);border-color:var(--acento)}.deportes button:disabled{opacity:.5}.deportes small{display:block;font-weight:500;font-size:.65rem}
 /* barras para deslizar, del color de la página */
 html{scrollbar-color:var(--linea) var(--fondo)}.tira,.scroll{scrollbar-color:auto}
@@ -203,7 +203,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
 @media(max-width:700px){
  main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
- body{padding-bottom:88px}#tkb{bottom:86px}body:has(main.en-nfl),body:has(main.en-nhl){padding-bottom:64px}body:has(main.en-soc){padding-bottom:0}#tkb{bottom:86px}main.en-nfl~#tkb,main.en-nhl~#tkb{bottom:14px}
+ body{padding-bottom:88px}body:has(main.en-nfl),body:has(main.en-nhl),body:has(main.en-soc){padding-bottom:0}
 }
 .graf{position:relative;display:flex;align-items:flex-end;gap:4px;margin:10px 0 2px;min-height:62px}
 .graf div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.graf span{font-size:.64rem;color:var(--suave);line-height:14px}
@@ -218,13 +218,14 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .totales{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin:10px 0}.totales div{background:var(--panel2);border-radius:10px;padding:8px 2px}.totales b{display:block;font-size:1.25rem}.totales small{color:var(--suave);font-size:.68rem}
 #busca{width:100%;border-radius:12px;padding:10px 12px;margin-bottom:10px;font:inherit}
 .atajo{display:block;width:100%;border:1px solid var(--acento);border-radius:14px;padding:11px;margin-bottom:12px;background:var(--panel);color:var(--texto);font-weight:800}
-#tkb{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;border:0;border-radius:99px;padding:12px 22px;background:var(--acento);color:var(--fondo);font-weight:800;box-shadow:0 8px 24px #0007;white-space:nowrap}
-#tk{position:fixed;inset:0;z-index:6;background:#000a;display:flex;align-items:flex-end;justify-content:center}
-#tk>div{background:var(--fondo);border-radius:18px 18px 0 0;width:min(100%,560px);max-height:85vh;overflow:auto;padding:16px}
-#tk[hidden],#tkb[hidden]{display:none}
 .quita{border:0;background:none;color:var(--mal);font-weight:900;font-size:1rem}
-main.en-soc~#tkb{display:none}
-body{padding-bottom:64px}
+details.porque{border:0!important;background:none!important;padding:0!important;margin:8px 0 0!important}
+details.porque>summary{font-size:.78rem!important;font-weight:600!important;color:var(--suave)!important;padding:2px 0!important;justify-content:flex-start!important;gap:6px}
+details.porque>summary .pt{width:7px;height:7px}
+.deportes{position:sticky;top:0;z-index:4;background:var(--fondo);padding:6px 0;margin-bottom:6px}.deportes button{padding:5px 2px;border-radius:10px;font-size:.85rem}.deportes small{font-size:.56rem;line-height:1.1}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidden]){animation:entra .2s ease}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -256,15 +257,13 @@ body{padding-bottom:64px}
 <input id="busca" type="search" placeholder="Buscar jugador" autocomplete="off">
 <div class="filtro" id="filtro"></div>
 <div id="lista"></div>
-<div class="panel" id="registro"></div>
+
 </section>
 <section id="simulador" hidden></section>
 <section id="rendimiento" hidden></section>
-<section id="guia" hidden><div class="panel"><h3>Cómo leer la página</h3><p><b>Casa</b> es la línea publicada; sus puntos por equipo se deducen del total y el spread. <b>Duela</b> es la proyección con las bajas de hoy. <b>Sin bajas</b> es la misma con todos sanos.</p><p>En «Duela contra la casa», cada punto de la línea horizontal es un valor: mientras más separados el verde y el amarillo, más difiere Duela de la casa.</p><p>En <b>Simulador</b>, toca un jugador para ver cuánto cambia el marcador sin él.</p><p>El rango indica dónde caería el marcador de cada equipo aproximadamente dos de cada tres veces.</p><p>Es experimental: no hay ventaja demostrada contra las casas.</p></div></section>
+<section id="guia" hidden><div class="panel"><h3>Antes de usar un pick</h3><p>El porcentaje es una estimación, no una ventaja comprobada: no hay picks seguros. Confirma que tu casa ofrezca la línea y que el jugador vaya a jugar.</p><p>Combinar baja la probabilidad de ganar todo. Picks del mismo jugador o del mismo partido pueden depender entre sí.</p><p>En "Lo mejor" salen las 4 con más apoyo de cada sección (máximo 2 por partido).</p></div><div class="panel"><h3>Cómo leer la página</h3><p><b>Casa</b> es la línea publicada; sus puntos por equipo se deducen del total y el spread. <b>Duela</b> es la proyección con las bajas de hoy. <b>Sin bajas</b> es la misma con todos sanos.</p><p>En «Duela contra la casa», cada punto de la línea horizontal es un valor: mientras más separados el verde y el amarillo, más difiere Duela de la casa.</p><p>En <b>Simulador</b>, toca un jugador para ver cuánto cambia el marcador sin él.</p><p>El rango indica dónde caería el marcador de cada equipo aproximadamente dos de cada tres veces.</p><p>Es experimental: no hay ventaja demostrada contra las casas.</p></div></section>
 <footer>Duela · experimental, no garantiza resultados</footer>
 </main>
-<button id="tkb" hidden></button>
-<div id="tk" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 let datos=null,elegido=0;
@@ -351,7 +350,7 @@ function calcularLinea(){
  opciones(p).forEach((o,i)=>{const j=juicio(o,i,d);uno("n",i).textContent=o.n;
   uno("p",i).innerHTML=o.p==null?"—":`<b>${Math.round(100*o.p)}%</b> · mín. ${j.min.toFixed(2)}`;
   uno("b",i).style.width=o.p==null?"0":100*o.p+"%";
-  uno("v2",i).innerHTML=j.t+(j.m?` <button data-anota="${i}">Anotar</button>`:"")});
+  uno("v2",i).innerHTML=j.t});
 }
 function contraCasa(p){
  const q=p.duela,v=p.visita,h=p.local,d=miLinea(p),pts=num(d.pts),tot=num(d.total);
@@ -403,7 +402,7 @@ function listaEq(p){
  const l=(leerEq()[clavePartido(p)]||[]).map((a,i)=>({a,i,e:evaluarEq(p,a)})).filter(y=>y.e).sort((c,d)=>(c.e.dif>.2)-(d.e.dif>.2)||d.e.ev-c.e.ev);
  if(!l.length)return '<p class="rango">Aún no has agregado líneas para este partido.</p>';
  return l.map(({a,i,e},n)=>{const [c,t]=veredicto(e),quien=a.quien==="total"?"Total del partido":p[a.quien];
-  return `<div class="lin"><div class="cab"><b>${n+1}. ${esc(quien)} · ${nomEst(a.mer)} ${e.lado.toLowerCase()} de ${a.linea}</b><span><b>${Math.round(100*e.p)}%</b></span></div><div class="riel"><i style="width:${100*e.p}%;background:var(--acento)"></i></div><div class="ver"><b class="${c}">${t}</b> · momio ${e.momio.toFixed(2)} · esperado ${n1(e.media)} · mín. ${e.min.toFixed(2)} · retorno ${(100*e.ev).toFixed(0)}% <button data-eqanota="${i}">Anotar</button> <button data-eqborra="${i}">Quitar</button></div></div>`}).join("");
+  return `<div class="lin"><div class="cab"><b>${n+1}. ${esc(quien)} · ${nomEst(a.mer)} ${e.lado.toLowerCase()} de ${a.linea}</b><span><b>${Math.round(100*e.p)}%</b></span></div><div class="riel"><i style="width:${100*e.p}%;background:var(--acento)"></i></div><div class="ver"><b class="${c}">${t}</b> · momio ${e.momio.toFixed(2)} · esperado ${n1(e.media)} · mín. ${e.min.toFixed(2)} · retorno ${(100*e.ev).toFixed(0)}% <button data-eqborra="${i}">Quitar</button></div></div>`}).join("");
 }
 function capturaEquipo(p){
  if(p.estado!=="pre"||!datos.modelo_equipo)return "";
@@ -423,9 +422,7 @@ document.addEventListener("click",e=>{
   guardarEq(p,[...lista,{mer:borrador.mer,quien:borrador.quien,linea:L,mas,menos}]);
   borrador.linea=borrador.mas=borrador.menos="";$("eqmsg").textContent="Agregada ✓";document.querySelectorAll('input[data-eq]').forEach(x=>x.value="");$("eqlist").innerHTML=listaEq(p)}
  else if(d.eqborra!=null){guardarEq(p,lista.filter((_,i)=>i!==+d.eqborra));$("eqlist").innerHTML=listaEq(p)}
- else if(d.eqanota!=null){const a=lista[+d.eqanota],r=evaluarEq(p,a);
-  guardar([...leer(),{fecha:datos.jornada,jugador:a.quien==="total"?p.visita+" @ "+p.local:p[a.quien],mercado:nomEst(a.mer),lado:r.lado.toLowerCase(),linea:a.linea,casa:"",momio:r.momio,p:+r.p.toFixed(3),monto:1,resultado:"pendiente"}]);
-  registro();e.target.textContent="Anotado ✓";delete e.target.dataset.eqanota}
+
 });
 function queCambio(p){
  const c=p.cambios;if(!c||p.estado!=="pre")return "";
@@ -457,10 +454,6 @@ function panelPicks(){
  +(err.length?`<details><summary>Cuánto falla al proyectar jugadores</summary><div class="scroll"><table><tr><th>Dato</th><th>Falla en promedio</th><th>Sesgo</th></tr>${err.map(([k,x])=>`<tr><td>${NJ[k]}</td><td>${x.error}</td><td>${x.sesgo>0?"+":""}${x.sesgo}</td></tr>`).join("")}</table></div><p class="nota">Sesgo positivo: el jugador hizo más de lo proyectado.</p></details>`:"")
  +`<details><summary>Últimos picks calificados (${a.ultimos.length})</summary>${a.ultimos.map(u=>`<p><i class="pt ${u.gano?"ok":"mal"}"></i> ${esc(u.jugador)} ${esc(u.lado)} de ${u.linea} ${esc(MER[u.mercado]||u.mercado)}: hizo ${u.real} <span class="rango">${esc(u.partido)} · ${esc(u.dia)}</span></p>`).join("")}</details>`;
 }
-function porTipo(r){
- const t={};r.filter(a=>a.resultado==="ganada"||a.resultado==="perdida").forEach(a=>{const k=MER[a.mercado]||a.mercado,x=t[k]||(t[k]={n:0,g:0,ap:0,neto:0});x.n++;x.ap+=a.monto;if(a.resultado==="ganada"){x.g++;x.neto+=a.monto*(a.momio-1)}else x.neto-=a.monto});
- const k=Object.keys(t);return k.length?`<div class="scroll"><table><tr><th>Tipo</th><th>Ganadas</th><th>Retorno</th></tr>${k.map(n=>`<tr><td>${esc(n)}</td><td>${t[n].g}/${t[n].n}</td><td>${t[n].ap?(100*t[n].neto/t[n].ap).toFixed(0)+"%":"—"}</td></tr>`).join("")}</table></div>`:"";
-}
 function tarjeta(p){
  const q=p.duela,v=p.visita,h=p.local,des=e=>{const d=(p.descanso||{})[e];return d?(d.libres?d.libres+" día(s) de descanso":"noches seguidas"):""};
  const lado=(e,rol,pts)=>`<div>${badge(e,"g")}<div class="nombre">${esc(eq(e)[0])}</div>${q?`<div class="pts">${n1(pts)}</div><div class="rango">${Math.round(pts-11)}–${Math.round(pts+11)}</div>`:""}<div class="rango">${rol}</div></div>`;
@@ -487,8 +480,6 @@ document.addEventListener("click",e=>{
  $("juego").querySelectorAll("[data-sec]").forEach(x=>x.hidden=x.dataset.sec!==seccionPartido);
 });
 const MER={pts:"Puntos",reb:"Rebotes",ast:"Asistencias",tri:"Triples",pra:"Pts+Reb+Ast",pr:"Pts+Reb",pa:"Pts+Ast",ra:"Reb+Ast"};
-const leer=()=>{try{return JSON.parse(localStorage.getItem("duela_registro"))||[]}catch(e){return[]}};
-const guardar=r=>{try{localStorage.setItem("duela_registro",JSON.stringify(r))}catch(e){alert("Este navegador no permite guardar.")}};
 function prob(c,L,lado){const S=k=>k<0?1000:k<c.k?1000:(c.s[k-c.k]??0),n=Math.floor(L),mas=S(n)/1000,emp=Number.isInteger(L)?(S(n-1)-S(n))/1000:0;return{p:lado==="más"?mas:Math.max(0,1-mas-emp),emp}}
 let filtro="mejores",todos=false,tipo="",forzado=false;
 const chipsTipo=()=>`<div class="tipos">${[["","Todo"],...Object.entries(MER)].map(([k,t])=>`<button data-tipo="${k}" aria-pressed="${k===tipo}">${t}</button>`).join("")}</div>`;
@@ -511,7 +502,7 @@ function panelForzado(partidos){
  if(!forzado)return `<button class="forzar" data-forzar>Forzar pick de ${nombre}</button>`;
  const l=["más","menos"].map(x=>mejorForzado(partidos,x)).filter(Boolean);
  if(!l.length)return `<p class="nota">No hay proyección de ${nombre} para nadie aquí.</p>`;
- return `<div class="panel"><h3>Pick forzado</h3>${l.map(m=>`<div class="reco"><div class="rl"><b>${esc(m.j.jugador)} ${m.lado} de ${m.linea} ${nombre}</b><span>${Math.round(m.p*100)}%</span></div><small>Cumplió ${m.k} de ${m.n} · calidad ${m.j.calidad}: ${esc(m.j.razon)}${m.j.preliminar?" · falta confirmar quién juega":""}</small>${botonTk({jugador:m.j.jugador,equipo:m.j.equipo,mercado:tipo,lado:m.lado,linea:m.linea,p:m.p},partidoDe(m.j.equipo),momioMedio(m.p))}</div>`).join("")}<p class="nota">No pasan necesariamente los filtros de Duela: es lo mejor que hay de este tipo, por si tienes una promo.</p></div>`;
+ return `<div class="panel"><h3>Pick forzado</h3>${l.map(m=>`<div class="reco"><div class="rl"><b>${esc(m.j.jugador)} ${m.lado} de ${m.linea} ${nombre}</b><span>${Math.round(m.p*100)}%</span></div><small>Cumplió ${m.k} de ${m.n} · calidad ${m.j.calidad}: ${esc(m.j.razon)}${m.j.preliminar?" · falta confirmar quién juega":""}</small></div>`).join("")}<p class="nota">No pasan necesariamente los filtros de Duela: es lo mejor que hay de este tipo, por si tienes una promo.</p></div>`;
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest("button[data-tipo],button[data-forzar]");if(!b)return;
@@ -524,15 +515,6 @@ const APOYO={fuerte:"<i class='pt ok'></i>apoyo fuerte",media:"<i class='pt avis
 // Capturas del 29-dic: en los que no son de alta, momio x probabilidad quedó cerca de 0.94
 const momioMedio=p=>Math.max(1.01,.94/p);
 const momioAprox=c=>c.seccion==="alta"?Math.max(1.01,1/Math.min(.99,c.p+.095)):momioMedio(c.p);
-// lo que se puede mandar al ticket: se registra al pintar y el botón solo lleva la clave
-const ofrecidos={};
-const leerTk=()=>{try{return JSON.parse(localStorage.getItem("duela_ticket"))||[]}catch(e){return[]}};
-let ticket=leerTk();
-function botonTk(x,partido,momio,inicio){
- const texto=x.texto||`${x.jugador} ${x.lado} de ${x.linea} ${MER[x.mercado].toLowerCase()}`,id=partido+"|"+texto,pres=ticket.some(t=>t.id===id);
- ofrecidos[id]={id,partido,texto,p:x.p,momio,jornada:datos.jornada,vence:inicio?Date.parse(inicio)+432e5:null,j:x.jugador&&x.mercado?{jugador:x.jugador,equipo:x.equipo,mercado:x.mercado,lado:x.lado,linea:x.linea}:null};
- return `<button class="mas" data-tk="${esc(id)}" aria-pressed="${pres}">${pres?"✓ En mi ticket":"＋ Ticket"}</button>`;
-}
 const partidoDe=eq=>{const p=(datos.partidos||[]).find(p=>p.visita===eq||p.local===eq);return p?`${p.visita} @ ${p.local}`:""};
 const porQue=x=>`${x.favor.map(t=>`<p><i class='pt ok'></i>${esc(t)}</p>`).join("")||"<p>Sin argumentos claros a favor.</p>"}${x.contra.map(t=>`<p><i class='pt aviso'></i>${esc(t)}</p>`).join("")}${(x.datos||[]).map(t=>`<p class="rango"><i class="pt"></i>${esc(t)} (solo dato)</p>`).join("")}`;
 const CORTO={total:"Total",spread:"Spread",equipo:"Por equipo",periodo:"Mitades",jugador:"Jugadores"};
@@ -542,7 +524,7 @@ const chipsReco=()=>`<div class="tipos">${[["","Todo"],...Object.entries(CORTO)]
 function tarjetaReco(todas,partido){
  const xs=todas.filter((x,i)=>todas.findIndex(y=>y.texto===x.texto)===i).sort((a,b)=>b.p-a.p),x=xs[0];
  const tag=x.tipo==="jugador"?(x.seccion==="alta"?"Jugador · alta prob.":"Jugador · oportunidad"):x.tipo==="periodo"?x.tramo:x.tipo==="equipo"?"Puntos "+x.equipo:SECC[x.tipo];
- return `<article class="rc"><div class="rc-h"><b>${esc(tag)}</b><span>${esc(partido)}</span></div><div class="ops${xs.length>1?" dos":""}">${xs.map((o,i)=>{const m=momioAprox(o);return `<div class="op">${xs.length>1?`<span class="op-e">${i?"Paga más":"Más segura"}</span>`:""}<div class="op-t">${esc(o.texto)}</div><div class="op-p">${Math.round(o.p*100)}%</div><div class="riel"><i style="width:${Math.round(o.p*100)}%;background:var(--ok)"></i></div><small>Momio aprox. ${m.toFixed(2)}</small>${botonTk(o,partido,m)}</div>`}).join("")}</div><details><summary>${APOYO[x.nivel]} · Por qué</summary>${porQue(x)}</details></article>`;
+ return `<article class="rc"><div class="rc-h"><b>${esc(tag)}</b><span>${esc(partido)}</span></div><div class="ops${xs.length>1?" dos":""}">${xs.map((o,i)=>{const m=momioAprox(o);return `<div class="op">${xs.length>1?`<span class="op-e">${i?"Paga más":"Más segura"}</span>`:""}<div class="op-t">${esc(o.texto)}</div><div class="op-p">${Math.round(o.p*100)}%</div><div class="riel"><i style="width:${Math.round(o.p*100)}%;background:var(--ok)"></i></div><small>Momio aprox. ${m.toFixed(2)}</small></div>`}).join("")}</div><details class="porque"><summary><span>${APOYO[x.nivel]} · Por qué</span></summary>${porQue(x)}</details></article>`;
 }
 function agrupar(xs,p){
  const g=new Map();
@@ -553,12 +535,12 @@ function recomendacion(p){
  const l=p.recomienda||[];if(!l.length||p.estado!=="pre")return "";
  const nombre=`${p.visita} @ ${p.local}`,v=l.filter(x=>!secReco||x.tipo===secReco),orden=Object.keys(CORTO);
  v.sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo)||(a.seccion==="oportunidad")-(b.seccion==="oportunidad"));
- return `<h3>Recomendación de Duela</h3>${chipsReco()}<div class="rg">${agrupar(v,nombre)||'<p class="nota">Nada en esta sección para este partido.</p>'}</div>${avisoLigados(l.filter(x=>x.tipo==="jugador"))}<p class="rango">El % es la probabilidad estimada, no una ventaja comprobada. Confirma que tu casa ofrezca la línea.</p>`;
+ return `<h3>Recomendación de Duela</h3>${chipsReco()}<div class="rg">${agrupar(v,nombre)||'<p class="nota">Nada en esta sección para este partido.</p>'}</div>${avisoLigados(l.filter(x=>x.tipo==="jugador"))}`;
 }
 function panelParlays(){
  const l=datos.parlays||{},T={alta:"Parlay de alta probabilidad",oportunidad:"Parlay de oportunidad"};
  return Object.keys(T).filter(k=>l[k]).map(k=>{const x=l[k],momio=x.piernas.reduce((s,c)=>s*momioAprox(c),1);
-  return `<div class="boleto${k==="alta"?"":" op2"}"><h3>${T[k]}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)}</small></div><b>${Math.round(c.p*100)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegan las ${x.piernas.length}</small></div><div><b>${momio.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${Math.round(100*x.p*momio)}</b><small>regresan de cada 100</small></div></div><button class="mas" data-parlay="${k}">Copiar a mi ticket</button></div>`}).join("");
+  return `<div class="boleto${k==="alta"?"":" op2"}"><h3>${T[k]}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)}</small></div><b>${Math.round(c.p*100)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegan las ${x.piernas.length}</small></div><div><b>${momio.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${Math.round(100*x.p*momio)}</b><small>regresan de cada 100</small></div></div></div>`}).join("");
 }
 function resumenAyer(){
  const a=datos.picks_calificados&&datos.picks_calificados.autopsia,y=a&&a.ayer;if(!y||!y.n)return "";
@@ -569,7 +551,7 @@ function vistaMejores(){
  const m=datos.mejores||{},hay=Object.values(m).some(x=>x.length);
  if(!hay)return '<div class="panel">No hay recomendaciones para esta jornada: corre Actualizar.cmd antes de los partidos.</div>';
  const lista=Object.keys(SECC).filter(k=>!secReco||(k==="alta"||k==="oportunidad"?"jugador":k)===secReco);
- return (secReco?"":resumenAyer()+panelParlays())+chipsReco()+lista.map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].slice(0,4).map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador"))+'<p class="nota">Las 4 con más apoyo de cada sección (máximo 2 por partido). Total, spread y equipos del mismo partido pueden depender entre sí.</p>';
+ return (secReco?"":resumenAyer()+panelParlays())+chipsReco()+lista.map(k=>(m[k]||[]).length?`<h3>${SECC[k]}</h3><div class="rg">${m[k].slice(0,4).map(x=>tarjetaReco([x],x.partido||"")).join("")}</div>`:"").join("")+avisoLigados(Object.values(m).flat().filter(x=>x.tipo==="jugador"));
 }
 const filaSem=(luz,titulo,texto)=>`<div class="sem"><i>${luz}</i><div><b>${titulo}</b><br><small>${texto}</small></div></div>`;
 const cajaResumen=filas=>`<div class="panel"><h3>En resumen</h3>${filas}<p class="rango"><i class='pt ok'></i>se puede creer · <i class='pt aviso'></i>aún no se sabe · <i class='pt mal'></i>no usar</p></div>`;
@@ -663,20 +645,18 @@ function vistazo(p){
 }
 function tarjetaPick(c,lista){
  const h=c.historial||[],puntos=h[1]?Array.from({length:h[1]},(_,i)=>`<i${i<h[0]?' class="si"':""}></i>`).join(""):"";
- return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio aprox. <b>${momioAprox(c).toFixed(2)}</b> · calidad <b>${c.calidad}</b></small></div></div>
- ${botonTk(c,partidoDe(c.equipo),momioAprox(c))}
- ${grafica(c)||(puntos?`<div class="puntos">${puntos}</div>`:"")}${h[1]?`<small>Cumplió ${h[0]} de ${h[1]} partidos</small>`:""}
- <div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}${c.contradice?"<em>no coincide con su historial</em>":""}</div>
- ${ligasDe(c,lista)}
- <details style="margin:8px 0 0;padding:8px 10px"><summary>Por qué</summary><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.</small></details></article>`;
+ return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea} · ${MER[c.mercado]}</div><small>Momio aprox. <b>${momioAprox(c).toFixed(2)}</b></small></div></div>
+ ${grafica(c)||(puntos?`<div class="puntos">${puntos}</div>`:"")}
+
+ ${c.contradice?'<div class="chips"><em><i class="pt aviso"></i>no coincide con su historial</em></div>':""}
+ <details class="porque"><summary>Por qué · calidad ${c.calidad}</summary><div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}</div><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.${h[1]?` Cumplió ${h[0]} de ${h[1]} partidos.`:""}</small>${ligasDe(c,lista)}</details></article>`;
 }
 const rejilla=(l,todas)=>l.length?`<div class="pks">${l.map(c=>tarjetaPick(c,todas)).join("")}</div>`:'<p class="nota">Ninguno pasa el filtro.</p>';
-const AVISO='<p class="nota">Combinar picks siempre baja la probabilidad de ganar todo. Entre jugadores distintos casi no se afectan; los del mismo jugador pueden ir juntos o estorbarse (mira el aviso en cada uno). No hay picks seguros.</p>';
 function bloquePicks(p){
  const x=p.picks;if(!x)return `<div class="panel"><h3>Picks</h3><p class="nota">${p.picks_archivo?"Cargando picks…":p.estado==="pre"?"Sin picks: faltan datos de jugadores.":"El partido ya empezó; las líneas vencidas no se muestran."}</p></div>`;
  const e=x.embudo;
- return `${AVISO}${chipsTipo()}${panelForzado([x])}${rejilla(delTipo(x.lista.filter(c=>c.seccion===filtro)),x.lista)}<details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details>
-<div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cM" type="number" step="0.01" min="1" placeholder="Momio"></p><p id="cr" class="nota">Escribe la línea y el momio exacto.</p><p><button id="cg">Anotar como tomado</button></p><details><summary>Referencia por línea</summary><div id="ref"></div></details></div>`;
+ return `${chipsTipo()}${panelForzado([x])}${rejilla(delTipo(x.lista.filter(c=>c.seccion===filtro)),x.lista)}<details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details>
+<div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cM" type="number" step="0.01" min="1" placeholder="Momio"></p><p id="cr" class="nota">Escribe la línea y el momio exacto.</p><details><summary>Referencia por línea</summary><div id="ref"></div></details></div>`;
 }
 let busqueda="";
 const plano=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -690,42 +670,14 @@ function vistaBusca(){
   const suyos=lista.filter(c=>c.jugador===j.jugador&&c.equipo===j.equipo);
   const filas=Object.keys(MER).map(k=>{const c=j.curvas[k];if(!c||!c.u.length)return "";
    const u=c.u.slice(-10).sort((a,b)=>a-b),n=u.length,L=Math.floor((u[Math.floor((n-1)/2)]+u[Math.floor(n/2)])/2)+.5,p=prob(c,L,"más").p,lado=p>=.5?"más":"menos",q=lado==="más"?p:prob(c,L,"menos").p;
-   return `<div class="pata"><div><b>${MER[k]}: ${lado} de ${L}</b><small>Momio aprox. ${momioMedio(q).toFixed(2)}</small></div><div style="text-align:right"><b>${Math.round(q*100)}%</b>${botonTk({jugador:j.jugador,equipo:j.equipo,mercado:k,lado,linea:L,p:q},partidoDe(j.equipo),momioMedio(q))}</div></div>`}).join("");
+   return `<div class="pata"><div><b>${MER[k]}: ${lado} de ${L}</b><small>Momio aprox. ${momioMedio(q).toFixed(2)}</small></div><div style="text-align:right"><b>${Math.round(q*100)}%</b></div></div>`}).join("");
   return `<h3>${badge(j.equipo)} ${esc(j.jugador)} <small class="rango">${esc(partidoDe(j.equipo))} · ${j.min} min proyectados · calidad ${j.calidad}</small></h3>${suyos.length?rejilla(suyos,lista):'<p class="nota">Ningún pick suyo pasa los filtros de Duela.</p>'}<details><summary>Proyección en todos los mercados</summary>${filas}<p class="rango">Línea estimada cerca de su mediana reciente. No pasa los filtros de Duela.</p></details>`;
  }).join("")+(xs.length>4?`<p class="rango">Hay ${xs.length} coincidencias; escribe más del nombre.</p>`:"");
 }
 $("busca").oninput=e=>{busqueda=e.target.value.trim();$("filtro").hidden=!!busqueda;vistaPicks()};
 $("atajo").onclick=()=>{filtro="mejores";secReco="";busqueda=$("busca").value="";$("filtro").hidden=false;vistaPicks();ver("picks");scrollTo(0,0)};
-// mi ticket
-const guardaTk=()=>{try{localStorage.setItem("duela_ticket",JSON.stringify(ticket))}catch(e){}};
-function textoTk(){
- const p=ticket.reduce((s,t)=>s*t.p,1),m=ticket.reduce((s,t)=>s*t.momio,1);
- return "Mi ticket (Duela)\n"+ticket.map((t,i)=>`${i+1}. ${t.texto} (${t.partido}) ${Math.round(t.p*100)}%`).join("\n")+`\nProbabilidad combinada aprox.: ${Math.round(100*p)}% · momio aprox. ${m.toFixed(2)}`;
-}
-function pintaTk(){
- const antes=ticket.length;
- ticket=ticket.filter(t=>t.vence?t.vence>Date.now():!datos.jornada||t.jornada===datos.jornada);
- if(ticket.length!==antes)guardaTk();
- const p=ticket.reduce((s,t)=>s*t.p,1),m=ticket.reduce((s,t)=>s*t.momio,1);
- $("tkb").hidden=!ticket.length;
- $("tkb").textContent=`Mi ticket (${ticket.length}) · ${Math.round(100*p)}%`;
- document.querySelectorAll("button[data-tk]").forEach(b=>{const si=ticket.some(t=>t.id===b.dataset.tk);b.setAttribute("aria-pressed",si);b.textContent=si?"✓ En mi ticket":"＋ Ticket"});
- if(!ticket.length){$("tk").hidden=true;return}
- const juntas=ticket.some((a,i)=>ticket.slice(i+1).some(b=>a.partido===b.partido&&(!a.j||!b.j)));
- $("tk").innerHTML=`<div><div class="rl" style="display:flex;justify-content:space-between"><h3>Mi ticket</h3><button class="quita" data-cerrar>Cerrar ✕</button></div>${ticket.map((t,i)=>`<div class="pata"><div><b>${esc(t.texto)}</b><small>${esc(t.partido)} · ${Math.round(t.p*100)}% · momio aprox. ${t.momio.toFixed(2)}</small></div><button class="quita" data-quita="${i}" aria-label="Quitar">✕</button></div>`).join("")}<div class="totales"><div><b>${Math.round(100*p)}%</b><small>pegan todas</small></div><div><b>${m.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${Math.round(100*p*m)}</b><small>regresan de cada 100</small></div></div>${juntas?'<p class="nota">Hay selecciones del mismo partido que pueden depender entre sí: la probabilidad combinada es solo una guía y puede que la casa no las deje combinar así.</p>':""}${avisoLigados(ticket.filter(t=>t.j).map(t=>t.j))}<button class="mas" data-copiar>Copiar como texto</button><button class="mas" data-vaciar>Vaciar ticket</button></div>`;
-}
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest("button,#tk");if(!b)return;const d=b.dataset;
- if(d.sec!=null){secReco=d.sec;juegos();revisar();return}
- if(d.tk){const i=ticket.findIndex(t=>t.id===d.tk);if(i<0)ticket.push(ofrecidos[d.tk]);else ticket.splice(i,1)}
- else if(d.parlay){datos.parlays[d.parlay].piernas.forEach(c=>{const id=c.partido+"|"+c.texto;if(!ticket.some(t=>t.id===id))ticket.push({id,partido:c.partido,texto:c.texto,p:c.p,momio:momioAprox(c),jornada:datos.jornada,j:c.jugador?c:datos.partidos.flatMap(p=>p.recomienda||[]).find(x=>x.tipo==="jugador"&&x.texto===c.texto)||null})});$("tk").hidden=false}
- else if(d.quita!=null)ticket.splice(+d.quita,1);
- else if(d.vaciar!=null)ticket=[];
- else if(d.copiar!=null){const t=textoTk(),falla=()=>prompt("Copia tu ticket:",t);navigator.clipboard?navigator.clipboard.writeText(t).then(()=>b.textContent="✓ Copiado",falla):falla();return}
- else if(b.id==="tkb")$("tk").hidden=false;
- else if(d.cerrar!=null||(b.id==="tk"&&e.target===b)){$("tk").hidden=true;return}
- else return;
- guardaTk();pintaTk();
+ const b=e.target.closest&&e.target.closest("button[data-sec]");if(b){secReco=b.dataset.sec;juegos();revisar()}
 });
 // generador de parlays: busca, para cada mercado pedido, la línea más probable que alcanza el momio mínimo
 const GM={total:"Total",equipo:"Pts de equipo",spread:"Spread",pts:"Puntos",reb:"Rebotes",ast:"Asistencias",pra:"PRA",tri:"Triples"};
@@ -794,7 +746,7 @@ function vistaGen(){
  if(!genLista.length)return form+cargando+viejo+'<p class="nota">No hay nada que cumpla eso. Baja el momio mínimo o marca más mercados (y revisa que queden partidos sin empezar).</p>';
  return form+cargando+viejo+`<div class="boleto op2"><h3>Tu combinación</h3>${genLista.map((c,i)=>`<div class="pata"><div><b>${esc(c.texto)}</b><small>${esc(c.partido)} · momio aprox. ${c.momio.toFixed(2)}${c.cumple?` · cumplió ${c.cumple}`:""}${c.apoyo?"":" · forzada"}${c.duda?" · falta confirmar si juega":""}</small></div><div style="text-align:right"><b>${Math.round(c.p*100)}%</b><br><button class="quita" data-cambia="${i}">cambiar</button></div></div>`).join("")}
  <div class="totales"><div><b>${Math.round(100*p)<1?"<1":Math.round(100*p)}%</b><small>pegan las ${genLista.length}</small></div><div><b>${m.toFixed(2)}</b><small>momio aprox.</small></div><div><b>${(1/p).toFixed(1)}</b><small>momio que tendría que pagar</small></div></div>
- ${genLista.length<gen.n?`<p class="nota">Solo encontré ${genLista.length} de ${gen.n}.</p>`:""}${flojas?`<p class="rango">${flojas} de ${genLista.length} son forzadas: cumplen tu momio, pero Duela no las recomienda.</p>`:""}<button class="mas" data-genticket>Pasar a mi ticket</button>${genFuera.size?'<button class="mas" data-genreset>Volver a la primera combinación</button>':""}</div><p class="rango">Momios calculados a la baja (como pagan las promos) y líneas estimadas: confirma en tu casa. "9+" es lo mismo que "más de 8.5". "Momio que tendría que pagar" es lo mínimo para no perder a la larga con estas probabilidades.</p>`;
+ ${genLista.length<gen.n?`<p class="nota">Solo encontré ${genLista.length} de ${gen.n}.</p>`:""}${flojas?`<p class="rango">${flojas} de ${genLista.length} son forzadas: cumplen tu momio, pero Duela no las recomienda.</p>`:""}${genFuera.size?'<button class="mas" data-genreset>Volver a la primera combinación</button>':""}</div><p class="rango">Momios calculados a la baja (como pagan las promos) y líneas estimadas: confirma en tu casa. "9+" es lo mismo que "más de 8.5". "Momio que tendría que pagar" es lo mínimo para no perder a la larga con estas probabilidades.</p>`;
 }
 const guardaGen=()=>{genFuera=new Set();try{localStorage.setItem("duela_generador",JSON.stringify(gen))}catch(e){}};
 document.addEventListener("change",e=>{
@@ -803,7 +755,7 @@ document.addEventListener("change",e=>{
  guardaGen();vistaPicks();
 });
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest("button[data-g],button[data-cambia],button[data-genticket],button[data-genreset]");if(!b)return;
+ const b=e.target.closest&&e.target.closest("button[data-g],button[data-cambia],button[data-genreset]");if(!b)return;
  const d=b.dataset;
  if(d.g){if(d.g==="mercados")gen.mercados=gen.mercados.includes(d.val)?gen.mercados.filter(x=>x!==d.val):[...gen.mercados,d.val];
   else gen[d.g]=d.g==="junto"?+d.val:d.val;
@@ -811,7 +763,6 @@ document.addEventListener("click",e=>{
   guardaGen()}
  else if(d.cambia!=null){const c=genLista[+d.cambia];genFuera.add(c.partido+"|"+c.texto)}
  else if(d.genreset!=null)genFuera=new Set();
- else{genLista.forEach(c=>{const id=c.partido+"|"+c.texto;if(!ticket.some(t=>t.id===id))ticket.push({id,partido:c.partido,texto:c.texto,p:c.p,momio:c.momio,jornada:datos.jornada,j:c.j})});guardaTk();$("tk").hidden=false;pintaTk();return}
  vistaPicks();
 });
 function vistaPicks(){
@@ -826,11 +777,10 @@ function vistaPicks(){
  ps.forEach(traerPicks);
  const faltan=ps.some(p=>!p.picks&&p.picks_archivo);
  const l=delTipo(ps.flatMap(p=>p.picks?p.picks.lista:[])).filter(c=>c.seccion===filtro).sort((a,b)=>({A:0,B:1,C:2})[a.calidad]-({A:0,B:1,C:2})[b.calidad]||b.p-a.p);
- $("lista").innerHTML=AVISO+chipsTipo()+panelForzado(ps.flatMap(p=>p.picks?[p.picks]:[]))+(faltan?'<p class="nota">Cargando picks…</p>':"")+rejilla(l.slice(0,30),ps.flatMap(p=>p.picks?p.picks.lista:[]))+(l.length>30?`<p class="rango">Se muestran 30 de ${l.length}, por calidad y probabilidad. Elige un partido para ver todos los suyos.</p>`:"");
+ $("lista").innerHTML=chipsTipo()+panelForzado(ps.flatMap(p=>p.picks?[p.picks]:[]))+(faltan?'<p class="nota">Cargando picks…</p>':"")+rejilla(l.slice(0,30),ps.flatMap(p=>p.picks?p.picks.lista:[]))+(l.length>30?`<p class="rango">Se muestran 30 de ${l.length}, por calidad y probabilidad. Elige un partido para ver todos los suyos.</p>`:"");
 }
-let revisado=null;
 function revisar(){
- const x=(datos.partidos||[])[elegido]?.picks;revisado=null;if(!x||!$("cj"))return;
+ const x=(datos.partidos||[])[elegido]?.picks;if(!x||!$("cj"))return;
  const j=x.jugadores[+$("cj").value],c=j&&j.curvas[$("cm").value],L=parseFloat($("cL").value),lado=$("cl").value;
  const m=parseFloat($("cM").value);
  const um=c?c.s.map((v,i)=>{const linea=c.k+i+.5,q=prob(c,linea,lado).p;return{linea,q}}).filter(a=>a.q>=.3&&a.q<=.91):[];
@@ -842,11 +792,7 @@ function revisar(){
  const nec=c.m>0?(Math.floor(L)+1)/(c.m/j.min):null,conTiros=/pts|tri|pra|pr|pa/.test($("cm").value)&&$("cm").value!=="ra";
  const veredicto=Math.abs(p-implicita)>x.error_posible?"Posible error: difiere demasiado del momio. No recomendado.":ev<x.margen_momio?"No conviene.":cal&&!contra&&!j.preliminar&&j.calidad!=="C"?"Recomendado.":contra?"Hay ventaja en papel, pero su historial no coincide: no recomendado.":"Hay ventaja en papel, pero es práctica: no recomendado todavía.";
  $("cr").innerHTML=`<b>${veredicto}</b><br>Probabilidad ${Math.round(p*100)}%${emp?`, empate ${Math.round(emp*100)}%`:""} · momio ${m.toFixed(2)} · retorno esperado ${(ev*100).toFixed(0)}%<br>Se proyectan ${j.min} min y ${j.tiros} tiros · calidad ${j.calidad}: ${esc(j.razon)}${j.preliminar?" · preliminar":""}<br>Historial: ${k} de ${v.length}${nec?`<br>A su ritmo proyectado, la línea equivale a ~${Math.round(nec)} min${conTiros?` y ~${Math.round(nec*j.tiros/j.min)} tiros`:""}`:""}`;
- revisado={fecha:datos.jornada,jugador:j.jugador,mercado:$("cm").value,lado,linea:L,casa:"",momio:m,p:+p.toFixed(3),monto:1,resultado:"pendiente"};
-}
-function registro(){
- const r=leer(),hechas=r.filter(a=>a.resultado!=="pendiente"),apostado=hechas.reduce((s,a)=>s+a.monto,0),neto=hechas.reduce((s,a)=>s+a.monto*(a.resultado==="ganada"?a.momio-1:a.resultado==="perdida"?-1:0),0);
- $("registro").innerHTML=`<h3>Mi registro</h3><p class="nota">Solo se guarda en este navegador.${apostado?` Retorno real: ${(100*neto/apostado).toFixed(1)}% en ${hechas.length} apuestas.`:""}</p>${porTipo(r)}${r.map((a,i)=>`<p>${esc(a.fecha)} · ${esc(a.jugador)} ${esc(a.lado)} ${esc(a.linea)} ${esc(MER[a.mercado]||a.mercado)} @ ${esc(a.momio)} ${esc(a.casa)}<br><input data-m="${i}" type="number" min="0" step="any" value="${+a.monto}" aria-label="Monto"> <select data-r="${i}">${["pendiente","ganada","perdida","nula"].map(o=>`<option${o===a.resultado?" selected":""}>${o}</option>`).join("")}</select></p>`).join("")||"<p>Sin anotaciones.</p>"}${r.length?'<button id="exp">Exportar</button>':""}`;
+
 }
 document.addEventListener("input",e=>{
  const d=e.target.dataset||{},p=datos&&(datos.partidos||[])[elegido];if(!p||(d.l==null&&d.mm==null))return;
@@ -855,18 +801,15 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("toggle",e=>{if(e.target.id==="lm")lineaAbierta=e.target.open},true);
 document.addEventListener("click",e=>{
- const p=datos&&(datos.partidos||[])[elegido],i=e.target.dataset&&e.target.dataset.anota;
- if(p&&i!=null){const o=opciones(p)[+i],j=juicio(o,+i,miLinea(p));
-  guardar([...leer(),{fecha:datos.jornada,jugador:p.visita+" @ "+p.local,mercado:"Partido",lado:o.n,linea:"",casa:"",momio:j.m,p:+o.p.toFixed(3),monto:1,resultado:"pendiente"}]);
-  registro();e.target.textContent="Anotado ✓";e.target.removeAttribute("data-anota")}
- if(e.target.id==="lexp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(leerLineas(),null,1)],{type:"application/json"}));a.download="mis_lineas.json";a.click()}
+  if(e.target.id==="lexp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(leerLineas(),null,1)],{type:"application/json"}));a.download="mis_lineas.json";a.click()}
 });
 document.addEventListener("input",e=>{if(["cj","cm","cl","cL","cM"].includes(e.target.id))revisar()});
-document.addEventListener("change",e=>{const d=e.target.dataset||{},r=leer();if(d.m!=null)r[d.m].monto=Math.max(0,+e.target.value||0);else if(d.r!=null)r[d.r].resultado=e.target.value;else return;guardar(r);registro()});
+// al cambiar de filtro el contenido entra suave
 document.addEventListener("click",e=>{
- if(e.target.id==="cg"){revisar();if(revisado){guardar([...leer(),revisado]);registro();$("cr").innerHTML+="<br>Anotado en Mi registro."}}
- if(e.target.id==="exp"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(leer(),null,1)],{type:"application/json"}));a.download="mi_registro.json";a.click()}
-});
+ const b=e.target.closest&&e.target.closest("button[data-f],button[data-tipo],button[data-sec]");
+ if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ requestAnimationFrame(()=>[$("lista"),$("juego")].forEach(x=>x.animate&&x.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:200,easing:"ease"})));
+},true);
 const guardados={};
 function traerPicks(p){
  if(p.picks||!p.picks_archivo)return;
@@ -883,7 +826,6 @@ function juegos(){
  calcularLinea();
  vistaPicks();
  vistaSim();
- pintaTk();
 }
 let cambios={},simPartido="";
 function reparto(l){ // los 11 con más minutos se reparten los cinco puestos (igual que el modelo)
@@ -924,7 +866,7 @@ function pruebaEquipos(){
 }
 function pintar(){
  $("titulo").textContent=datos.jornada?new Intl.DateTimeFormat("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"}).format(new Date(datos.jornada)):"Partidos";
- estado();if(!document.activeElement?.matches?.('input,select'))juegos();registro();revisar();
+ estado();if(!document.activeElement?.matches?.('input,select'))juegos();revisar();
  $("avisos").innerHTML=(datos.avisos||[]).map(a=>a.startsWith("Aún sin entregar")?`<p class="nota">Varios equipos aún no entregan su reporte oficial; para ellos se usa ESPN.</p>`:`<p class="nota">${esc(a)}</p>`).join("");
  $("fuentes").innerHTML=(datos.fuentes||[]).map(f=>`<p>${esc(f.nombre)}: ${esc(f.estado)} ${esc(f.detalle)}</p>`).join("")+(datos.cobertura||[]).map(c=>`<p>Temporada ${c.temporada-1}-${String(c.temporada).slice(2)}: ${c.partidos} partidos, ${c.con_periodos??0} con datos por periodo, ${c.con_aviso} con aviso</p>`).join("")+`<p>Actualización número ${esc(datos.numero)}</p>`;
  const t=datos.prueba;
@@ -946,8 +888,8 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
-<script src="nhl.js?v=6"></script>
+<script src="nhl.js?v=7"></script>
 <script src="soccer.js?v=8"></script>
-<script src="nfl.js?v=10"></script>
+<script src="nfl.js?v=11"></script>
 </body>
 </html>

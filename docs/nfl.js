@@ -136,7 +136,7 @@ function panelConteos(j){
  const c=j.conteos;if(!c)return "";
  const d=c.duela,l=c.linea;
  return `<div class="panel" id="nfl-conteos"><h3>TDs, goles de campo, pérdidas y capturas</h3><div class="scroll"><table class="tramos"><tr><th>Estimado</th><th>${esc(j.visita)}</th><th>${esc(j.local)}</th><th>Total</th><th>Más de</th></tr>${CONTEOS.map(([k,t])=>`<tr><td>${t}</td><td>${n1(d[k].visita)}</td><td>${n1(d[k].local)}</td><td><b>${n1(d[k].total)}</b>${l&&n1(l[k].total)!==n1(d[k].total)?` <small>línea ${n1(l[k].total)}</small>`:""}</td><td>${d[k].linea}: ${Math.round(100*d[k].mas)}%</td></tr>`).join("")}</table></div>
- <p class="rango">Promedios esperados, con prórroga. «Capturas» son las que hace la defensa de ese equipo; «pérdidas», los balones que ese equipo pierde. «Más de»: probabilidad de que el total del partido pase ese número (momio justo = 100 entre el porcentaje). Goles de campo y pérdidas casi no se pueden adelantar: salen muy cerca del promedio de la liga. Práctica, sin ventaja demostrada.</p></div>`;
+ <p class="rango">Promedios esperados, con prórroga. «Capturas»: las que hace esa defensa. Práctica.</p></div>`;
 }
 function tarjeta(j){
  const l=j.linea,d=j.duela,lado=(e,rol,qb)=>`<div>${badge(e,"g")}<div class="nombre">${esc(eq(e)[0])}</div><div class="rango">${rol}</div><div class="rango">QB: <b>${esc(qb||"sin anunciar")}</b></div></div>`;
@@ -156,7 +156,7 @@ const sello=ok=>`<em>${ok?"calibrado":"sin calibrar"}</em>`;
 const enObservacion=k=>{const g=(datos.picks_calificados||{mercado:{}}).mercado[k];return !!g&&g.n>=20&&100*g.ganados/g.n<=g.dicho-12};
 function tarjetaJugador(c,j){
  return `<article class="pk"><div class="pk-top"><div class="dona" style="--p:${Math.round(c.p*100)}"><b>${Math.round(c.p*100)}%</b></div><div style="flex:1;min-width:0"><div class="nom">${badge(c.equipo)} ${esc(c.jugador)}</div><div class="pk-l">${c.lado==="más"?"▲ Más":"▼ Menos"} de ${c.linea}</div><div class="rango">${esc(MER[c.mercado])}</div></div></div>
- <div class="chips">${sello(c.calibrado)}<em>línea estimada</em>${c.alterna?"<em>línea alterna</em>":""}${c.duda?"<em>en duda</em>":""}<em>calidad ${c.calidad}</em>${enObservacion(c.mercado)?'<em><i class="pt mal"></i>en observación</em>':""}</div>${barras(c.ultimos||[],c)}<p class="rango">Momio mínimo ${c.momio_min.toFixed(2)} · se cumplió en ${c.historial[0]} de sus últimos ${c.historial[1]}</p>${botonTk({texto:`${c.jugador} ${c.lado} de ${c.linea} ${MER[c.mercado].toLowerCase()}`,p:c.p},`${j.visita} @ ${j.local}`,momioAprox({seccion:c.seccion,p:c.p}),j.inicio)}</article>`;
+ ${c.duda||enObservacion(c.mercado)?`<div class="chips">${c.duda?"<em>en duda</em>":""}${enObservacion(c.mercado)?'<em><i class="pt mal"></i>en observación</em>':""}</div>`:""}${barras(c.ultimos||[],c)}<p class="rango">Momio mínimo ${c.momio_min.toFixed(2)}</p><details class="porque"><summary>Detalles</summary><div class="chips">${sello(c.calibrado)}<em>línea estimada</em>${c.alterna?"<em>línea alterna</em>":""}<em>calidad ${c.calidad}</em></div><p class="rango">Se cumplió en ${c.historial[0]} de sus últimos ${c.historial[1]}.</p></details></article>`;
 }
 const borradorJ={};
 function eleccion(j){
@@ -207,7 +207,7 @@ function panelJugadores(j){
  const x=j.picks;if(!x)return '<div class="panel">Sin picks de jugador para este partido todavía.</div>';
  const bloque=(t,s,nota)=>{const l=x.lista.filter(c=>c.seccion===s).sort((a,b)=>enObservacion(a.mercado)-enObservacion(b.mercado));return `<h3>${t}</h3><p class="rango">${nota}</p>${l.length?`<div class="pks" style="display:grid;gap:10px;margin-bottom:14px">${l.map(c=>tarjetaJugador(c,j)).join("")}</div>`:'<p class="rango">Ninguno en este partido.</p>'}`};
  const td=x.anotadores.length?`<div class="panel"><h3>Anotadores de touchdown</h3><div class="scroll"><table class="tramos"><tr><th>Jugador</th><th>Anota</th><th>Paga bien desde</th><th>2 o más</th></tr>${x.anotadores.map(a=>`<tr><td>${esc(a.jugador)} <small>${esc(a.equipo)}${a.duda?" · en duda":""}</small></td><td>${Math.round(100*a.p1)}%${a.cal1?"":" *"}</td><td>${((1+datos.colchon)/a.p1).toFixed(2)}</td><td>${Math.round(100*a.p2)}%${a.cal2?"":" *"}</td></tr>`).join("")}</table></div><p class="rango">* sin calibrar. Si te ofrecen menos que «Paga bien desde», no conviene. Es normal que casi ninguno llegue: en anotadores las casas suelen cobrar un margen alto. No apostar también es un buen resultado.</p></div>`:"";
- return x.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("")+`<p class="nota">Las líneas son estimadas, no de una casa. Antes de apostar confirma que el jugador juega (inactivos: 90 min antes). Las tarjetas del mismo partido están relacionadas.</p>`+bloque("Alta probabilidad","alta","Muy probables, normalmente con momio bajo.")+bloque("Duela difiere del promedio","difiere","La línea estimada es su promedio central reciente y Duela ve otra cosa.")+td+revisarJugador(j);
+ return x.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("")+`<p class="rango">Líneas estimadas. Confirma que el jugador juega (inactivos: 90 min antes).</p>`+bloque("Alta probabilidad","alta","Muy probables, normalmente con momio bajo.")+bloque("Duela difiere del promedio","difiere","La línea estimada es su promedio central reciente y Duela ve otra cosa.")+td+revisarJugador(j);
 }
 function panelVentaja(){
  const m=datos.ventaja;if(!m)return "";
