@@ -12,7 +12,7 @@ import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
-from core import util
+from core import parlay, util
 from sports.nhl import evaluar as ev, examen_mercados as ex, historial, mercados as me, modelo as m
 from sports.nhl import recolector as r
 
@@ -222,6 +222,42 @@ def foto(db, partido, datos, ahora):
 
 
 # ---------------------------------------------------------------- la página
+def piernas_parlay(partido, activos, vigilados):
+    """Goles por equipo (2.5 y 3.5) de un partido, con los porteros que la página elige."""
+    lados = partido["porteros"]
+    p = partido["combos"][lados["local"]["elegido"]][lados["visita"]["elegido"]]["p"]
+    salida = []
+    for lado in ("visita", "local"):
+        for linea in ("2.5", "3.5"):
+            k = "%s_%s" % (lado, linea)
+            if k not in activos or k in vigilados:
+                continue
+            mas = p[activos.index(k)]
+            for i, x in enumerate((mas, 1 - mas)):
+                salida.append({"pid": partido["id"], "inicio": partido["inicio"], "local": partido["local"],
+                               "visita": partido["visita"], "mercado": k, "lado": i, "p": round(x, 3),
+                               "partido": "%s @ %s" % (partido["visita"], partido["local"]),
+                               "texto": "%s %s de %s goles" % (partido[lado], "menos" if i else "más", linea)})
+    return salida
+
+
+def parlay_del_dia(raiz, live, ahora, salida, activos, vigilados):
+    """(parlay de hoy, historial): lo guarda antes de los partidos y califica los ya jugados."""
+    opciones = [c for p in salida for c in piernas_parlay(p, activos, vigilados)]
+    parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones)
+    db = historial.abrir(raiz)
+    try:
+        jugados = {(p["fecha"], p["local"], p["visita"]): p for p in m.cargar_partidos(db) if len(p["periodos"]) == 3}
+    finally:
+        db.close()
+
+    def califica(c):
+        juego = jugados.get((dia_este(r.fecha(c["inicio"])).isoformat(), c["local"], c["visita"]))
+        return None if not juego else me.pasado(juego)[c["mercado"]] == c["lado"]
+
+    return parlay.resumen(live, ahora, califica)
+
+
 def generar(raiz, ahora):
     conf = ajustes_de(raiz)
     par = json.loads(ev.PARAMETROS.read_text(encoding="utf-8"))
@@ -331,17 +367,24 @@ def generar(raiz, ahora):
                     c["p"] = [p if isinstance(p, list) else round(ventaja.corregir(p, correcciones[n]), 4)
                               if n in correcciones else p for n, p in zip(activos, c["p"])]
         fotografiados = live.execute("SELECT COUNT(DISTINCT partido) FROM fotos").fetchone()[0]
+        try:
+            tablas = examen(INFORME.read_text(encoding="utf-8"))
+        except OSError:
+            tablas = {"examen": {}, "nuevos": {}}
+        del_dia, historial_parlay = None, None
+        try:   # el parlay no tumba la página
+            del_dia, historial_parlay = parlay_del_dia(raiz, live, ahora, salida, activos, vigilar(tablas, activos))
+            live.commit()
+        except Exception as e:
+            avisos.append("NHL: sin parlay del día (%s)." % str(e)[:100])
     finally:
         live.close()
 
-    try:
-        tablas = examen(INFORME.read_text(encoding="utf-8"))
-    except OSError:
-        tablas = {"examen": {}, "nuevos": {}}
     datos = {"generado": ahora.isoformat(timespec="seconds"), "historial": ultimo, "avisos": avisos,
              "ajustes": conf, "activos": activos, "liga": ajustes["liga"], "vigilar": vigilar(tablas, activos),
              "calibradas": picks.calibradas(jug[2]) if jug else {},
-             "examen": tablas, "fotografiados": fotografiados, "ventaja": medido, "partidos": salida}
+             "examen": tablas, "fotografiados": fotografiados, "ventaja": medido, "partidos": salida,
+             "parlay": del_dia, "parlays_historial": historial_parlay}
     util.guardar_json(Path(raiz) / "docs" / "nhl.json", datos)
     return datos
 

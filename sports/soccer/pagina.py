@@ -11,7 +11,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
-from core import util
+from core import parlay, util
 from sports.nfl.recolector import fecha as leer_fecha
 from sports.soccer import (esquinas as q, historial, jugadores as jg, mercados as s, modelo as m, recolector as r,
                            picks, probabilidad_jugadores as pj, ventaja)
@@ -219,6 +219,49 @@ def linea_de(db, partido):
             "mas": round((1 / a) / (1 / a + 1 / b), 4) if a and b else None}
 
 
+PARLAY_LINEAS = {"goles": {"total": (1.5, 2.5, 3.5), "equipo": (0.5, 1.5, 2.5)},
+                 "esq": {"total": (8.5, 9.5, 10.5, 11.5), "equipo": (3.5, 4.5, 5.5)}}
+COSA = {"goles": "goles", "esq": "córners"}
+
+
+def piernas_de(p, liga, correcciones):
+    """Posibles piernas de un partido: goles y córners, del partido o de un equipo. Solo mercados activos."""
+    if p["nuevos"]:
+        return []
+    salida = []
+    for que, campo, pre in (("goles", "dg", ""), ("esq", "de", "esq ")):
+        if not p.get(campo) or (que == "esq" and liga.get("aviso")):
+            continue
+        for quien in ("total", "local", "visita"):
+            tipo = "total" if quien == "total" else "equipo"
+            for linea in PARLAY_LINEAS[que][tipo]:
+                mercado = "%s %.1f" % (tipo, linea)
+                if mercado not in liga.get(que, []):
+                    continue
+                mas = picks.corregir(min(max(1 - sum(p[campo][quien][:int(linea) + 1]), 0.0), 1.0),
+                                     correcciones.get(pre + mercado))
+                for lado, x in (("mas", mas), ("menos", 1 - mas)):
+                    sujeto = "Total" if quien == "total" else p[quien]
+                    salida.append({"pid": p["id"], "liga": p["liga"], "inicio": p["inicio"], "local": p["local"],
+                                   "visita": p["visita"], "que": que, "quien": quien, "linea": linea, "lado": lado,
+                                   "p": round(x, 3), "partido": "%s vs %s" % (p["local"], p["visita"]),
+                                   "texto": "%s %s de %s %s" % (sujeto, "más" if lado == "mas" else "menos",
+                                                               linea, COSA[que])})
+    return salida
+
+
+def califica_pierna(hist, c):
+    juego = ventaja._real(hist, c["liga"], leer_fecha(c["inicio"]), c["local"], c["visita"])
+    if not juego:
+        return None
+    campo = "goles" if c["que"] == "goles" else "esquinas"
+    a, b = juego["%s_local" % campo], juego["%s_visita" % campo]
+    if a is None or b is None:
+        return None
+    real = {"total": a + b, "local": a, "visita": b}[c["quien"]]
+    return (real > c["linea"]) == (c["lado"] == "mas")
+
+
 def generar(raiz, ahora):
     par_goles = json.loads(AQUI.with_name("parametros.json").read_text(encoding="utf-8"))
     try:
@@ -321,6 +364,13 @@ def generar(raiz, ahora):
                                          (pid, ahora.isoformat(timespec="seconds"), foto))
             except Exception as e:  # una liga que falle no detiene a las demás
                 avisos.append("%s: no se pudo calcular (%s)." % (v[0], str(e)[:100]))
+        del_dia, historial_parlay = None, None
+        try:   # el parlay no tumba la página
+            opciones = [c for p in salida for c in piernas_de(p, ligas[p["liga"]], (medido or {}).get("correcciones", {}))]
+            parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones)
+            del_dia, historial_parlay = parlay.resumen(live, ahora, lambda c: califica_pierna(hist, c))
+        except Exception as e:
+            avisos.append("Soccer: sin parlay del día (%s)." % str(e)[:100])
         live.commit()
     finally:
         hist.close()
@@ -329,7 +379,7 @@ def generar(raiz, ahora):
         raise ValueError("no hay historial. Corre primero Cargar_SOCCER.cmd")
     datos = {"generado": ahora.isoformat(timespec="seconds"), "avisos": avisos, "ligas": ligas, "partidos": salida,
              "examen_mk": par_mk.get("examen", {}),
-             "ventaja": medido,
+             "ventaja": medido, "parlay": del_dia, "parlays_historial": historial_parlay,
              "jug_mercados": {m: [k for k, si in par_prob["usar"][m].items() if si] for m in pj.MODOS}
              if par_prob else None,
              "jug_activos": par_jug["activos"] if par_jug else [],

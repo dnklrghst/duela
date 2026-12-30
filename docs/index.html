@@ -200,7 +200,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:4px;margin-bottom:10px}
 .seg button{flex:1;border:0;background:none;color:var(--texto);border-radius:10px;padding:9px 4px;font-weight:700;font-size:.85rem}
 .seg button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}
-.lec{border-top:1px solid var(--linea);padding:10px 0 4px}.lec-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.lec-cab small{display:block;color:var(--suave,inherit);opacity:.7;font-size:.75rem}.lec-cab b{white-space:nowrap}.lec-cab b.mas{color:var(--ok)}.lec-cab b.menos{color:var(--acento)}.lec-cab b.no{opacity:.6;font-size:.85rem}
+.lec{border-top:1px solid var(--linea);padding:10px 0 4px}.lec-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.lec-cab small{display:block;color:var(--suave,inherit);opacity:.7;font-size:.75rem}.lec-cab b{white-space:nowrap}.lec-cab .lec-lado{text-align:right}.lec-cab b.l-mas{color:var(--ok)}.lec-cab b.l-menos{color:var(--acento)}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
 @media(max-width:700px){
  main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
@@ -550,6 +550,18 @@ function recomendacion(p){
  return `<h3>Recomendación de Duela</h3>${chipsReco()}<div class="rg">${agrupar(v,nombre)||'<p class="nota">Nada en esta sección para este partido.</p>'}</div>${avisoLigados(l.filter(x=>x.tipo==="jugador"))}`;
 }
 let parlaySel="alta",grupoSel="jugador";
+// parlay del día y su historial para NHL y soccer (se guardan en la actualización, no se calculan aquí)
+const txt=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function parlayHoy(x){
+ if(!x)return '<div class="panel"><h3>Parlay del día</h3><p class="rango">No hay al menos 2 picks que valgan la pena.</p></div>';
+ const m=p=>Math.max(1.01,.94/p),total=x.piernas.reduce((s,c)=>s*m(c.p),1);
+ return `<div class="boleto"><h3>Parlay del ${x.dia.slice(8,10)}/${x.dia.slice(5,7)}</h3>${x.piernas.map(c=>`<div class="pata"><div><b>${txt(c.texto)}</b><small>${txt(c.partido)} · momio aprox. ${m(c.p).toFixed(2)}${falta(c.inicio)==="ya empezó"?" · ya empezó":""}</small></div><b>${Math.round(100*c.p)}%</b></div>`).join("")}<div class="totales"><div><b>${Math.round(100*x.p)}%</b><small>pegar todo</small></div><div><b>${total.toFixed(2)}</b><small>momio aprox.</small></div></div></div>`;
+}
+function parlayRend(h){
+ if(!h||!h.ultimos.length)return '<div class="panel"><h3>Parlays recomendados</h3><p class="rango">Aparecerán aquí desde la siguiente actualización antes de los partidos, y se califican solos.</p></div>';
+ const g=h.total,M={ganado:'<b class="r-ok">Pegó</b>',perdido:'<b class="r-mal">Falló</b>',pendiente:"Pendiente",anulado:"Anulado"},I={ganada:"<i class='pt ok'></i>",perdida:"<i class='pt mal'></i>",pendiente:"<i class='pt aviso'></i>",anulada:'<i class="pt"></i>'};
+ return `<div class="panel"><h3>Parlays recomendados</h3><p>Pegaron <b>${g.ganados} de ${g.n}</b> parlays${g.dicho==null?"":` (Duela esperaba ${g.dicho}%)`} y <b>${g.piernas_ganadas} de ${g.piernas}</b> picks.</p>${h.ultimos.map(u=>`<details><summary>${u.jornada.slice(8,10)}/${u.jornada.slice(5,7)} · ${M[u.estado]}</summary>${u.piernas.map(c=>`<div class="pata"><div><b>${txt(c.texto)}</b><small>${txt(c.partido)} · ${Math.round(c.p*100)}%</small></div><span>${I[c.estado]}</span></div>`).join("")}</details>`).join("")}<p class="rango">Cuenta la última versión guardada antes del primer partido del día.</p></div>`;
+}
 function panelParlays(){
  const l=datos.parlays||{},T={alta:"Alta probabilidad",oportunidad:"Oportunidad"},hay=Object.keys(T).filter(k=>l[k]);
  if(!hay.length)return "";
@@ -919,8 +931,8 @@ $("tema").onclick=()=>{const r=document.documentElement,c=r.dataset.tema||(match
 try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dataset.tema=g}catch(e){}
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
-<script src="nhl.js?v=9"></script>
-<script src="soccer.js?v=10"></script>
+<script src="nhl.js?v=10"></script>
+<script src="soccer.js?v=13"></script>
 <script src="nfl.js?v=12"></script>
 </body>
 </html>
