@@ -99,7 +99,7 @@ def medir(hist, cfg, desde=0.6, cada=3, objetivo=None, ver=None):
                         s[1] += cd["p"]
                         s[2] += int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"])
                         if ver:  # para herramientas/probar_argumentos.py
-                            ver(dia=dia, eq=eq, mercado=k, cd=cd, previas=previas, antes=antes, sim=sim[k],
+                            ver(dia=dia, eq=eq, j=j, mercado=k, cd=cd, previas=previas, antes=antes, sim=sim[k],
                                 minutos=sim["min"], rivales=rivales.get(real["rival"]) or {},
                                 extra=float(np.mean(libres_min * parte[j])), rival=real["rival"],
                                 gano=int(vino > cd["linea"] if cd["lado"] == "más" else vino < cd["linea"]))

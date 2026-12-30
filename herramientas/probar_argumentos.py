@@ -6,6 +6,7 @@ Jugadores: se compara cuánto acertaron contra lo que Duela decía, con el argum
 Equipos: no hay líneas viejas guardadas, así que se compara contra la proyección de Duela. Un argumento que ni
 así suma nada es adorno; uno que ayuda es prometedor, pero no está probado contra la línea de la casa."""
 import sys
+from bisect import bisect_left
 from datetime import date
 from pathlib import Path
 
@@ -63,7 +64,56 @@ def veredicto(casos, bajo, mitades, neutro):
     return "NO SE SABE"
 
 
-def argumentos_jugador(cfg, margen, c):
+GRUPO_PARTIDOS = 25  # partidos del rival que cuentan para lo que permite a una posición
+CAMBIO_POS = 0.05     # menos de 5% contra la liga no es argumento
+
+
+def por_posicion(hist, posiciones):
+    """función(rival, id, mercado, dia) -> % (como fracción) que ese rival permite a la posición del jugador frente
+    a la liga, usando solo partidos anteriores. None si no se sabe la posición o hay poca muestra."""
+    crudo = {}
+    for j, filas in hist.items():
+        g = posiciones.get(j)
+        if not g:
+            continue
+        for f in filas:
+            x = crudo.setdefault((f["rival"], g), {}).setdefault(f["dia"], np.zeros(6))
+            x += [f["pts"], f["reb"], f["ast"], f["tri"], f["min"], 1]
+    series, liga = {}, {}
+    for (rival, g), dias in crudo.items():
+        orden = sorted(dias)
+        series[rival, g] = (orden, np.cumsum([dias[d] for d in orden], axis=0))
+        for d in orden:
+            liga.setdefault(g, {}).setdefault(d, np.zeros(6))
+            liga[g][d] = liga[g][d] + dias[d]
+    for g, dias in liga.items():
+        orden = sorted(dias)
+        liga[g] = (orden, np.cumsum([dias[d] for d in orden], axis=0))
+    columnas = {"pts": 0, "reb": 1, "ast": 2, "tri": 3}
+
+    def ultimos(serie, dia, cuantos):
+        orden, suma = serie
+        i = bisect_left(orden, dia)
+        if i < 10:
+            return None
+        return suma[i - 1] - (suma[i - 1 - cuantos] if i > cuantos else 0)
+
+    def factor(rival, j, mercado, dia):
+        g = posiciones.get(j)
+        if not g or (rival, g) not in series:
+            return None
+        a = ultimos(series[rival, g], dia, GRUPO_PARTIDOS)
+        b = ultimos(liga[g], dia, GRUPO_PARTIDOS * 15)
+        if a is None or b is None or not a[4] or not b[4]:
+            return None
+        cols = [columnas[s] for s in picks.MERCADOS[mercado]]
+        base = sum(b[i] for i in cols) / b[4]
+        return float(sum(a[i] for i in cols) / a[4] / base - 1) if base else None
+
+    return factor
+
+
+def argumentos_jugador(cfg, margen, c, posicion=None):
     """{argumento: True a favor, False en contra}; los que no aplican no salen."""
     sale, cd, previas, mas = {}, c["cd"], c["previas"], c["cd"]["lado"] == "más"
     k, n, contradice = picks.con_historial(c["antes"], cd["linea"], cd["lado"], cd["p"], cfg)
@@ -75,6 +125,9 @@ def argumentos_jugador(cfg, margen, c):
     rival = round(100 * (sum(fr.get(s, 1.0) for s in partes) / len(partes) - 1))
     if abs(rival) >= 3:
         sale["Lo que permite el rival"] = (rival > 0) == mas
+    pos = posicion(c["rival"], c["j"], c["mercado"], c["dia"]) if posicion else None
+    if pos is not None and abs(pos) >= CAMBIO_POS:
+        sale["Lo que permite el rival a su posición"] = (pos > 0) == mas
     if c["extra"] >= cfg["causa_min"]:
         sale["Bajas en su equipo"] = mas
     minutos = float(c["minutos"].mean())
@@ -88,17 +141,19 @@ def argumentos_jugador(cfg, margen, c):
     return sale
 
 
-def jugadores(hist, cfg, marcadores):
+def jugadores(hist, cfg, marcadores, posicion=None, triples=None):
     casos = []
 
     def ver(**c):
         cd = c["cd"]
+        if triples is not None and c["mercado"] == "tri" and cd["p"] >= 0.55:
+            triples.append((c["dia"], c["gano"], cd["p"], cd["lado"]))
         if cd["p"] < cfg["oportunidad_min"] or cd["p"] > cfg["alta_max"]:
             return
         propios = marcadores.get((c["dia"], c["eq"]))
         rival = marcadores.get((c["dia"], c["rival"]))
         margen = propios - rival if propios is not None and rival is not None else 0.0
-        casos.append((c["dia"], c["gano"], cd["p"], argumentos_jugador(cfg, margen, c)))
+        casos.append((c["dia"], c["gano"], cd["p"], argumentos_jugador(cfg, margen, c, posicion)))
 
     calibrar_picks.medir(hist, cfg, desde=0.4, objetivo=marcadores, ver=ver)
     return casos
@@ -128,6 +183,21 @@ def reporte_jugadores(casos, alta_min):
     if altas:
         sale.append("  Alta probabilidad: Duela decía %.1f%% y pasó %.1f%% (%d casos)." % (
             100 * np.mean([p for _, p in altas]), 100 * np.mean([g for g, _ in altas]), len(altas)))
+    return sale
+
+
+def reporte_triples(casos):
+    """¿En triples Duela promete más de lo que pasa? Por lado y por rango de probabilidad."""
+    sale = ["TRIPLES (dijo / pasó). BAJAR = pasó al menos 3 puntos menos con suficientes casos."]
+    for lado in ("más", "menos"):
+        for bajo, alto in ((0.55, 0.65), (0.65, 0.75), (0.75, 0.85), (0.85, 1.01)):
+            x = [(g, p) for _, g, p, l in casos if l == lado and bajo <= p < alto]
+            if not x:
+                continue
+            dicho, paso = 100 * np.mean([p for _, p in x]), 100 * np.mean([g for g, _ in x])
+            estado = "POCOS CASOS" if len(x) < MINIMO else "BAJAR" if dicho - paso >= 3 else "BIEN"
+            sale.append("  %-6s %2.0f a %3.0f%%   dijo %.1f%%  pasó %.1f%%  casos %d  %s" % (
+                lado, 100 * bajo, min(100, 100 * alto), dicho, paso, len(x), estado))
     return sale
 
 
@@ -218,8 +288,12 @@ def main():
     sale = ["Prueba de argumentos, " + date.today().isoformat(), ""] + reporte_equipos(db, filas) + [""]
     print("Equipos listos. Faltan los jugadores (es lo más tardado).", flush=True)
     hist = picks.historial(db, datos.hoy_nba(util.ahora_utc()))
-    casos = jugadores(hist, cfg, calibrar_picks.marcadores(db)) if hist else []
+    posiciones = dict(db.execute("SELECT id,posicion FROM plantillas"))
+    triples = []
+    casos = jugadores(hist, cfg, calibrar_picks.marcadores(db), por_posicion(hist, posiciones), triples) if hist else []
     sale += reporte_jugadores(casos, cfg["alta_min"])
+    sale += [""] + reporte_triples(triples)
+    sale.append("La posición es la de las plantillas de hoy.")
     sale += ["", "No se probaron: la proyección contra la línea, las bajas en total y spread, y «falta confirmar quién juega»."]
     texto = "\n".join(sale)
     ruta = RAIZ / "datos" / "resultado_argumentos.txt"
