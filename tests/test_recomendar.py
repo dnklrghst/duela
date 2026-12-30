@@ -95,6 +95,15 @@ class Recomendar(unittest.TestCase):
         total = dict(tipo="periodo", tramo="1er cuarto", mercado="total", lado="más", linea=56.5)
         self.assertEqual(r._resultado(total, "BOS", "NY", 0, 0, {}, [[30], [25]]), 0)
 
+    def test_la_linea_sube_hasta_que_pague(self):
+        curva = {"k": 0, "s": [950, 900, 760, 600, 400], "u": [3, 4, 1, 5, 3, 2, 4, 3]}
+        c = {"jugador": "Ana", "mercado": "reb", "lado": "más", "linea": 1.5, "p": 0.9, "necesita_min": 10,
+             "historial": [7, 8], "contradice": False}
+        x = r.opciones_linea(c, curva, (0.55, 0.83))  # la de .90 casi no paga: fuera; las de .76 y .60 compiten
+        self.assertEqual([(y["linea"], y["p"]) for y in x], [(2.5, 0.76), (3.5, 0.6)])
+        self.assertEqual((x[0]["historial"], x[0]["necesita_min"]), ([6, 8], 15))
+        self.assertEqual(r.opciones_linea(c, curva, (0.62, 0.70)), [])  # de .76 salta a .60: no hay línea ahí
+
     def test_parlays_reparten_entre_partidos(self):
         pick = lambda j, p, s: {"jugador": j, "p": p, "seccion": s, "lado": "más", "linea": 1.5, "mercado": "reb",
                                 "calidad": "A", "momio_min": 1.2}

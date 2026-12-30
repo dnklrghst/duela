@@ -615,7 +615,7 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
     try:
         record = recomendar.resumen(db)
         top = recomendar.mejores(partidos_pag)
-        combinadas = recomendar.parlays(partidos_pag)
+        combinadas = recomendar.parlays(partidos_pag, cfg=cfg.get("recomendar"))
     except Exception as e:
         record = top = combinadas = None
         avisos.append("Sin calificación de recomendaciones: " + str(e)[:100])

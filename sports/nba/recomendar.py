@@ -16,7 +16,11 @@ from sports.nba.proyeccion import clave
 CFG = {"peso_duela": 0.3, "sigma_total": 19.0, "sigma_margen": 14.0, "sigma_equipo": 12.0,
        "z_alta": 1.1, "z_oportunidad": 0.4, "margen_momio": 0.05,
        # cuánto se aleja como máximo una línea alterna de la principal (las casas no ofrecen líneas muy lejanas)
-       "alt_total": 6.0, "alt_spread": 6.0, "alt_equipo": 2.5, "alt_periodo": 4.0}
+       "alt_total": 6.0, "alt_spread": 6.0, "alt_equipo": 2.5, "alt_periodo": 4.0,
+       # recomendaciones de jugador: (probabilidad mínima para seguir siendo de su sección, máxima para que pague algo).
+       # 0.83 es momio ~1.08 en alta y 0.70 es ~1.34 en oportunidad; hacia arriba no hay tope de momio.
+       "ventana_alta": (0.70, 0.83), "ventana_oportunidad": (0.55, 0.70),
+       "peso_prob": 0.5}  # menor que 1: el contexto puede ganarle a unos puntos de probabilidad
 SECCIONES = ("total", "spread", "equipo", "periodo", "alta", "oportunidad")
 # (nombre en la proyección, lista, parte del partido, cuartos que abarca)
 TRAMOS = (("1ª mitad", "mitades", 0.5, (0, 1)), ("1C", "cuartos", 0.25, (0,)))
@@ -269,9 +273,69 @@ def _pierna(juego, x, c=None):
                 momio_min=c["momio_min"])
 
 
-def parlays(filas, piernas=4):
+def opciones_linea(c, curva, ventana):
+    """El mismo pick en todas sus líneas que pagan algo y siguen siendo de su sección (lista, puede ir vacía).
+    Sin curva (no debería pasar) el pick queda igual."""
+    if not curva:
+        return [c]
+    bajo, alto = ventana
+
+    def pasa(linea):  # probabilidad de quedar arriba de la línea
+        i = int(floor(linea)) - curva["k"]
+        return 1.0 if i < 0 else curva["s"][i] / 1000 if i < len(curva["s"]) else 0.0
+
+    def prob(linea):
+        return pasa(linea) if c["lado"] == "más" else 1 - pasa(linea)
+
+    correccion = c["p"] - prob(c["linea"])  # respeta la corrección aprendida de picks calificados
+    paso = 1 if c["lado"] == "más" else -1
+    linea, p, salida = c["linea"], c["p"], []
+    while p >= bajo and linea > 0:
+        if p <= alto:
+            salida.append(c if linea == c["linea"] else con_linea(c, curva, linea, p))
+        linea += paso
+        siguiente = prob(linea) + correccion
+        if siguiente >= p and (p <= 0 or p >= 1):
+            break
+        p = siguiente
+    return salida
+
+
+def con_linea(c, curva, linea, p):
+    valores = [v for v in curva.get("u", []) if v != linea]
+    k = sum((v > linea) == (c["lado"] == "más") for v in valores)
+    n = len(valores)
+    nuevo = dict(c, linea=linea, p=round(p, 3), momio_min=round((1 + CFG["margen_momio"]) / p, 2), historial=[k, n],
+                 contradice=bool(n >= 8 and abs(k - n * p) > 2.0 * (n * p * (1 - p)) ** 0.5))
+    if c.get("necesita_min") is not None:
+        nuevo["necesita_min"] = round(c["necesita_min"] * (int(linea) + 1) / (int(c["linea"]) + 1))
+    return nuevo
+
+
+def candidatos_reco(fila, picks, seccion, cfg):
+    """[(puntaje, pick, a favor, en contra)] de una sección: compiten todas las líneas que pagan algo, y decide
+    el contexto junto con la probabilidad."""
+    minutos = {j["jugador"]: j["min"] for j in picks.get("jugadores", [])}
+    curvas = {(j["jugador"], k): v for j in picks.get("jugadores", []) for k, v in j.get("curvas", {}).items()}
+    bajo, alto = cfg["ventana_" + seccion]
+    margen = (fila.get("duela") or {}).get("margen", 0)
+    salida = []
+    for c in picks.get("lista", []):
+        if c["seccion"] != seccion:
+            continue
+        curva = curvas.get((c["jugador"], c["mercado"]))
+        for x in opciones_linea(c, curva, (bajo, alto)):
+            puntaje, favor, contra = evaluar_jugador(x, minutos.get(x["jugador"]), margen)
+            if curva:
+                puntaje -= (1 - cfg["peso_prob"]) * (x["p"] - (bajo + alto) / 2)
+            salida.append((puntaje, x, favor, contra))
+    return salida
+
+
+def parlays(filas, piernas=4, cfg=None):
     """Un parlay de alta probabilidad y uno de oportunidad con lo mejor de la jornada. Reparte entre partidos: las
     selecciones de un mismo partido dependen entre sí."""
+    cfg = dict(CFG, **(cfg or {}))
     salida = {}
     for seccion in ("alta", "oportunidad"):
         todas = []
@@ -279,15 +343,11 @@ def parlays(filas, piernas=4):
             if fila.get("estado", "pre") != "pre":
                 continue
             juego = "%s @ %s" % (fila.get("visita"), fila.get("local"))
-            for c in (fila.get("picks") or {}).get("lista", []):
-                if c["seccion"] != seccion or c.get("calidad") == "C" or c.get("contradice"):
+            for puntaje, c, _, _ in candidatos_reco(fila, fila.get("picks") or {}, seccion, cfg):
+                if c.get("calidad") == "C" or c.get("contradice"):
                     continue
                 texto = "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]])
-                todas.append((bool(c.get("preliminar")), -c["p"], juego, c["jugador"], _pierna(juego, texto, c)))
-            if seccion == "alta":  # proyecciones del partido solo si son muy probables
-                for x in fila.get("recomienda") or []:
-                    if x["tipo"] != "jugador" and x["p"] >= 0.82:
-                        todas.append((False, -x["p"], juego, x["tipo"], _pierna(juego, x["texto"], x)))
+                todas.append((bool(c.get("preliminar")), -puntaje, juego, c["jugador"], _pierna(juego, texto, c)))
         todas.sort(key=lambda t: t[:4])
         elegidas, usados = [], {}
         for tope in (1, 2):  # primero una por partido; si faltan, hasta dos
@@ -340,22 +400,17 @@ def evaluar_jugador(c, minutos, margen):
 
 
 def jugadores(fila, picks, cfg):
-    minutos = {j["jugador"]: j["min"] for j in picks.get("jugadores", [])}
     salida = []
     for seccion in ("alta", "oportunidad"):
-        mejores = []
-        for c in picks.get("lista", []):
-            if c["seccion"] != seccion:
-                continue
-            puntaje, favor, contra = evaluar_jugador(c, minutos.get(c["jugador"]), fila["duela"]["margen"])
-            mejores.append((puntaje, c, favor, contra))
+        mejores = candidatos_reco(fila, picks, seccion, cfg)
         if not mejores:
             continue
         puntaje, c, favor, contra = max(mejores, key=lambda x: x[0])
         fuerza = len(favor) - len(contra)
         salida.append({"seccion": seccion, "tipo": "jugador", "equipo": c["equipo"], "jugador": c["jugador"],
                        "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "p": c["p"],
-                       "momio_min": c["momio_min"], "puntaje": round(puntaje, 3), "de": len(mejores),
+                       "momio_min": c["momio_min"], "puntaje": round(puntaje, 3),
+                       "de": len({(x[1]["jugador"], x[1]["mercado"]) for x in mejores}),
                        "texto": "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]]),
                        "favor": favor, "contra": contra, "fuerza": fuerza,
                        "nivel": "fuerte" if fuerza >= 3 else "media" if fuerza >= 1 else "floja"})

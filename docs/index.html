@@ -222,7 +222,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 details.porque{border:0!important;background:none!important;padding:0!important;margin:8px 0 0!important}
 details.porque>summary{font-size:.78rem!important;font-weight:600!important;color:var(--suave)!important;padding:2px 0!important;justify-content:flex-start!important;gap:6px}
 details.porque>summary .pt{width:7px;height:7px}
-.deportes{position:sticky;top:0;z-index:4;background:var(--fondo);padding:6px 0;margin-bottom:6px}.deportes button{padding:5px 2px;border-radius:10px;font-size:.85rem}.deportes small{font-size:.56rem;line-height:1.1}
+.deportes button{padding:5px 2px;border-radius:10px;font-size:.85rem}.deportes small{font-size:.56rem;line-height:1.1}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidden]){animation:entra .2s ease}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -261,7 +261,7 @@ main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidde
 </section>
 <section id="simulador" hidden></section>
 <section id="rendimiento" hidden></section>
-<section id="guia" hidden><div class="panel"><h3>Antes de usar un pick</h3><p>El porcentaje es una estimación, no una ventaja comprobada: no hay picks seguros. Confirma que tu casa ofrezca la línea y que el jugador vaya a jugar.</p><p>Combinar baja la probabilidad de ganar todo. Picks del mismo jugador o del mismo partido pueden depender entre sí.</p><p>En "Lo mejor" salen las 4 con más apoyo de cada sección (máximo 2 por partido).</p></div><div class="panel"><h3>Cómo leer la página</h3><p><b>Casa</b> es la línea publicada; sus puntos por equipo se deducen del total y el spread. <b>Duela</b> es la proyección con las bajas de hoy. <b>Sin bajas</b> es la misma con todos sanos.</p><p>En «Duela contra la casa», cada punto de la línea horizontal es un valor: mientras más separados el verde y el amarillo, más difiere Duela de la casa.</p><p>En <b>Simulador</b>, toca un jugador para ver cuánto cambia el marcador sin él.</p><p>El rango indica dónde caería el marcador de cada equipo aproximadamente dos de cada tres veces.</p><p>Es experimental: no hay ventaja demostrada contra las casas.</p></div></section>
+<section id="guia" hidden><div class="panel"><h3>Antes de usar un pick</h3><p>El porcentaje es una estimación, no una ventaja comprobada: no hay picks seguros. Confirma que tu casa ofrezca la línea y que el jugador vaya a jugar.</p><p>Combinar baja la probabilidad de ganar todo. Picks del mismo jugador o del mismo partido pueden depender entre sí.</p><p>En "Lo mejor" salen las 4 con más apoyo de cada sección (máximo 2 por partido). Ahí no salen líneas que casi no pagan (menos de 1.08 aprox. en alta y de 1.34 en oportunidad); entre las demás decide el contexto junto con la probabilidad.</p></div><div class="panel"><h3>Cómo leer la página</h3><p><b>Casa</b> es la línea publicada; sus puntos por equipo se deducen del total y el spread. <b>Duela</b> es la proyección con las bajas de hoy. <b>Sin bajas</b> es la misma con todos sanos.</p><p>En «Duela contra la casa», cada punto de la línea horizontal es un valor: mientras más separados el verde y el amarillo, más difiere Duela de la casa.</p><p>En <b>Simulador</b>, toca un jugador para ver cuánto cambia el marcador sin él.</p><p>El rango indica dónde caería el marcador de cada equipo aproximadamente dos de cada tres veces.</p><p>Es experimental: no hay ventaja demostrada contra las casas.</p></div></section>
 <footer>Duela · experimental, no garantiza resultados</footer>
 </main>
 <script>
@@ -514,7 +514,7 @@ const APOYO={fuerte:"<i class='pt ok'></i>apoyo fuerte",media:"<i class='pt avis
 // Alta probabilidad: en capturas reales las casas pagaron como si fuera ~9.5 puntos más probable. Las demás coinciden con momio_min.
 // Capturas del 29-dic: en los que no son de alta, momio x probabilidad quedó cerca de 0.94
 const momioMedio=p=>Math.max(1.01,.94/p);
-const momioAprox=c=>c.seccion==="alta"?Math.max(1.01,1/Math.min(.99,c.p+.095)):momioMedio(c.p);
+const momioAprox=c=>c.seccion==="alta"&&c.p>=.81?Math.max(1.01,1/Math.min(.99,c.p+.095)):momioMedio(c.p);
 const partidoDe=eq=>{const p=(datos.partidos||[]).find(p=>p.visita===eq||p.local===eq);return p?`${p.visita} @ ${p.local}`:""};
 const porQue=x=>`${x.favor.map(t=>`<p><i class='pt ok'></i>${esc(t)}</p>`).join("")||"<p>Sin argumentos claros a favor.</p>"}${x.contra.map(t=>`<p><i class='pt aviso'></i>${esc(t)}</p>`).join("")}${(x.datos||[]).map(t=>`<p class="rango"><i class="pt"></i>${esc(t)} (solo dato)</p>`).join("")}`;
 const CORTO={total:"Total",spread:"Spread",equipo:"Por equipo",periodo:"Mitades",jugador:"Jugadores"};
@@ -637,7 +637,7 @@ function barras(u,c){
 }
 function vistazo(p){
  if(p.estado!=="pre")return "";
- const x=[],mejor=p.picks&&p.picks.lista.filter(c=>c.seccion==="alta"&&!c.contradice&&c.calidad!=="C").sort((a,b)=>b.p-a.p)[0];
+ const x=[],mejor=(p.recomienda||[]).find(c=>c.tipo==="jugador"&&c.seccion==="alta");
  if(mejor)x.push(`<span><small>Mejor pick</small> <b>${esc(mejor.jugador)} ${mejor.lado} de ${mejor.linea} ${MER[mejor.mercado].toLowerCase()}</b> ${Math.round(mejor.p*100)}%</span>`);
  const fuera=Object.entries(p.bajas||{}).flatMap(([e,l])=>l.filter(j=>/out/i.test(j.estado)).map(j=>`${esc(j.jugador)} (${esc(e)})`));
  if(fuera.length)x.push(`<span><small>No juegan</small> ${fuera.slice(0,4).join(", ")}${fuera.length>4?` y ${fuera.length-4} más`:""}</span>`);
