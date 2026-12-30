@@ -453,3 +453,5 @@
 - 29-dic: Lo mejor agrupado (Jugadores/Partido/Mitades), un solo cuadro de parlay, cuenta regresiva en partidos y color de equipo en tarjetas.
 - 29-dic: NHL, parlay de goles por equipo (2 a 4, uno por partido, momio desde ~1.25; total de partido fuera por apagado). Rechazado: ledger/registro/tickets o app de seguimiento personal.
 - 30-dic: Probar_argumentos.cmd ahora también mide "rival por posición" y triples (dijo/pasó). Falta correrlo con datos reales; sin cambios en la página hasta ver datos\resultado_argumentos.txt.
+- 30-dic: "Con él / Sin él" (sports/nba/sin_el.py): en Partidos > Equipos y en "Por qué" del heredero. Solo informa.
+- 30-dic: con el resultado real de Probar_argumentos, en "Lo mejor" solo pesan bajas, historial reciente y rival a su posición (sports/nba/posicion.py); el resto es "solo dato". Triples "más" 55-75%: -3.7 puntos.

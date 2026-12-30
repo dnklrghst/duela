@@ -230,6 +230,9 @@ main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidde
 .falta{display:block;font-style:normal;font-size:.68rem;font-weight:600;color:var(--acento)}
 .tira button.ya{opacity:.5}.tira button.ya .falta{color:var(--suave)}
 .boleto .seg{margin-top:8px}
+.conSin{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.conSin>div{border:1px solid var(--linea);border-radius:14px;padding:8px}.conSin .sin{border-color:var(--otro)}
+.conSin small,.conSin span{display:block;color:var(--suave);font-size:.75rem}.conSin b{font-size:1.6rem}
+.hered{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--linea);padding:8px 0}.hered small{display:block;color:var(--suave)}.hered>b{color:var(--ok);font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -470,6 +473,7 @@ function tarjeta(p){
  let bajas="";
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)bajas+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;
+ bajas+=panelSinEl(p);
  if(q&&q.quinteto)bajas+=`<details><summary>Quinteto estimado</summary>${[v,h].map(e=>`<div class="cinco" style="--eq:${eq(e)[1]}">${(q.quinteto[e]||[]).map(j=>`<div><i>${esc(iniciales(j))}</i>${esc(j.split(" ").slice(1).join(" ")||j)}</div>`).join("")}</div>`).join("")}</details>`;
  const n=Object.values(p.bajas||{}).reduce((a,x)=>a+x.length,0);
  bajas+=`<details><summary>Lesiones (${n})</summary>${Object.entries(p.bajas||{}).map(([e,x])=>`<p>${badge(e)}<br>${x.map(j=>`<span class="ficha ${/out/i.test(j.estado)?"out":"duda"}">${esc(j.jugador)} · ${esc(j.estado)}</span>`).join("")||"sin bajas reportadas"}</p>`).join("")}</details>`;
@@ -523,7 +527,7 @@ const APOYO={fuerte:"<i class='pt ok'></i>apoyo fuerte",media:"<i class='pt avis
 const momioMedio=p=>Math.max(1.01,.94/p);
 const momioAprox=c=>c.seccion==="alta"&&c.p>=.81?Math.max(1.01,1/Math.min(.99,c.p+.095)):momioMedio(c.p);
 const partidoDe=eq=>{const p=(datos.partidos||[]).find(p=>p.visita===eq||p.local===eq);return p?`${p.visita} @ ${p.local}`:""};
-const porQue=x=>`${x.favor.map(t=>`<p><i class='pt ok'></i>${esc(t)}</p>`).join("")||"<p>Sin argumentos claros a favor.</p>"}${x.contra.map(t=>`<p><i class='pt aviso'></i>${esc(t)}</p>`).join("")}${(x.datos||[]).map(t=>`<p class="rango"><i class="pt"></i>${esc(t)} (solo dato)</p>`).join("")}`;
+const porQue=x=>`${x.tipo==="jugador"&&datoSinEl(x.jugador)?`<p><i class="pt"></i>${esc(datoSinEl(x.jugador))}</p>`:""}${x.favor.map(t=>`<p><i class='pt ok'></i>${esc(t)}</p>`).join("")||"<p>Sin argumentos claros a favor.</p>"}${x.contra.map(t=>`<p><i class='pt aviso'></i>${esc(t)}</p>`).join("")}${(x.datos||[]).map(t=>`<p class="rango"><i class="pt"></i>${esc(t)} (solo dato)</p>`).join("")}`;
 const CORTO={total:"Total",spread:"Spread",equipo:"Por equipo",periodo:"Mitades",jugador:"Jugadores"};
 let secReco="";
 const chipsReco=()=>`<div class="tipos">${[["","Todo"],...Object.entries(CORTO)].map(([k,t])=>`<button data-sec="${k}" aria-pressed="${k===secReco}">${t}</button>`).join("")}</div>`;
@@ -628,6 +632,18 @@ function liga(a,b){
  return SUELTOS[t].includes([a.mercado,b.mercado].sort().join("|"))?null:t;
 }
 const corto=c=>`${c.lado} de ${c.linea} ${MER[c.mercado]}`;
+// Con él / sin él (solo informa: no cambia ningún porcentaje)
+function panelSinEl(p){
+ const l=p.sin_el||[];if(!l.length)return "";
+ const n1=x=>(+x).toFixed(1),rec=(t,r,c)=>`<div class="${c}"><small>${t}</small><b>${r.g}-${r.p}</b><span>${n1(r.favor)} a favor<br>${n1(r.contra)} en contra</span></div>`;
+ const quien=(t,xs)=>xs.length?`<h4>${t}</h4>${xs.map(h=>`<div class="hered"><div><b>${esc(h.jugador)}</b><small>${n1(h.con)} → ${n1(h.sin)} · ${h.n} partidos sin él</small></div><b>+${n1(h.sin-h.con)}</b></div>`).join("")}`:"";
+ return l.map(x=>`<div class="panel"><h3>${badge(x.equipo)} Sin ${esc(x.jugador)}</h3><div class="conSin">${rec("Con él",x.con,"")}${rec("Sin él",x.sin,"sin")}</div>${quien("Quién tira más sin él",x.tiros)}${quien("Quién asiste más sin él",x.asist)}<p class="rango">Esta temporada. También influyen los rivales y otras bajas.</p></div>`).join("");
+}
+function datoSinEl(jugador){
+ const sale=[];
+ (datos.partidos||[]).forEach(p=>(p.sin_el||[]).forEach(x=>[["tiros",x.tiros],["asistencias",x.asist]].forEach(([que,l])=>l.filter(h=>h.jugador===jugador).forEach(h=>sale.push(`Sin ${x.jugador}: ${h.sin.toFixed(1)} ${que} por partido (con él ${h.con.toFixed(1)}).`)))));
+ return sale.join(" ");
+}
 function ligasDe(c,lista){
  return [["junto","Va junto con"],["contra","Se estorba con"]].map(([t,titulo])=>{
   const xs=[...new Set(lista.filter(o=>liga(c,o)===t).map(corto))];
@@ -662,7 +678,7 @@ function tarjetaPick(c,lista){
  ${grafica(c)||(puntos?`<div class="puntos">${puntos}</div>`:"")}
 
  ${c.contradice?'<div class="chips"><em><i class="pt aviso"></i>no coincide con su historial</em></div>':""}
- <details class="porque"><summary>Por qué · calidad ${c.calidad}</summary><div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}</div><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.${h[1]?` Cumplió ${h[0]} de ${h[1]} partidos.`:""}</small>${ligasDe(c,lista)}</details></article>`;
+ <details class="porque"><summary>Por qué · calidad ${c.calidad}</summary><div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}</div><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.${h[1]?` Cumplió ${h[0]} de ${h[1]} partidos.`:""}</small>${datoSinEl(c.jugador)?`<small> ${esc(datoSinEl(c.jugador))}</small>`:""}${ligasDe(c,lista)}</details></article>`;
 }
 const rejilla=(l,todas)=>l.length?`<div class="pks">${l.map(c=>tarjetaPick(c,todas)).join("")}</div>`:'<p class="nota">Ninguno pasa el filtro.</p>';
 function bloquePicks(p){

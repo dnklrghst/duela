@@ -341,6 +341,9 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                     d = (ajustes or {}).get(k)  # corrección aprendida de picks ya calificados
                     if d:
                         p = aprendizaje.ajustar(p, d)
+                    # prueba 30-dic-2026: en "más de" triples prometía 58.9% y pasaba 55.2% (558 casos)
+                    if k == "tri" and cd["lado"] == "más" and 0.55 <= p < 0.75:
+                        p -= 0.037
                     mo = momio_minimo(p, cfg)
                     seccion = "alta" if cfg["alta_min"] <= p <= cfg["alta_max"] else "oportunidad" if mo > 1.30 else None
                     if not seccion or (seccion == "alta" and q == "C"):

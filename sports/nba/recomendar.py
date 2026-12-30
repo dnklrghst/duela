@@ -325,10 +325,10 @@ def candidatos_reco(fila, picks, seccion, cfg):
             continue
         curva = curvas.get((c["jugador"], c["mercado"]))
         for x in opciones_linea(c, curva, (bajo, alto)):
-            puntaje, favor, contra = evaluar_jugador(x, minutos.get(x["jugador"]), margen)
+            puntaje, favor, contra, datos = evaluar_jugador(x, minutos.get(x["jugador"]), margen)
             if curva:
                 puntaje -= (1 - cfg["peso_prob"]) * (x["p"] - (bajo + alto) / 2)
-            salida.append((puntaje, x, favor, contra))
+            salida.append((puntaje, x, favor, contra, datos))
     return salida
 
 
@@ -343,7 +343,7 @@ def parlays(filas, piernas=4, cfg=None):
             if fila.get("estado", "pre") != "pre":
                 continue
             juego = "%s @ %s" % (fila.get("visita"), fila.get("local"))
-            for puntaje, c, _, _ in candidatos_reco(fila, fila.get("picks") or {}, seccion, cfg):
+            for puntaje, c, *_ in candidatos_reco(fila, fila.get("picks") or {}, seccion, cfg):
                 if c.get("calidad") == "C" or c.get("contradice"):
                     continue
                 texto = "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]])
@@ -365,38 +365,41 @@ def parlays(filas, piernas=4, cfg=None):
 
 
 def evaluar_jugador(c, minutos, margen):
-    """(puntaje, a favor, en contra) de un pick ya filtrado por el análisis numérico."""
-    favor, contra, puntaje = [], [], c["p"]
+    """(puntaje, a favor, en contra, solo datos) de un pick ya filtrado por el análisis numérico.
+
+    Solo pesan los argumentos que ayudaron en la prueba con datos reales (30-dic-2026): bajas (+6.2), historial
+    reciente (+1.8) y rival a su posición (+2.1). Lo demás se muestra como dato."""
+    favor, contra, datos, puntaje = [], [], [], c["p"]
+    mas = c["lado"] == "más"
     k, n = (c.get("historial") or [0, 0])[:2]
     if n >= 8:
         puntaje += 0.15 * (k / n - c["p"])
         (favor if k / n >= c["p"] - 0.03 else contra).append("Cumplió %d de sus últimos %d" % (k, n))
+    if str(c.get("causa") or "").startswith("baja"):
+        puntaje += 0.03 if mas else -0.03
+        (favor if mas else contra).append(c["causa"][0].upper() + c["causa"][1:])
+    pos = c.get("rival_pos")
+    if pos is not None and abs(pos) >= 5:
+        ayuda = (pos > 0) == mas
+        puntaje += 0.01 if ayuda else -0.01
+        (favor if ayuda else contra).append("A su posición, el rival permite %+d%% en %s" % (pos, NOMBRE[c["mercado"]]))
     rival = c.get("rival")
     if rival is not None and abs(rival) >= 3:
-        ayuda = (rival > 0) == (c["lado"] == "más")
-        puntaje += 0.03 if ayuda else -0.03
-        (favor if ayuda else contra).append("El rival permite %+d%% en %s" % (rival, NOMBRE[c["mercado"]]))
-    if str(c.get("causa") or "").startswith("baja"):
-        puntaje += 0.02 if c["lado"] == "más" else -0.02
-        (favor if c["lado"] == "más" else contra).append(c["causa"][0].upper() + c["causa"][1:])
+        datos.append("En general, el rival permite %+d%% en %s" % (rival, NOMBRE[c["mercado"]]))
     if minutos and c.get("necesita_min") is not None:
-        texto = "Se le proyectan %.0f min y la línea equivale a ~%d" % (minutos, c["necesita_min"])
-        (favor if (minutos >= c["necesita_min"]) == (c["lado"] == "más") else contra).append(texto)
-    if abs(margen) >= 13 and minutos and minutos >= 30 and c["lado"] == "más":
-        puntaje -= 0.03
-        contra.append("Posible paliza: los titulares pueden descansar")
+        datos.append("Se le proyectan %.0f min y la línea equivale a ~%d" % (minutos, c["necesita_min"]))
+    if abs(margen) >= 13 and minutos and minutos >= 30 and mas:
+        datos.append("Posible paliza: los titulares pueden descansar")
     if c.get("calidad") == "A":
-        puntaje += 0.02
-        favor.append("Minutos estables y muestra amplia")
+        datos.append("Minutos estables y muestra amplia")
     elif c.get("razon"):
-        contra.append(c["razon"][0].upper() + c["razon"][1:])
-    if c.get("preliminar"):
+        datos.append(c["razon"][0].upper() + c["razon"][1:])
+    if c.get("preliminar"):  # no se probó: es disponibilidad, no estadística
         puntaje -= 0.04
         contra.append("Falta confirmar quién juega")
     if c.get("contradice"):
-        puntaje -= 0.08
-        contra.append("Su historial no coincide con la probabilidad")
-    return puntaje, favor, contra
+        datos.append("Su historial no coincide con la probabilidad")
+    return puntaje, favor, contra, datos
 
 
 def jugadores(fila, picks, cfg):
@@ -405,15 +408,15 @@ def jugadores(fila, picks, cfg):
         mejores = candidatos_reco(fila, picks, seccion, cfg)
         if not mejores:
             continue
-        puntaje, c, favor, contra = max(mejores, key=lambda x: x[0])
+        puntaje, c, favor, contra, datos = max(mejores, key=lambda x: x[0])
         fuerza = len(favor) - len(contra)
         salida.append({"seccion": seccion, "tipo": "jugador", "equipo": c["equipo"], "jugador": c["jugador"],
                        "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "p": c["p"],
                        "momio_min": c["momio_min"], "puntaje": round(puntaje, 3),
                        "de": len({(x[1]["jugador"], x[1]["mercado"]) for x in mejores}),
                        "texto": "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]]),
-                       "favor": favor, "contra": contra, "fuerza": fuerza,
-                       "nivel": "fuerte" if fuerza >= 3 else "media" if fuerza >= 1 else "floja"})
+                       "favor": favor, "contra": contra, "datos": datos, "fuerza": fuerza,
+                       "nivel": "fuerte" if fuerza >= 2 else "media" if fuerza >= 1 else "floja"})
     return salida
 
 

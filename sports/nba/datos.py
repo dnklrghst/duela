@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from core.fuentes import ErrorFuente
-from sports.nba import aprendizaje, contexto, equipos, estimado, oficial, periodos, picks, recomendar, ventaja
+from sports.nba import aprendizaje, contexto, equipos, estimado, oficial, periodos, picks, recomendar, ventaja, sin_el, posicion
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/"
 CDN = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -569,6 +569,15 @@ def actualizar(raiz, consulta, cfg, ahora, previo, hablar=lambda m: None, bajar_
                 fila["estimado"] = calculo.partido(fila["local"], fila["visita"])
         except Exception as e:
             avisos.append("Sin estimado de equipos: " + str(e)[:100])
+        try:  # rival por posición: un argumento más, nunca detiene la actualización
+            posicion.anotar(db, picks.historial(db, jornada), partidos_pag, jornada)
+        except Exception as e:
+            avisos.append("Sin rival por posición: " + str(e)[:100])
+        try:  # con él / sin él: solo se muestra, nunca detiene la actualización
+            for fila in partidos_pag:
+                fila["sin_el"] = sin_el.partido(db, fila, temporada_de(jornada))
+        except Exception as e:
+            avisos.append("Sin datos de con él / sin él: " + str(e)[:100])
         try:  # las recomendaciones nunca detienen la actualización
             db.executescript(recomendar.ESQUEMA)
             for p, fila in zip(partidos, partidos_pag):

@@ -6,7 +6,6 @@ Jugadores: se compara cuánto acertaron contra lo que Duela decía, con el argum
 Equipos: no hay líneas viejas guardadas, así que se compara contra la proyección de Duela. Un argumento que ni
 así suma nada es adorno; uno que ayuda es prometedor, pero no está probado contra la línea de la casa."""
 import sys
-from bisect import bisect_left
 from datetime import date
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from core import util  # noqa: E402
 from herramientas import calibrar_picks  # noqa: E402
 from sports.nba import datos, equipos, picks  # noqa: E402
 from sports.nba import modelo as m  # noqa: E402
+from sports.nba.posicion import CAMBIO_POS, por_posicion  # noqa: E402
 from sports.nba.proyeccion import PARAMETROS  # noqa: E402
 
 MINIMO = 200  # con menos casos no se opina
@@ -62,55 +62,6 @@ def veredicto(casos, bajo, mitades, neutro):
     if all(x <= neutro for x in mitades):
         return "NO SUMA"
     return "NO SE SABE"
-
-
-GRUPO_PARTIDOS = 25  # partidos del rival que cuentan para lo que permite a una posición
-CAMBIO_POS = 0.05     # menos de 5% contra la liga no es argumento
-
-
-def por_posicion(hist, posiciones):
-    """función(rival, id, mercado, dia) -> % (como fracción) que ese rival permite a la posición del jugador frente
-    a la liga, usando solo partidos anteriores. None si no se sabe la posición o hay poca muestra."""
-    crudo = {}
-    for j, filas in hist.items():
-        g = posiciones.get(j)
-        if not g:
-            continue
-        for f in filas:
-            x = crudo.setdefault((f["rival"], g), {}).setdefault(f["dia"], np.zeros(6))
-            x += [f["pts"], f["reb"], f["ast"], f["tri"], f["min"], 1]
-    series, liga = {}, {}
-    for (rival, g), dias in crudo.items():
-        orden = sorted(dias)
-        series[rival, g] = (orden, np.cumsum([dias[d] for d in orden], axis=0))
-        for d in orden:
-            liga.setdefault(g, {}).setdefault(d, np.zeros(6))
-            liga[g][d] = liga[g][d] + dias[d]
-    for g, dias in liga.items():
-        orden = sorted(dias)
-        liga[g] = (orden, np.cumsum([dias[d] for d in orden], axis=0))
-    columnas = {"pts": 0, "reb": 1, "ast": 2, "tri": 3}
-
-    def ultimos(serie, dia, cuantos):
-        orden, suma = serie
-        i = bisect_left(orden, dia)
-        if i < 10:
-            return None
-        return suma[i - 1] - (suma[i - 1 - cuantos] if i > cuantos else 0)
-
-    def factor(rival, j, mercado, dia):
-        g = posiciones.get(j)
-        if not g or (rival, g) not in series:
-            return None
-        a = ultimos(series[rival, g], dia, GRUPO_PARTIDOS)
-        b = ultimos(liga[g], dia, GRUPO_PARTIDOS * 15)
-        if a is None or b is None or not a[4] or not b[4]:
-            return None
-        cols = [columnas[s] for s in picks.MERCADOS[mercado]]
-        base = sum(b[i] for i in cols) / b[4]
-        return float(sum(a[i] for i in cols) / a[4] / base - 1) if base else None
-
-    return factor
 
 
 def argumentos_jugador(cfg, margen, c, posicion=None):
