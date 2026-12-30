@@ -225,6 +225,8 @@ LINEAS_CASA = {"total": (6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5), "equipo": 
 COSA = {"goles": "goles", "esq": "córners"}
 # Simulando el parlay 2023-26, los "más de" córners salían unos 3 puntos inflados (dijo 74, pasó 71)
 AJUSTE_MAS_CORNERS = 0.03
+# Ligas donde la casa no abre córners: no entran al parlay. Vacía la lista cuando vuelvan.
+SIN_CORNERS_EN_PARLAY = ("ENG2",)
 
 
 def respaldo(dist, tipo):
@@ -242,7 +244,7 @@ def piernas_de(p, liga, correcciones):
         return []
     salida = []
     for que, campo, pre in (("goles", "dg", ""), ("esq", "de", "esq ")):
-        if not p.get(campo) or (que == "esq" and liga.get("aviso")):
+        if not p.get(campo) or (que == "esq" and (liga.get("aviso") or p["liga"] in SIN_CORNERS_EN_PARLAY)):
             continue
         for quien in ("total", "local", "visita"):
             tipo = "total" if quien == "total" else "equipo"
