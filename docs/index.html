@@ -735,7 +735,8 @@ const cuota=p=>Math.max(1.01,PAGA_PROMO/p);
 function candidatosGen(){
  const sale=[],usa=f=>gen.fuente===f||gen.fuente==="ambos",dirs=gen.dir?[gen.dir]:["más","menos"];
  (datos.partidos||[]).forEach(p=>{
-  if(p.estado!=="pre")return;const partido=`${p.visita} @ ${p.local}`;
+  // el estado es de la última actualización: también se revisa la hora de inicio
+  if(p.estado!=="pre"||falta(p.inicio)==="ya empezó")return;const partido=`${p.visita} @ ${p.local}`;
   if(usa("partido"))(p.escalera||[]).forEach(x=>{
    if(!gen.mercados.includes(x.tipo)||(x.tipo!=="spread"&&gen.dir&&x.lado!==gen.dir))return;
    const m=cuota(x.p);if(m<gen.min-1e-9)return;

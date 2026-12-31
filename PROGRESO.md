@@ -460,3 +460,4 @@
 - Parlay del día en NHL y soccer (core/parlay.py): máx 4, uno por partido, se guarda antes y se califica en Rendimiento. NHL: goles por equipo; soccer: goles y córners activos.
 - Parlay: piso NHL 1.30, soccer 1.25; córners en la mejor línea (no miserias) con nota de hacia dónde ir en la pareja.
 - Soccer (30-dic): pestaña "Lo mejor" del día. Parlay simulado 2023-26 (734 días): picks dijo 74 / pasó 72.5, parlay 33/32; córners "más" -3 puntos. Córners de Championship fuera del parlay (la casa no los abre).
+- Generador NBA ya no usa partidos empezados. Nuevo Probar_parlays.cmd (herramientas/probar_parlays.py): arma los parlays NBA/NHL de días pasados. Falta correrlo con datos reales.
