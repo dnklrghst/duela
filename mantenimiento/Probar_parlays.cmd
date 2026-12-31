@@ -2,7 +2,7 @@
 setlocal
 chcp 65001 >nul
 set PYTHONUTF8=1
-cd /d "%~dp0"
+cd /d "%~dp0.."
 set "PY="
 where py >nul 2>&1 && set "PY=py -3"
 if not defined PY where python >nul 2>&1 && set "PY=python"
