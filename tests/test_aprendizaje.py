@@ -80,7 +80,8 @@ class Aprendizaje(unittest.TestCase):
         antes, despues = picks.partido(*args), picks.partido(*args, ajustes={k: -0.5 for k in a.PARTES})
         self.assertTrue(despues["lista"])
         self.assertTrue(all(c["p"] < c["p_modelo"] for c in despues["lista"]))
-        self.assertTrue(all(c["p"] == c["p_modelo"] for c in antes["lista"]))
+        self.assertTrue(all(abs(c["p"] - c["p_modelo"] - c["subida"]) < 0.0011 for c in antes["lista"]))
+        self.assertTrue(all(c["subida"] == 0 for c in despues["lista"]))  # nunca las dos a la vez
 
 
 if __name__ == "__main__":

@@ -179,7 +179,7 @@ main.en-soc>nav,main.en-soc>#cabeza,main.en-soc>section{display:none}
 h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .verap{display:block;width:100%;border:1px solid var(--linea);border-radius:12px;padding:8px;margin:0 0 12px;background:var(--panel2);font-weight:600;font-size:.82rem}
 #soccer table.ap td,#soccer table.ap th{white-space:normal;padding-left:2px;padding-right:2px}#soccer table.ap td:first-child,#soccer table.ap th:first-child{text-align:left;width:52%}#soccer table.ap small{display:block}
-#soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}#soccer nav{gap:1px;overflow-x:auto;padding-left:3px;padding-right:3px}#soccer nav button{font-size:.57rem;letter-spacing:-.01em;padding-left:1px;padding-right:1px;flex:1 0 auto}
+#soccer table.jug th,#soccer table.jug td{font-size:.74rem}#soccer table.jug td:first-child,#soccer table.jug th:first-child{width:40%}
 .tipos{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}.tipos button{flex:none;border:1px solid var(--linea);border-radius:99px;padding:7px 12px;background:var(--panel);font-weight:600;font-size:.8rem}.tipos button[aria-pressed=true]{background:var(--acento);color:var(--fondo)}.forzar{display:block;width:100%;border:1px dashed var(--linea);border-radius:12px;padding:9px;margin-bottom:12px;background:var(--panel2);font-weight:700}.reco{border-top:1px solid var(--linea);padding:10px 0}.reco .rl{display:flex;justify-content:space-between;gap:10px;margin:4px 0}.reco .rl span{font-weight:700}.reco details{margin:6px 0 0;padding:6px 10px}.sem{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.sem i{font-style:normal}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:14px}
 .rc{border:1px solid var(--linea);background:var(--panel);border-radius:16px;padding:12px}
@@ -203,6 +203,7 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .lec{border-top:1px solid var(--linea);padding:10px 0 4px}.lec-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.lec-cab small{display:block;color:var(--suave,inherit);opacity:.7;font-size:.75rem}.lec-cab b{white-space:nowrap}.lec-cab .lec-lado{text-align:right}.lec-cab b.l-mas{color:var(--ok)}.lec-cab b.l-menos{color:var(--acento)}
 .mejor{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:none;border:0;border-top:1px solid var(--linea);color:var(--texto);padding:10px 0;font:inherit;cursor:pointer}.mejor small{display:block;opacity:.7;font-size:.75rem}.mejor>b{color:var(--acento)}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
+.seg.sub button{font-size:.74rem;padding:9px 0}
 @media(max-width:700px){
  main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
  body{padding-bottom:88px}body:has(main.en-nfl),body:has(main.en-nhl),body:has(main.en-soc){padding-bottom:0}
@@ -527,7 +528,9 @@ const APOYO={fuerte:"<i class='pt ok'></i>apoyo fuerte",media:"<i class='pt avis
 // Alta probabilidad: en capturas reales las casas pagaron como si fuera ~9.5 puntos más probable. Las demás coinciden con momio_min.
 // Capturas del 29-dic: en los que no son de alta, momio x probabilidad quedó cerca de 0.94
 const momioMedio=p=>Math.max(1.01,.94/p);
-const momioAprox=c=>c.seccion==="alta"&&c.p>=.81?Math.max(1.01,1/Math.min(.99,c.p+.095)):momioMedio(c.p);
+// la subida corrige lo que Duela se quedaba corta: el momio se calcula sin ella, porque la casa no cambió
+const momioAprox=c=>{const q=c.p-(c.subida||0);return c.seccion==="alta"&&q>=.81?Math.max(1.01,1/Math.min(.99,q+.095)):momioMedio(q)};
+const subida=(q,k,x)=>{const s=x&&x.subida;return s&&k!=="tri"&&q>=s[0]&&q<=s[2]?Math.min(s[2],q+s[1]):q};
 const partidoDe=eq=>{const p=(datos.partidos||[]).find(p=>p.visita===eq||p.local===eq);return p?`${p.visita} @ ${p.local}`:""};
 const porQue=x=>`${x.tipo==="jugador"&&datoSinEl(x.jugador)?`<p><i class="pt"></i>${esc(datoSinEl(x.jugador))}</p>`:""}${x.favor.map(t=>`<p><i class='pt ok'></i>${esc(t)}</p>`).join("")||"<p>Sin argumentos claros a favor.</p>"}${x.contra.map(t=>`<p><i class='pt aviso'></i>${esc(t)}</p>`).join("")}${(x.datos||[]).map(t=>`<p class="rango"><i class="pt"></i>${esc(t)} (solo dato)</p>`).join("")}`;
 const CORTO={total:"Total",spread:"Spread",equipo:"Por equipo",periodo:"Mitades",jugador:"Jugadores"};
@@ -710,10 +713,11 @@ function vistaBusca(){
  if(!xs.length)return falta||'<p class="nota">No encontré a nadie con ese nombre en los partidos por jugar.</p>';
  const lista=ps.flatMap(p=>p.picks?p.picks.lista:[]);
  return falta+xs.slice(0,4).map(j=>{
+  const suyo=ps.find(p=>p.picks&&p.picks.jugadores.includes(j)).picks;
   const suyos=lista.filter(c=>c.jugador===j.jugador&&c.equipo===j.equipo);
   const filas=Object.keys(MER).map(k=>{const c=j.curvas[k];if(!c||!c.u.length)return "";
    const u=c.u.slice(-10).sort((a,b)=>a-b),n=u.length,L=Math.floor((u[Math.floor((n-1)/2)]+u[Math.floor(n/2)])/2)+.5,p=prob(c,L,"más").p,lado=p>=.5?"más":"menos",q=lado==="más"?p:prob(c,L,"menos").p;
-   return `<div class="pata"><div><b>${MER[k]}: ${lado} de ${L}</b><small>Momio aprox. ${momioMedio(q).toFixed(2)}</small></div><div style="text-align:right"><b>${Math.round(q*100)}%</b></div></div>`}).join("");
+   return `<div class="pata"><div><b>${MER[k]}: ${lado} de ${L}</b><small>Momio aprox. ${momioMedio(q).toFixed(2)}</small></div><div style="text-align:right"><b>${Math.round(subida(q,k,suyo)*100)}%</b></div></div>`}).join("");
   return `<h3>${badge(j.equipo)} ${esc(j.jugador)} <small class="rango">${esc(partidoDe(j.equipo))} · ${j.min} min proyectados · calidad ${j.calidad}</small></h3>${suyos.length?rejilla(suyos,lista):'<p class="nota">Ningún pick suyo pasa los filtros de Duela.</p>'}<details><summary>Proyección en todos los mercados</summary>${filas}<p class="rango">Línea estimada cerca de su mediana reciente. No pasa los filtros de Duela.</p></details>`;
  }).join("")+(xs.length>4?`<p class="rango">Hay ${xs.length} coincidencias; escribe más del nombre.</p>`:"");
 }
@@ -754,7 +758,7 @@ function candidatosGen(){
      if(!mejor||mejor.q<.6*Math.min(1,PAGA_PROMO/gen.min))return;
      const v=c.u.filter(a=>a!==mejor.L),ok=v.filter(a=>lado==="más"?a>mejor.L:a<mejor.L).length;
      const apoyo=p.picks.lista.some(x=>x.jugador===j.jugador&&x.mercado===k&&x.lado===lado);
-     sale.push({partido,texto:`${j.jugador} ${lado==="más"?`${mejor.L+.5}+`:`menos de ${mejor.L}`} ${MER[k].toLowerCase()}`,p:mejor.q,momio:cuota(mejor.q),apoyo,quien:j.jugador,
+     sale.push({partido,texto:`${j.jugador} ${lado==="más"?`${mejor.L+.5}+`:`menos de ${mejor.L}`} ${MER[k].toLowerCase()}`,p:subida(mejor.q,k,p.picks),momio:cuota(mejor.q),apoyo,quien:j.jugador,
       j:{jugador:j.jugador,equipo:j.equipo,mercado:k,lado,linea:mejor.L},cumple:`${ok} de ${v.length}`,calidad:j.calidad,duda:j.preliminar,
       nota:(mejor.q+(ok+1)/(v.length+2))/2+(apoyo?.05:0)-(j.calidad==="C"?.1:0)-(j.preliminar?.03:0)});
     });
@@ -828,11 +832,11 @@ function revisar(){
  const x=(datos.partidos||[])[elegido]?.picks;if(!x||!$("cj"))return;
  const j=x.jugadores[+$("cj").value],c=j&&j.curvas[$("cm").value],L=parseFloat($("cL").value),lado=$("cl").value;
  const m=parseFloat($("cM").value);
- const um=c?c.s.map((v,i)=>{const linea=c.k+i+.5,q=prob(c,linea,lado).p;return{linea,q}}).filter(a=>a.q>=.3&&a.q<=.91):[];
+ const um=c?c.s.map((v,i)=>{const linea=c.k+i+.5,q=prob(c,linea,lado).p;return{linea,q:subida(q,$("cm").value,x)}}).filter(a=>a.q>=.3&&a.q<=.95):[];
  $("ref").innerHTML=um.length?`<p><small><b>Referencia</b> (${lado} de): ${um.map(a=>`${a.linea}: ${Math.round(a.q*100)}%, mín. ${((1+x.margen_momio)/a.q).toFixed(2)}`).join(" · ")}</small></p>`:"";
  if(!c){$("cr").textContent="Sin proyección para ese mercado.";return}
  if(!(L>=0)||!(m>1)||(L*2)%1){$("cr").textContent="Escribe la línea (entera o .5) y el momio exacto.";return}
- const {p,emp}=prob(c,L,lado),ev=p*m+emp-1,implicita=(1-emp)/m,cal=(j.cal[$("cm").value]||[]).includes(String(Math.floor(Math.min(p,.999)*10)*10));
+ const base=prob(c,L,lado),emp=base.emp,p=Math.min(1-emp,subida(base.p,$("cm").value,x)),ev=p*m+emp-1,implicita=(1-emp)/m,cal=(j.cal[$("cm").value]||[]).includes(String(Math.floor(Math.min(p,.999)*10)*10));
  const v=c.u.filter(a=>a!==L),k=v.filter(a=>lado==="más"?a>L:a<L).length,contra=v.length>=8&&Math.abs(k-v.length*p)>x.historial_z*Math.sqrt(v.length*p*(1-p));
  const nec=c.m>0?(Math.floor(L)+1)/(c.m/j.min):null,conTiros=/pts|tri|pra|pr|pa/.test($("cm").value)&&$("cm").value!=="ra";
  const veredicto=Math.abs(p-implicita)>x.error_posible?"Posible error: difiere demasiado del momio. No recomendado.":ev<x.margen_momio?"No conviene.":cal&&!contra&&!j.preliminar&&j.calidad!=="C"?"Recomendado.":contra?"Hay ventaja en papel, pero su historial no coincide: no recomendado.":"Hay ventaja en papel, pero es práctica: no recomendado todavía.";
@@ -934,7 +938,7 @@ try{const g=localStorage.getItem("duela_tema");if(g)document.documentElement.dat
 ver("partidos");cargar();setInterval(cargar,300000);setInterval(estado,30000);
 </script>
 <script src="nhl.js?v=10"></script>
-<script src="soccer.js?v=14"></script>
+<script src="soccer.js?v=15"></script>
 <script src="nfl.js?v=12"></script>
 </body>
 </html>

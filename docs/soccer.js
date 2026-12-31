@@ -85,7 +85,9 @@ const MITAD={goles:{total:2.5,equipo:1.5},esq:{total:9.5,equipo:4.5},tj:{total:4
 const NOMBRES={tres:"Ganador local (3 vías)",doble:"Local o empate (doble)","sin empate":"Empate no apuesta",handicap:"Hándicap ±1 y ±1.5",ambos:"Ambos anotan"};
 const COSA={goles:"goles",esq:"córners",tj:"tarjetas"},EJEMPLO={goles:"2.5",esq:"9.5",tj:"4.5"};
 
-let datos=null,falla="",liga=null,elegido=null,vista="mejor";
+let datos=null,falla="",liga=null,elegido=null,vista="mejor",seccion="goles";
+const SECCIONES=[["goles","Goles"],["esq","Córners"],["res","Resultado"],["mitades","Mitades"],["tarjetas","Tarjetas"]];
+const plegada=(que,titulo)=>`<details id="so-t-${que}"><summary>Todas las líneas de ${COSA[que]}</summary>${titulo}${botonApagados}</details>`;
 const borrador={};
 
 // Lo que se muestra de una línea: Duela si el mercado está activo; si no, el promedio de la liga
@@ -180,7 +182,7 @@ function capturaAp(j,q){
 }
 const APAGADO='<p class="rango">«Apagado»: Duela no le ganó a las comparaciones simples; el porcentaje en gris es el promedio de la liga.</p>';
 function vistaMitades(j){
- return encabezado(j)+[["1t","1ª mitad"],["2t","2ª mitad"]].map(([q,t])=>{
+ return [["1t","1ª mitad"],["2t","2ª mitad"]].map(([q,t])=>{
   if(!j[q])return `<div class="panel"><h3>${t}</h3><p>Esta liga no tiene marcadores al descanso suficientes.</p></div>`;
   const g=j[q].goles;
   return capturaAp(j,q)+`<div class="panel"><h3>${t}</h3><p class="rango">Goles esperados: ${esc(j.local)} ${n2(g[0])} · ${esc(j.visita)} ${n2(g[1])}.</p>${apuestasPorGrupo(j,q,filasResultado(j).concat(filasGoles(j)))}${APAGADO}</div>`}).join("");
@@ -188,7 +190,7 @@ function vistaMitades(j){
 function vistaTarjetas(j){
  if(!j.tj)return '<div class="panel">Sin datos de tarjetas para esta liga.</div>';
  const [a,b]=j.tj.esperadas;
- return `<div class="panel"><h3>Tarjetas esperadas</h3><p>${esc(j.local)} <b>${n1(a)}</b> · ${esc(j.visita)} <b>${n1(b)}</b> · total <b>${n1(a+b)}</b></p><p class="rango">Cada amarilla y cada roja cuentan 1. Revisa cómo las cuenta tu casa. No hay datos del árbitro.</p></div>`+captura(j,"tj")+`<div class="panel"><h3>Tarjetas</h3>${tabla(j,"tj")}</div>`;
+ return `<div class="panel"><h3>Tarjetas esperadas</h3><p>${esc(j.local)} <b>${n1(a)}</b> · ${esc(j.visita)} <b>${n1(b)}</b> · total <b>${n1(a+b)}</b></p><p class="rango">Cada amarilla y cada roja cuentan 1. Revisa cómo las cuenta tu casa. No hay datos del árbitro.</p></div>`+captura(j,"tj")+plegada("tj",tabla(j,"tj"));
 }
 const JSTAT=[["goles","Gol"],["asistencias","Asis"],["tiros","Tiros"],["puerta","A puerta"],["faltas","Faltas"]];
 const POS={POR:"Portero",DEF:"Defensa",MED:"Medio",DEL:"Delantero"};
@@ -216,7 +218,7 @@ const filasCand=(cab,filas)=>`<div class="scroll"><table class="tramos ap"><tr>$
 function candidatos(j,solo){
  if(empezo(j))return"";
  const lista=(j.cand||[]).filter(c=>!solo||c.que===solo);
- const motivos=(j.bloqueo||[]).filter(t=>!solo||t.includes(COSA[solo])||t.includes("historial")).map(t=>`<p class="nota">${esc(t)}</p>`).join("");
+ const motivos=(j.bloqueo||[]).filter(t=>!solo||t.includes(solo==="esq"?"esquinas":COSA[solo])||t.includes("historial")).map(t=>`<p class="nota">${esc(t)}</p>`).join("");
  const filas=lista.map(c=>[`${esc(nombre(j,c.quien))}<small>${c.lado==="mas"?"Más de":"Menos de"} ${c.linea} ${COSA[c.que]}</small>`,pc(c.p),c.desde.toFixed(2)]);
  return `<div class="panel"><h3>Candidatos</h3>${motivos}${filas.length?filasCand(["Apuesta","Duela","Desde"],filas)+SIN_LINEA:'<p class="rango">Ningún candidato cumple en este partido.</p>'}</div>`;
 }
@@ -263,10 +265,16 @@ function vistaJugadores(j){
   return `<div class="panel"><h3>${esc(nombre)}</h3>${aviso}${e.fuera.length?`<p class="rango">Fuera según la fuente: ${esc(e.fuera.join(", "))}.</p>`:""}<div class="scroll"><table class="tramos ap jug"><tr><th>Jugador</th>${JSTAT.map(([,t])=>`<th>${t}</th>`).join("")}</tr>${campo.map(x=>`<tr>${quien(x)}${JSTAT.map(([s])=>celda(x,s)).join("")}</tr>`).join("")}</table></div>${porteros.length?`<div class="scroll"><table class="tramos ap"><tr><th>Portero</th><th>Atajadas</th></tr>${porteros.map(x=>`<tr>${quien(x)}${celda(x,"atajadas")}</tr>`).join("")}</table></div>`:""}</div>`};
  return `<p class="rango">Lo que se espera de cada jugador <b>si juega</b>: un promedio, no una probabilidad. ${act.length?"":"Nada pasó el examen: se muestra su promedio reciente. "}No hay líneas de jugador para comparar.</p>`+quienNoJuega(j)+candidatosJugador(j)+capturaJug(j)+equipo("local")+equipo("visita");
 }
-function vistaPartido(j){
+function vistaGoles(j){
  const l=j.linea;
  const linea=l&&l.total!=null?`<div class="panel"><h3>Línea publicada</h3><p>Total de goles <b>${l.total}</b>${l.mas!=null?` · la línea le da ${pc(l.mas)} al «más de»`:""}</p><p class="rango">Guardada ${hace(horas(l.visto))}.</p></div>`:"";
- return encabezado(j)+linea+panelLectura(j,"goles")+candidatos(j)+capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+captura(j,"goles")+`<div class="panel"><h3>Goles</h3>${tabla(j,"goles")}</div>`;
+ return linea+panelLectura(j,"goles")+candidatos(j,"goles")+captura(j,"goles")+plegada("goles",tabla(j,"goles"));
+}
+const vistaResultado=j=>capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+botonApagados;
+// Todo lo de un partido en un solo lugar, separado por secciones
+function vistaPartido(j){
+ const cuerpo={goles:vistaGoles,esq:vistaEsquinas,res:vistaResultado,mitades:j=>vistaMitades(j)+botonApagados,tarjetas:vistaTarjetas}[seccion];
+ return encabezado(j,seccion==="esq"&&!!j.esq)+`<div class="seg sub" role="group" aria-label="Qué ver del partido">${SECCIONES.map(([k,t])=>`<button data-so="sec" data-k="${k}" aria-pressed="${k===seccion}">${t}</button>`).join("")}</div>`+cuerpo(j);
 }
 // La línea pareja (la que suele poner la casa): la más cercana a 50/50
 function lineaDe(j,que,quien){
@@ -314,14 +322,14 @@ function mejorDelDia(){
  }));
  const bloque=(que,titulo)=>{
   const lista=salida[que].sort((a,b)=>b.q-a.q).slice(0,6);
-  return `<div class="panel"><h3>${titulo}</h3>${lista.length?lista.map(x=>`<button class="mejor" data-so="ver" data-k="${esc(x.j.id)}" data-v="${que==="esq"?"esquinas":"partido"}"><span><b>${esc(x.quien==="total"?"Total":x.j[x.quien])} ${x.lado==="mas"?"más":"menos"} de ${x.l} ${COSA[que]}</b><small>${esc(x.j.local)} vs ${esc(x.j.visita)} · ${esc(fecha(x.j.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))} · vale si paga ${x.desde.toFixed(2)}</small></span><b>${pc(x.q)}</b></button>`).join(""):'<p class="rango">Nada con ventaja clara: todo está casi 50/50.</p>'}</div>`;
+  return `<div class="panel"><h3>${titulo}</h3>${lista.length?lista.map(x=>`<button class="mejor" data-so="ver" data-k="${esc(x.j.id)}" data-v="${que}"><span><b>${esc(x.quien==="total"?"Total":x.j[x.quien])} ${x.lado==="mas"?"más":"menos"} de ${x.l} ${COSA[que]}</b><small>${esc(x.j.local)} vs ${esc(x.j.visita)} · ${esc(fecha(x.j.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))} · vale si paga ${x.desde.toFixed(2)}</small></span><b>${pc(x.q)}</b></button>`).join(""):'<p class="rango">Nada con ventaja clara: todo está casi 50/50.</p>'}</div>`;
  };
  return `<h3>Lo mejor del ${esc(fecha(libres[0].inicio,{weekday:"long",day:"numeric",month:"long"}))}</h3>`+bloque("goles","Goles")+bloque("esq","Córners")+'<p class="rango">La línea es la más pareja según Duela; la de tu casa puede ser otra. Toca un pick para ver el partido.</p>';
 }
 function vistaEsquinas(j){
  if(!j.esq)return '<div class="panel">Sin datos de córners para esta liga.</div>';
  const a=datos.ligas[j.liga].aviso;
- return (a?`<p class="nota">${esc(a)}</p>`:"")+encabezado(j,true)+panelLectura(j,"esq")+candidatos(j,"esq")+captura(j,"esq")+`<div class="panel"><h3>Córners</h3>${tabla(j,"esq")}</div>`;
+ return (a?`<p class="nota">${esc(a)}</p>`:"")+panelLectura(j,"esq")+candidatos(j,"esq")+captura(j,"esq")+plegada("esq",tabla(j,"esq"));
 }
 function nombreCalificado(k){
  const p=/^(1t|2t|tj|esq) (.*)$/.exec(k),x=p?p[2]:k,antes={"1t":"1ª mitad","2t":"2ª mitad",tj:"Tarjetas",esq:"Córners"};
@@ -368,7 +376,7 @@ function vistaRendimiento(){
  +bloque("Goles",g.goles,datos.examen_goles)+bloque("Córners",g.esq,datos.examen_esq)+otros()
  +'<p class="rango">Examen con partidos de 2023 a 2026 que no se usaron para ajustar. «Equipo»: el mercado de un solo equipo. No se ha comprobado ventaja contra las casas.</p>');
 }
-const ICONOS={mejor:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',jugadores:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',mitades:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>',tarjetas:'<path d="M7 3h10v18H7z"/>',partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',esquinas:'<path d="M6 21V3l11 4-11 4M3 21h9"/>',rendimiento:'<path d="M5 20v-6M12 20V5M19 20v-10"/>'};
+const ICONOS={mejor:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',jugadores:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',partido:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',rendimiento:'<path d="M5 20v-6M12 20V5M19 20v-10"/>'};
 const CREDITO='<p class="rango">Datos: open-matchday (uso no comercial), Club-Football-Match-Data de xgabora, openfootball y ESPN.</p>';
 function pintar(){
  if(!datos){raiz.innerHTML=`<h1>Fútbol</h1><div class="panel">${falla||"Cargando…"}</div>`;return}
@@ -378,13 +386,13 @@ function pintar(){
  s+=datos.avisos.map(a=>`<p class="nota">${esc(a)}</p>`).join("");
  const global=vista==="mejor";
  if(!global)s+=`<div class="ligas">${claves.map(k=>`<button data-so="liga" data-k="${k}" aria-pressed="${k===liga}">${esc(datos.ligas[k].nombre)} · ${de(k).length}</button>`).join("")}</div>`;
- const nav=`<nav aria-label="Secciones de soccer">${[["mejor","Lo mejor"],["partido","Partido"],["mitades","Mitades"],["esquinas","Córners"],["tarjetas","Tarjetas"],["jugadores","Jugadores"],["rendimiento","Rendimiento"]].map(([v,t])=>`<button data-so="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
+ const nav=`<nav aria-label="Secciones de soccer">${[["mejor","Lo mejor"],["partido","Partido"],["jugadores","Jugadores"],["rendimiento","Rendimiento"]].map(([v,t])=>`<button data-so="vista" data-k="${v}" aria-current="${v===vista?"page":"false"}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[v]}</svg>${t}</button>`).join("")}</nav>`;
  const lista=de(liga);let j=lista.find(x=>x.id===elegido);
  if(!j){j=lista.find(x=>!empezo(x))||lista[0];elegido=j?j.id:null}
  if(j&&!global)s+=`<div class="tira">${lista.map(x=>`<button data-so="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}"><span>${esc(x.local)}</span><span>${esc(x.visita)}</span><small>${esc(fecha(x.inicio,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,ligas=raiz.querySelector(".ligas"),lx=ligas?ligas.scrollLeft:0;
  const abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+nav+(!global&&vista!=="rendimiento"&&vista!=="jugadores"&&j?botonApagados:"")+(global?parlayHoy(datos.parlay)+mejorDelDia():vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="esquinas"?vistaEsquinas(j):vista==="mitades"?vistaMitades(j):vista==="tarjetas"?vistaTarjetas(j):vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
+ raiz.innerHTML=s+nav+(global?parlayHoy(datos.parlay)+mejorDelDia():vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
  if(!global)raiz.querySelector(".ligas").scrollLeft=lx;
  abiertos.forEach(id=>{const x=id&&document.getElementById(id);if(x)x.open=true});
  const tira=raiz.querySelector(".tira"),activo=tira&&tira.querySelector("[aria-pressed=true]");
@@ -396,7 +404,8 @@ raiz.addEventListener("click",ev=>{
  const que=b.dataset.so;
  if(que==="volver"){const j=actual();if(j){marcar(j,b.dataset.k,false);const y=scrollY;pintar();scrollTo(0,y)}return}
  if(que==="lec"){const j=actual();if(j){borrador[j.id+"|lec|"+b.dataset.k]=Number(b.dataset.l);const y=scrollY;pintar();scrollTo(0,y)}return}
- if(que==="ver"){const j=datos.partidos.find(x=>x.id===b.dataset.k);if(j){liga=j.liga;elegido=j.id;vista=b.dataset.v;pintar();scrollTo(0,0)}return}
+ if(que==="ver"){const j=datos.partidos.find(x=>x.id===b.dataset.k);if(j){liga=j.liga;elegido=j.id;vista="partido";seccion=b.dataset.v;pintar();scrollTo(0,0)}return}
+ if(que==="sec"){seccion=b.dataset.k;const y=scrollY;pintar();scrollTo(0,y);return}
  if(que==="vista")vista=b.dataset.k;else if(que==="liga"){liga=b.dataset.k;elegido=null}else if(que==="partido")elegido=b.dataset.k;else return;
  pintar();
 });

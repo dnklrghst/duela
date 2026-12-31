@@ -21,3 +21,5 @@
 - Revisar mitades/cuartos y puntos de equipo NBA; "menos" con minutos inestables.
 - Observar: "menos triples" tras un juego 2 o más abajo de su promedio (sin comprobar).
 - No probado en Windows lo último.
+
+- 31-dic-2026: prob. de jugador NBA +3 puntos de 75% en adelante (no triples; el momio aprox. no cambia). Mitades y cuartos probados en 2 temporadas: dicho 59.1-59.2, real 57.5-59.3; esta temporada 55.2 (no se quitó nada). Soccer: Mitades, Córners y Tarjetas dentro de Partido.

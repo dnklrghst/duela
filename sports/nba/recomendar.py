@@ -268,7 +268,7 @@ def periodos(fila, cfg):
 
 def _pierna(juego, x, c=None):
     """Una selección de parlay, con lo necesario para calificarla después."""
-    extra = {k: c[k] for k in ("jugador", "equipo", "mercado", "lado", "linea", "tramo") if k in c}
+    extra = {k: c[k] for k in ("jugador", "equipo", "mercado", "lado", "linea", "tramo", "subida") if k in c}
     return dict(extra, tipo=c.get("tipo", "jugador"), partido=juego, texto=x, p=c["p"], seccion=c["seccion"],
                 momio_min=c["momio_min"])
 
@@ -412,7 +412,7 @@ def jugadores(fila, picks, cfg):
         fuerza = len(favor) - len(contra)
         salida.append({"seccion": seccion, "tipo": "jugador", "equipo": c["equipo"], "jugador": c["jugador"],
                        "mercado": c["mercado"], "lado": c["lado"], "linea": c["linea"], "p": c["p"],
-                       "momio_min": c["momio_min"], "puntaje": round(puntaje, 3),
+                       "momio_min": c["momio_min"], "subida": c.get("subida", 0), "puntaje": round(puntaje, 3),
                        "de": len({(x[1]["jugador"], x[1]["mercado"]) for x in mejores}),
                        "texto": "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]]),
                        "favor": favor, "contra": contra, "datos": datos, "fuerza": fuerza,

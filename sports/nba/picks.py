@@ -21,7 +21,7 @@ CFG = {"simulaciones": 10000, "min_partidos": 8, "minutos_min": 14, "peso_recien
        "liga_pl": 0.77, "previo_min": 20, "previo_tiros": 20, "previo_aciertos": 60, "previo_libres": 25,
        "previo_rival": 20,
        # filtros
-       "alta_min": 0.81, "alta_max": 0.955, "oportunidad_min": 0.55, "rival_causa": 0.05,
+       "alta_min": 0.81, "alta_max": 0.955, "subida_desde": 0.75, "subida_alta": 0.03, "oportunidad_min": 0.55, "rival_causa": 0.05,
        "historial_partidos": 20, "historial_z": 2.0,
        # cambio de rotación: tantos partidos seguidos con esta diferencia de minutos
        "rol_partidos": 3, "rol_dif": 4,
@@ -172,6 +172,15 @@ def curva(x):
         return None
     a, b = max(0, utiles[0] - 1), utiles[-1] + 2
     return {"k": int(a), "s": [int(round(1000 * v)) for v in s[a:b]]}
+
+
+def subir(p, mercado, cfg):
+    """De 75% en adelante Duela se quedaba corta (30-dic-2026: simulación 81.1 dicho y 86.1 real; picks reales 85 y
+    90). Devuelve (probabilidad, cuánto se sumó). Triples no: ahí no se quedaba corta."""
+    if mercado == "tri" or not cfg["subida_desde"] <= p <= cfg["alta_max"]:
+        return p, 0
+    s = min(cfg["subida_alta"], cfg["alta_max"] - p)
+    return p + s, s
 
 
 def momio_minimo(p, cfg):
@@ -344,6 +353,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                     # prueba 30-dic-2026: en "más de" triples prometía 58.9% y pasaba 55.2% (558 casos)
                     if k == "tri" and cd["lado"] == "más" and 0.55 <= p < 0.75:
                         p -= 0.037
+                    p, subida = subir(p, k, cfg) if not d else (p, 0)  # con corrección aprendida no se suma otra
                     mo = momio_minimo(p, cfg)
                     seccion = "alta" if cfg["alta_min"] <= p <= cfg["alta_max"] else "oportunidad" if mo > 1.30 else None
                     if not seccion or (seccion == "alta" and q == "C"):
@@ -361,7 +371,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                                       necesita_tiros=round(tiros) if {"pts", "tri"} & set(MERCADOS[k]) else None,
                                       p=round(p, 3), p_modelo=round(cd["p"], 3), jugador=nombre, equipo=eq, mercado=k, momio_min=mo,
                                       seccion=seccion, calidad=q, razon=razon, causa=motivo_k, preliminar=prelim,
-                                      calibrado=calibrada(cal, k, p, cfg)))
+                                      calibrado=calibrada(cal, k, p, cfg), subida=round(subida, 3)))
             if curvas:
                 jugadores.append({"jugador": nombre, "equipo": eq, "min": round(float(sim["min"].mean()), 1),
                                   "tiros": round(float(sim["tiros"].mean()), 1), "calidad": q, "razon": razon,
@@ -379,7 +389,8 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
     return {"lista": visibles, "jugadores": jugadores,
             "embudo": {"evaluados": evaluados, "descartados": fuera, "candidatos": len(visibles)},
             "error_posible": cfg["error_posible"], "margen_momio": cfg["margen_momio"],
-            "historial_z": cfg["historial_z"]}
+            "historial_z": cfg["historial_z"],
+            "subida": [cfg["subida_desde"], cfg["subida_alta"], cfg["alta_max"]]}
 
 
 def _fecha(texto):

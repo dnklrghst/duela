@@ -31,6 +31,15 @@ def liga():
     return proy, hist
 
 
+class Subida(unittest.TestCase):
+    def test_solo_sube_las_altas_y_no_pasa_del_tope(self):
+        cfg = picks.CFG
+        self.assertEqual(picks.subir(0.60, "pts", cfg), (0.60, 0))
+        self.assertEqual(picks.subir(0.85, "tri", cfg), (0.85, 0))
+        self.assertAlmostEqual(picks.subir(0.80, "pts", cfg)[0], 0.83)
+        self.assertAlmostEqual(picks.subir(0.94, "reb", cfg)[0], cfg["alta_max"])
+
+
 class Picks(unittest.TestCase):
     def test_combinados_cuadran_y_curva_vale_para_lineas(self):
         _, hist = liga()
