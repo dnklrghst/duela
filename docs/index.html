@@ -205,8 +205,9 @@ h4{margin:14px 0 6px}:is(#nhl,#soccer):not(.ver-apagados) .nada{display:none}
 .seg.chico button{font-size:.76rem;font-weight:600;padding:6px 4px}.seg.chico button[aria-pressed=true]{background:var(--panel2);color:var(--acento)}
 .seg.sub button{font-size:.74rem;padding:9px 0}
 @media(max-width:700px){
- main>nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
- body{padding-bottom:88px}body:has(main.en-nfl),body:has(main.en-nhl),body:has(main.en-soc){padding-bottom:0}
+ /* las cuatro barras van abajo, al alcance del pulgar */
+ main>nav,#nfl nav,#nhl nav,#soccer nav{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:4;margin:0!important;border-radius:16px 16px 0 0!important;background:var(--panel)}
+ body{padding-bottom:88px}
 }
 .graf{position:relative;display:flex;align-items:flex-end;gap:4px;margin:10px 0 2px;min-height:62px}
 .graf div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.graf span{font-size:.64rem;color:var(--suave);line-height:14px}
@@ -227,7 +228,8 @@ details.porque>summary{font-size:.78rem!important;font-weight:600!important;colo
 details.porque>summary .pt{width:7px;height:7px}
 .deportes button{padding:5px 2px;border-radius:10px;font-size:.85rem}.deportes small{font-size:.56rem;line-height:1.1}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-main section:not([hidden]),#nfl:not([hidden]),#nhl:not([hidden]),#soc:not([hidden]){animation:entra .2s ease}
+main section:not([hidden]){animation:entra .2s ease}#nfl:not([hidden]),#nhl:not([hidden]),#soccer:not([hidden]){animation:aparece .2s ease}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .rc.conf,.pk.conf{border-left:4px solid var(--eq)}
 .falta{display:block;font-style:normal;font-size:.68rem;font-weight:600;color:var(--acento)}
@@ -926,6 +928,8 @@ function pintar(){
  $("rendimiento").innerHTML=resumenRend()+panelParlaysRend()+panelAutopsia()+panelReco()+panelPicks()+`<details id="tecnico"${tecnicoAbierto?" open":""}><summary>Ver detalles técnicos</summary>`+panelVentaja()+contra+pruebaEquipos()+cal+(t?barras("Ganador acertado","acierto",`Más es mejor. ${t.duela.partidos} partidos pasados; la prueba supone que se sabía quién iba a jugar.`)+barras("Error en el margen","error_margen","Menos es mejor.")+barras("Error en el total","error_total","Menos es mejor. No se ha comparado contra líneas de casas."):'<div class="panel">Sin resultados de prueba.</div>')+"</details>";
 }
 function ver(v){for(const s of ["partidos","picks","simulador","rendimiento","guia"])$(s).hidden=s!==v;$("cabeza").hidden=v==="rendimiento"||v==="guia";document.querySelectorAll("nav button[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"))}
+// la barra está abajo: al cambiar de pestaña se empieza desde arriba
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("nav button"))scrollTo(0,0)});
 document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)ver(b.dataset.v)};
 $("filtro").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.f==="todos")todos=!todos;else filtro=b.dataset.f;vistaPicks();revisar()};
 $("tira").onclick=e=>{const b=e.target.closest("button");if(b){elegido=+b.dataset.i;todos=false;juegos();revisar()}};
