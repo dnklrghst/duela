@@ -375,6 +375,9 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             if curvas:
                 jugadores.append({"jugador": nombre, "equipo": eq, "min": round(float(sim["min"].mean()), 1),
                                   "tiros": round(float(sim["tiros"].mean()), 1), "calidad": q, "razon": razon,
+                                  # contra quién fue cada partido de "u" ("@" = de visita)
+                                  "rivales": [("@" if f.get("eq") == f.get("visita") else "") + (f.get("rival") or "")
+                                              for f in filas[-cfg["historial_partidos"]:]],
                                   "preliminar": prelim, "curvas": curvas,
                                   "cal": {k: [b for b, c in cal.get(k, {}).items() if c["casos"] >= cfg["cal_casos"]
                                               and abs(c["predicho"] - c["real"]) < cfg["cal_dif"]] for k in curvas}})
