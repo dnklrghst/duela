@@ -104,11 +104,11 @@ def _proyeccion(factores, duela, linea, umbral, texto):
 def total(fila, cfg):
     d, l, v = fila["duela"], fila["local"], fila["visita"]
     linea = (fila.get("linea") or {}).get("total")
-    f = []
+    f, datos = [], []
     _proyeccion(f, d["total"], linea, 4, "Duela proyecta %.0f puntos y la línea está en %s" % (d["total"], linea))
     if d.get("total_sin_bajas") is not None and abs(d["total"] - d["total_sin_bajas"]) >= 1.5:
         cambio = d["total"] - d["total_sin_bajas"]
-        f.append((1 if cambio > 0 else -1, 1, "Las bajas mueven el total %+.1f puntos" % cambio))
+        datos.append("Con las bajas, Duela mueve el total %+.1f puntos (ya va en su número)" % cambio)
     for dato, texto_mas, texto_menos in (("ritmo", "los dos juegan rápido", "los dos juegan lento"),
                                          ("defensa", "las dos defensas son flojas", "las dos defensas son fuertes")):
         a, b = _lugar(fila, l, dato), _lugar(fila, v, dato)
@@ -120,13 +120,17 @@ def total(fila, cfg):
         sube = (a <= 10 and b <= 10) if dato == "ritmo" else (a >= 21 and b >= 21)
         baja = (a >= 21 and b >= 21) if dato == "ritmo" else (a <= 10 and b <= 10)
         if sube:
-            f.append((1, 1, texto_mas.capitalize() + cola))
+            datos.append(texto_mas.capitalize() + cola)
         elif baja:
-            f.append((-1, 1, texto_menos.capitalize() + cola))
-    lado, favor, contra, fuerza = _decidir(f)
+            datos.append(texto_menos.capitalize() + cola)
+    # Ritmo, defensa y bajas solo se muestran: ya van en la línea y en la proyección, y al medirlos (2025-26 y
+    # 2026-27) no predijeron el total de forma constante. El lado sale de Duela contra la línea.
+    lado, favor, contra, fuerza = _decidir(f, 1 if linea is None or d["total"] >= linea else -1)
+    if linea is not None and abs(d["total"] - linea) < 2:
+        contra = contra + ["Duela casi coincide con la línea: no hay un lado claro"]
     return [dict(o, seccion=s, tipo="total", lado="más" if lado > 0 else "menos",
                  texto="Total %s de %s" % ("más" if lado > 0 else "menos", o["linea"]),
-                 favor=favor, contra=contra, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor))
+                 favor=favor, contra=contra, datos=datos, fuerza=round(fuerza, 2), nivel=_etiqueta(fuerza, favor))
             for s, o in _opciones(_centro(d["total"], linea, cfg), cfg["sigma_total"], lado, cfg, linea, cfg["alt_total"]).items()]
 
 
@@ -448,17 +452,7 @@ def partido(fila, cfg=None):
     salida = total(fila, cfg) + spread(fila, cfg) + equipos(fila, cfg) + periodos(fila, cfg)
     if fila.get("picks"):
         salida += jugadores(fila, fila["picks"], cfg)
-    return sin_menos(fila, salida)
-
-
-def sin_menos(fila, opciones):
-    """Con un titular en su 1er o 2o partido de regreso no se recomienda "menos" de puntos: medido en 2025-26 y
-    2026-27, esos partidos salen con 2 a 5 puntos más de lo proyectado frente al resto."""
-    equipos = {r["equipo"] for r in fila.get("regresa_hoy") or []}
-    if not equipos:
-        return opciones
-    return [o for o in opciones if not (o.get("lado") == "menos" and (
-        o["tipo"] in ("total", "periodo") or (o["tipo"] == "equipo" and o.get("equipo") in equipos)))]
+    return salida
 
 
 def mejores(filas, cuantas=5, por_partido=2):
@@ -516,7 +510,7 @@ def escalera(fila, cfg=None):
         centro = signo * _centro(d["margen"], m, cfg)
         for h in pasos(_media_linea(-centro if m is None else -signo * m), cfg["alt_spread"]):
             sumar("spread", h, _fi((centro + h) / cfg["sigma_margen"]), "%s %+.1f" % (eq, h), equipo=eq)
-    return sin_menos(fila, salida)
+    return salida
 
 
 ESQUEMA_PARLAYS = """

@@ -19,6 +19,7 @@ def guardados(db, ahora):
             "id": pid, "inicio": inicio, "local": local, "visita": visita,
             "linea": None if not linea else {"spread_local": linea[0], "total": linea[1], "visto": linea[2]},
             "qb": ver.ultima(db, "qb", pid) or {},
+            "clima": ver.ultima(db, "clima", pid),
             "bajas": {eq: ver.ultima(db, "bajas", pid, "AND equipo=?", (eq,)) for eq in (local, visita)},
         })
     return salida
@@ -57,7 +58,7 @@ def proyectar(db, juegos, par, hoy):
     sin_jugadas = [p for p in partidos if p["gameday"] < ayer and m.jugado(p) and p["season"] == max(x["season"] for x in partidos)
                    and (p["game_id"], p["home_team"]) not in pases]
     if atrasados or sin_jugadas:
-        avisos.append("Al historial le faltan partidos recientes. Corre Cargar_NFL.cmd y vuelve a abrir esto.")
+        avisos.append("Al historial le faltan partidos recientes. Corre Actualizar.cmd; si sigue, mantenimiento\\Cargar_NFL.cmd.")
 
     elegidos = []
     for j in juegos:

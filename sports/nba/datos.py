@@ -344,8 +344,6 @@ def proyectar(db, partidos, pagina, jornada, ahora, avisos, cfg_picks=None):
                 x = picks.partido(proyector, hist, rivales, p["local"], p["visita"], fila["bajas"], r["margen"], cfg_picks,
                                   puntos=(r["local"], r["visita"]), ajustes=ajustes)
                 fila["picks"] = x
-                fila["regresa_hoy"] = [{"jugador": g["jugador"], "equipo": g["equipo"]}
-                                       for g in x.get("regresos", []) if g["van"] <= 1]
                 db.execute("INSERT OR IGNORE INTO candidatos VALUES(?,?,?)",
                            (p["id"], ahora.isoformat(timespec="seconds"), json.dumps(x["lista"])))
                 aprendizaje.guardar_proyeccion(db, p["id"], ahora.isoformat(timespec="seconds"), x["jugadores"])

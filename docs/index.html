@@ -478,7 +478,6 @@ function tarjeta(p){
  let s=`<div class="panel hero" style="--ev:${eq(v)[1]};--el:${eq(h)[1]}"><div class="meta"><span>${esc(hora(p))}${p.estado==="pre"?" CDMX":""}</span><span>${q?"Estimación":"Sin proyección"}</span></div><div class="marcador">${lado(v,"Visita",q&&q.visita)}<div class="centro">${q?`TOTAL<b>${n1(q.total)}</b>${Math.abs(q.margen)<.05?"Parejo":esc(q.margen>0?h:v)+" -"+n1(Math.abs(q.margen))}`:"VS"}</div>${lado(h,"Local",q&&q.local)}</div>`;
  if(q)s+=`<div class="gana"><span style="width:${100-q.prob_local}%">${100-q.prob_local}%</span><span style="width:${q.prob_local}%">${q.prob_local}%</span></div><div class="sub"><span>${esc(des(v))}</span><span>probabilidad de ganar</span><span>${esc(des(h))}</span></div>`;
  s+="</div>";
- if(q&&p.estado==="pre"&&(p.regresa_hoy||[]).length)s+=`<p class="nota"><b>Regreso reciente:</b> ${p.regresa_hoy.map(r=>esc(r.jugador)+" ("+esc(r.equipo)+")").join(", ")}. La proyección puede quedarse corta: Duela no recomienda «menos» de puntos aquí.</p>`;
  let bajas="";
  const imp=Object.entries(q&&q.ausentes||{}).flatMap(([e,x])=>x.map(a=>({...a,e}))).filter(a=>Math.abs(a.puntos)>=.3).sort((a,b)=>a.puntos-b.puntos);
  if(imp.length)bajas+=`<div class="panel"><h3>Cuánto pesan las bajas (margen de su equipo)</h3>${imp.map(a=>`<div class="imp">${badge(a.e)}<div>${esc(a.jugador)}<div class="riel"><i style="width:${Math.min(100,Math.abs(a.puntos)*16)}%;background:var(${a.puntos<0?"--mal":"--ok"})"></i></div></div><b>${a.puntos>0?"+":""}${a.puntos}</b></div>`).join("")}</div>`;

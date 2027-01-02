@@ -12,6 +12,7 @@ if not defined PY (
   exit /b 1
 )
 %PY% -c "import pypdf, numpy" >nul 2>&1 || %PY% -m pip install --quiet pypdf numpy
+if exist datos\nfl_historial.sqlite %PY% -m sports.nfl.al_dia
 %PY% -m sports.nfl.recolector
 set "NFL=%errorlevel%"
 %PY% -m sports.nfl.pagina

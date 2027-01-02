@@ -19,7 +19,7 @@ Si la página o una ventana te pide correr uno de estos, búscalo aquí.
 
 | Cuándo | Archivo (y después Actualizar.cmd) |
 |---|---|
-| Cada martes, en temporada NFL | Cargar_NFL.cmd |
+| NFL en temporada | nada: Actualizar.cmd baja lo nuevo solo |
 | Cada semana | Cargar_SOCCER.cmd |
 | Una vez al mes | Calibrar_picks.cmd |
 | A media temporada NBA (enero) | Calibrar_cuartos.cmd |

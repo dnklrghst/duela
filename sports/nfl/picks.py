@@ -39,6 +39,8 @@ def leer(nombre):
 class Contexto:
     """Todo lo aprendido hasta hoy: estado del modelo, quién juega en cada equipo y los nombres."""
 
+    qb_habitual, descansa, snaps = {}, frozenset(), {}
+
     def __init__(self, raiz):
         self.par, self.dist = leer("parametros_jugadores.json"), leer("distribuciones_jugadores.json")
         partidos, filas = pr.cargar_datos(raiz)
@@ -57,6 +59,7 @@ class Contexto:
                     if x.get("season") is not None:  # las filas en cero (solo snaps) traen el nombre abreviado
                         self.nombres[pid] = x["player_display_name"]
                     self.grupo[pid], self.equipo_de[pid] = x.get("position_group"), e
+        self.qb_habitual, self.descansa, self.snaps = temporada_actual(partidos, raiz)
         self.atrasado = [p for p in partidos if p["gameday"] > self.ultimo_dia and p["margen"] is not None]
         self.por_nombre = {ajustes.nombre(n): pid for pid, n in self.nombres.items()}
 
@@ -107,6 +110,79 @@ def regresos(juegos):
                     suplentes[pid].append(otro)
             break
     return van, suplentes
+
+
+# Contexto medido contra las propias proyecciones de Duela (2021-2026, en dos periodos separados).
+VIENTO_FUERTE = 15                     # mph de pronóstico, al aire libre
+POR_VIENTO = {"yardas_pase": .87, "pases_completos": .91, "yardas_recepcion": .87, "recepciones": .91}
+POR_SUPLENTE = {"yardas_recepcion": .95, "recepciones": .95}
+SALTO_SNAPS = .15                      # cambio en su parte de las jugadas: últimos 2 contra los 4 anteriores
+POR_SNAPS = {1: {"acarreos": 1.10, "yardas_carrera": 1.10, "yardas_recepcion": 1.06, "recepciones": 1.06},
+             -1: {"acarreos": .93, "yardas_carrera": .93}}
+DESCANSO = .70                         # semana 18: récord desde el que el equipo puede cuidar titulares
+
+
+def tendencia(partes):
+    """partes: su porción de las jugadas en cada partido que jugó esta temporada. 1 sube, -1 baja, 0 igual."""
+    if len(partes) < 5:
+        return 0
+    antes = partes[-6:-2]
+    cambio = sum(partes[-2:]) / 2 - sum(antes) / len(antes)
+    return 1 if cambio >= SALTO_SNAPS else -1 if cambio <= -SALTO_SNAPS else 0
+
+
+def ajustar_contexto(x, viento=None, suplente=False, snaps=0):
+    """Ajusta en su lugar la proyección de un jugador."""
+    factores = []
+    if viento is not None and viento >= VIENTO_FUERTE:
+        factores.append(POR_VIENTO)
+    if suplente:
+        factores.append(POR_SUPLENTE)
+    if snaps:
+        factores.append(POR_SNAPS[snaps])
+    for f in factores:
+        for k, v in f.items():
+            if k in x:
+                x[k] *= v
+    if factores and "yardas_carrera_recepcion" in x:
+        x["yardas_carrera_recepcion"] = x["yardas_carrera"] + x["yardas_recepcion"]
+
+
+def temporada_actual(partidos, raiz):
+    """(quarterback habitual por equipo, equipos que pueden descansar, porción de jugadas por jugador)."""
+    jugados = sorted((p for p in partidos if p["margen"] is not None), key=lambda p: p["gameday"])
+    if not jugados:
+        return {}, set(), {}
+    temporada = jugados[-1]["season"]
+    qbs, marca = {}, {}
+    for p in jugados:
+        if p["season"] != temporada or p["week"] > 18:
+            continue
+        for e, signo in ((p["home_team"], 1), (p["away_team"], -1)):
+            m = signo * p["margen"]
+            g, n = marca.get(e, (0, 0))
+            marca[e] = (g + (1 if m > 0 else .5 if m == 0 else 0), n + 1)
+            q = p["qb"].get(e)
+            if q:
+                qbs.setdefault(e, []).append(q)
+    habitual = {e: max(set(v), key=v.count) for e, v in qbs.items() if len(v) >= 3}
+    # 16 jugados = solo falta la semana 18
+    descansa = {e for e, (g, n) in marca.items() if n == 16 and g / n >= DESCANSO}
+    db = historial.abrir(raiz)
+    try:
+        db.executescript(ajustes.ESQUEMA)
+        filas = db.execute("SELECT week,team,jugador,ofensiva FROM snaps WHERE season=? ORDER BY week",
+                           (temporada,)).fetchall()
+    finally:
+        db.close()
+    total = {}
+    for semana, equipo, _, n in filas:
+        total[semana, equipo] = max(total.get((semana, equipo), 0), n or 0)
+    partes = {}
+    for semana, equipo, jugador, n in filas:
+        if n and total[semana, equipo]:
+            partes.setdefault((equipo, jugador), []).append(n / total[semana, equipo])
+    return habitual, descansa, partes
 
 
 def linea_estimada(mercado, historia):
@@ -190,6 +266,12 @@ def de_partido(ctx, juego, lesiones_respaldo, cor=None):
         proy = ctx.estado.proyectar(equipo, rival, plantilla, qb, margen, (juego["total_duela"] + margen) / 2)
         van, suplentes = regresos(ctx.temporada_de(equipo))
         en_plantilla = {x["player_id"] for x in plantilla}
+        viento = (juego.get("clima") or {}).get("viento_mph")
+        suplente = bool(qb) and ctx.qb_habitual.get(equipo) not in (None, qb)
+        if viento is not None and viento >= VIENTO_FUERTE and signo == 1:
+            avisos.append("Viento de %.0f mph: Duela baja las yardas y pases de ambos equipos." % viento)
+        if suplente:
+            avisos.append("%s juega sin su quarterback habitual: Duela baja un poco a sus receptores." % equipo)
         # "sigue fuera" solo cuenta si hay lista de lesionados y está en la plantilla probable: puede volver hoy
         van = {i: n for i, n in van.items() if n or (bajas is not None and i in en_plantilla)}
         espera = {i: "regresa de ausencia" for i in van}
@@ -199,6 +281,9 @@ def de_partido(ctx, juego, lesiones_respaldo, cor=None):
         if van:
             avisos.append("%s: regresa %s. Sin picks de él ni de quien lo suplía." % (
                 equipo, ", ".join(sorted(ctx.nombres.get(i, "") for i in van))))
+        if equipo in ctx.descansa:
+            avisos.append("%s: es semana 18 y su récord es alto, puede descansar titulares. Sin picks de sus "
+                          "jugadores." % equipo)
         for pid, x in proy.items():
             historia = x["base"]
             nombre = ctx.nombres.get(pid)
@@ -208,6 +293,10 @@ def de_partido(ctx, juego, lesiones_respaldo, cor=None):
                     if k in x:
                         x[k] *= f
                 x["td"] *= f
+            cambio = 0 if pid in espera else tendencia(ctx.snaps.get((equipo, ajustes.nombre(nombre or "")), []))
+            ajustar_contexto(x, viento, suplente and pid != qb, cambio)
+            if equipo in ctx.descansa:
+                espera[pid] = "semana 18: %s puede cuidar titulares" % equipo
             mercados = [k for k in pr.MERCADOS if k in x and pr.cuenta(k, historia)]
             es_anotador = pr.cuenta("anota", historia)
             if not nombre or not (mercados or es_anotador):
@@ -292,5 +381,5 @@ def agregar(datos, raiz, juegos, ahora):
             p["picks"] = picks[p["id"]]
     datos["jugadores_modelo"] = {"dist": ctx.dist, "calibrado": ctx.par["calibrado"], "correcciones": cor}
     if any(p["gameday"] < (ahora - timedelta(days=2)).date().isoformat() for p in ctx.atrasado):
-        datos["avisos"].append("A los datos de jugadores les faltan partidos recientes. Corre Cargar_NFL.cmd.")
+        datos["avisos"].append("A los datos de jugadores les faltan partidos recientes. Corre Actualizar.cmd.")
     guardar_fotos(raiz, juegos, picks, ahora)
