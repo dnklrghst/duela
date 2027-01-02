@@ -27,3 +27,4 @@
 - 31-dic-2026: tarjetas NBA: "Cumplió X de 20" bajo la gráfica y rival de cada barra (@ = visita).
 - 1-ene-2027: regresos NBA (faltó 5+ seguidos, 22+ min): 1er partido 0.8 de lo normal, 2o mezcla; les quita minutos a los demás y apaga "cambio de rol" del equipo; 3 partidos sin picks de él ni de hasta 2 sustitutos. Medido en 618 regresos: antes le daba ~5 min de más al que vuelve en su 1er partido.
 - 1-ene-2027: parlays con 'Por qué'; reglas de regreso NFL; portero en parlay NHL; bajas en soccer; puntos en gráfica NBA.
+- 2-ene-2027: parlays con hora y toque a la tarjeta. NBA: con titular en 1er/2o partido de regreso no se recomienda 'menos' de puntos (la proyección de partido NO usa la regla de regreso; medido: +2 a +5 pts sobre lo proyectado). NFL contexto medido, sin aplicar: hito 1000 yds (74) uso 0.93 = sin efecto; semana 18 equipo >=.70 (67) uso 0.87, yds 0.79.

@@ -397,7 +397,7 @@ function pintar(){
  if(j&&!global)s+=`<div class="tira">${lista.map(x=>`<button data-so="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}"><span>${esc(x.local)}</span><span>${esc(x.visita)}</span><small>${esc(fecha(x.inicio,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,ligas=raiz.querySelector(".ligas"),lx=ligas?ligas.scrollLeft:0;
  const abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+nav+(global?parlayHoy(datos.parlay)+mejorDelDia():vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
+ raiz.innerHTML=s+nav+(global?parlayHoy(datos.parlay,null,c=>datos.partidos.some(x=>x.id===c.pid)?`data-so="ver" data-k="${esc(c.pid)}" data-v="${esc(c.que)}"`:"")+mejorDelDia():vista==="rendimiento"?vistaRendimiento():!j?'<div class="panel">No hay partidos de esta liga en los próximos 7 días.</div>':vista==="jugadores"?vistaJugadores(j):vistaPartido(j))+CREDITO;
  if(!global)raiz.querySelector(".ligas").scrollLeft=lx;
  abiertos.forEach(id=>{const x=id&&document.getElementById(id);if(x)x.open=true});
  const tira=raiz.querySelector(".tira"),activo=tira&&tira.querySelector("[aria-pressed=true]");

@@ -299,7 +299,7 @@ function pintar(){
  s+=`<div class="filtro">${dias.map(d=>`<button data-nh="dia" data-k="${esc(d)}" aria-pressed="${d===dia}">${esc(d)}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):(lista.some(x=>!empezo(x))||datos.parlay?parlayHoy(datos.parlay,avisoPortero):"")+vistaPartido(j));
+ raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):(lista.some(x=>!empezo(x))||datos.parlay?parlayHoy(datos.parlay,avisoPortero,c=>datos.partidos.some(x=>x.id===c.pid)?`data-nh="ir" data-k="${esc(c.pid)}"`:""):"")+vistaPartido(j));
  const tira=raiz.querySelector(".tira"),activo=tira.querySelector("[aria-pressed=true]");
  tira.scrollLeft=corrido;
  if(activo){const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}
@@ -321,6 +321,7 @@ raiz.addEventListener("click",ev=>{
  if(que==="vista"){vista=b.dataset.k;pintar()}
  else if(que==="dia"){dia=b.dataset.k;elegido=null;pintar()}
  else if(que==="partido"){elegido=b.dataset.k;pintar()}
+ else if(que==="ir"){const x=datos.partidos.find(p=>String(p.id)===b.dataset.k);if(x){dia=diaDe(x);elegido=x.id;vista="partido";pintar();raiz.querySelector(".hero").scrollIntoView({block:"center"})}}
  else if(que==="periodo"){periodo=+b.dataset.k;pintar()}
  else if(que==="guardar"&&j){
   const c=eleccion(j,seccion()),m=momioDe(c.momio);if(!m||empezo(j))return;

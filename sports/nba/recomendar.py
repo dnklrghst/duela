@@ -448,7 +448,17 @@ def partido(fila, cfg=None):
     salida = total(fila, cfg) + spread(fila, cfg) + equipos(fila, cfg) + periodos(fila, cfg)
     if fila.get("picks"):
         salida += jugadores(fila, fila["picks"], cfg)
-    return salida
+    return sin_menos(fila, salida)
+
+
+def sin_menos(fila, opciones):
+    """Con un titular en su 1er o 2o partido de regreso no se recomienda "menos" de puntos: medido en 2025-26 y
+    2026-27, esos partidos salen con 2 a 5 puntos más de lo proyectado frente al resto."""
+    equipos = {r["equipo"] for r in fila.get("regresa_hoy") or []}
+    if not equipos:
+        return opciones
+    return [o for o in opciones if not (o.get("lado") == "menos" and (
+        o["tipo"] in ("total", "periodo") or (o["tipo"] == "equipo" and o.get("equipo") in equipos)))]
 
 
 def mejores(filas, cuantas=5, por_partido=2):
@@ -506,7 +516,7 @@ def escalera(fila, cfg=None):
         centro = signo * _centro(d["margen"], m, cfg)
         for h in pasos(_media_linea(-centro if m is None else -signo * m), cfg["alt_spread"]):
             sumar("spread", h, _fi((centro + h) / cfg["sigma_margen"]), "%s %+.1f" % (eq, h), equipo=eq)
-    return salida
+    return sin_menos(fila, salida)
 
 
 ESQUEMA_PARLAYS = """
