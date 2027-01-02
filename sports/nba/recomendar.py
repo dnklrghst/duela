@@ -273,6 +273,26 @@ def _pierna(juego, x, c=None):
                 momio_min=c["momio_min"])
 
 
+def porque(c, jugador):
+    """Dos a cuatro razones cortas de por qué esta selección está en el parlay."""
+    salida = []
+    k, n = (c.get("historial") or [0, 0])[:2]
+    if n:
+        salida.append("Cumplió esta línea en %d de sus últimos %d partidos." % (k, n))
+    media = (((jugador or {}).get("curvas") or {}).get(c.get("mercado")) or {}).get("m")
+    if media is not None:
+        salida.append("Duela proyecta %.1f %s en ~%.0f minutos; la línea es %s." % (
+            media, NOMBRE[c["mercado"]], jugador["min"], c["linea"]))
+    if c.get("causa"):
+        texto = c["causa"].replace("rival permite", "el rival permite")
+        salida.append(texto[0].upper() + texto[1:] + ".")
+    elif c.get("rival") and abs(c["rival"]) >= 4:
+        salida.append("El rival permite %+d%% en esto frente al promedio." % c["rival"])
+    if c.get("razon"):
+        salida.append(c["razon"][0].upper() + c["razon"][1:] + ".")
+    return salida[:4]
+
+
 def opciones_linea(c, curva, ventana):
     """El mismo pick en todas sus líneas que pagan algo y siguen siendo de su sección (lista, puede ir vacía).
     Sin curva (no debería pasar) el pick queda igual."""
@@ -347,7 +367,9 @@ def parlays(filas, piernas=4, cfg=None):
                 if c.get("calidad") == "C" or c.get("contradice"):
                     continue
                 texto = "%s %s de %s %s" % (c["jugador"], c["lado"], c["linea"], NOMBRE[c["mercado"]])
-                todas.append((bool(c.get("preliminar")), -puntaje, juego, c["jugador"], _pierna(juego, texto, c)))
+                suyo = next((j for j in (fila.get("picks") or {}).get("jugadores", []) if j["jugador"] == c["jugador"]), None)
+                pierna = dict(_pierna(juego, texto, c), porque=porque(c, suyo))
+                todas.append((bool(c.get("preliminar")), -puntaje, juego, c["jugador"], pierna))
         todas.sort(key=lambda t: t[:4])
         elegidas, usados = [], {}
         for tope in (1, 2):  # primero una por partido; si faltan, hasta dos

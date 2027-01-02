@@ -225,7 +225,35 @@ def foto(db, partido, datos, ahora):
 PISO_PARLAY = 1.30   # momio aproximado mínimo de cada pierna
 
 
-def piernas_parlay(partido, activos, vigilados):
+def razones(partido, lado, linea, menos, jugados):
+    """Por qué esa pierna: goles esperados, cómo le ha ido al equipo y contra qué portero."""
+    otro = "visita" if lado == "local" else "local"
+    equipo, lados = partido[lado], partido["porteros"]
+    combo = partido["combos"][lados["local"]["elegido"]][lados["visita"]["elegido"]]
+    salida = []
+    if combo.get("goles"):
+        salida.append("Duela espera %.1f goles de %s; la línea es %s." % (
+            combo["goles"][0 if lado == "local" else 1], equipo, linea))
+    suyos = [p["reg"][0 if p["local"] == equipo else 1] for p in jugados
+             if p.get("reg") and equipo in (p["local"], p["visita"])][-10:]
+    if suyos:
+        k = sum((x < float(linea)) if menos else (x > float(linea)) for x in suyos)
+        salida.append("En sus últimos %d partidos habría pegado %d (sin contar tiempo extra)." % (len(suyos), k))
+    rival = lados[otro]
+    portero = rival["opciones"][rival["elegido"]]
+    anunciado = rival.get("anunciado")
+    if anunciado:
+        estado = "confirmado" if anunciado["confirmado"] else "sin confirmar"
+        ataja = portero.get("atajadas") if portero.get("nombre") == anunciado["nombre"] else None
+        salida.append("Portero rival: %s, %s%s." % (
+            anunciado["nombre"], estado, ", ataja %.1f%%" % (100 * ataja) if ataja else ""))
+    else:
+        salida.append("Portero rival sin anunciar.")
+    return salida, {"equipo": partido[otro], "nombre": anunciado["nombre"] if anunciado else None,
+                    "confirmado": bool(anunciado and anunciado["confirmado"])}
+
+
+def piernas_parlay(partido, activos, vigilados, jugados=()):
     """Goles por equipo (2.5 y 3.5) de un partido, con los porteros que la página elige."""
     lados = partido["porteros"]
     p = partido["combos"][lados["local"]["elegido"]][lados["visita"]["elegido"]]["p"]
@@ -241,18 +269,20 @@ def piernas_parlay(partido, activos, vigilados):
                                "visita": partido["visita"], "mercado": k, "lado": i, "p": round(x, 3),
                                "partido": "%s @ %s" % (partido["visita"], partido["local"]),
                                "texto": "%s %s de %s goles" % (partido[lado], "menos" if i else "más", linea)})
+                salida[-1]["porque"], salida[-1]["portero"] = razones(partido, lado, linea, i, jugados)
     return salida
 
 
 def parlay_del_dia(raiz, live, ahora, salida, activos, vigilados):
     """(parlay de hoy, historial): lo guarda antes de los partidos y califica los ya jugados."""
-    opciones = [c for p in salida for c in piernas_parlay(p, activos, vigilados)]
-    parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones, PISO_PARLAY)
     db = historial.abrir(raiz)
     try:
-        jugados = {(p["fecha"], p["local"], p["visita"]): p for p in m.cargar_partidos(db) if len(p["periodos"]) == 3}
+        terminados = m.cargar_partidos(db)
     finally:
         db.close()
+    opciones = [c for p in salida for c in piernas_parlay(p, activos, vigilados, terminados)]
+    parlay.guardar(live, ahora, [p["inicio"] for p in salida], opciones, PISO_PARLAY)
+    jugados = {(p["fecha"], p["local"], p["visita"]): p for p in terminados if len(p["periodos"]) == 3}
 
     def califica(c):
         juego = jugados.get((dia_este(r.fecha(c["inicio"])).isoformat(), c["local"], c["visita"]))

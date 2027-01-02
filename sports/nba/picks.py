@@ -414,6 +414,14 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
             elif j in sustitutos:
                 espera = "regresa " + ", ".join(nombres[r] for r, l in cambian.items() if j in l)
                 q, razon = "C", "sus minutos cambian: " + espera
+            # partidos de "u" en que faltó el compañero que hoy regresa (para marcarlos en la gráfica)
+            marca = None  # "sin" ya se usa abajo
+            otro = next((r for r in vuelven if r != j), None)
+            if otro:
+                con = {f["pid"] for f in hist.get(otro, [])}
+                marcas = [int(f["eq"] == eq and f["pid"] not in con) for f in filas[-cfg["historial_partidos"]:]]
+                if any(marcas[-10:]):
+                    marca = {"quien": nombres[otro], "m": marcas}
             curvas = {}
             for k, x in datos.items():
                 previos = [sum(f[c] for c in MERCADOS[k]) for f in filas]
@@ -465,7 +473,7 @@ def partido(proy, hist, rival_de, local, visita, bajas, margen, cfg=None, cal=No
                                   # contra quién fue cada partido de "u" ("@" = de visita)
                                   "rivales": [("@" if f.get("eq") == f.get("visita") else "") + (f.get("rival") or "")
                                               for f in filas[-cfg["historial_partidos"]:]],
-                                  "preliminar": prelim, "curvas": curvas, "espera": espera,
+                                  "preliminar": prelim, "curvas": curvas, "espera": espera, "sin": marca,
                                   "cal": {k: [b for b, c in cal.get(k, {}).items() if c["casos"] >= cfg["cal_casos"]
                                               and abs(c["predicho"] - c["real"]) < cfg["cal_dif"]] for k in curvas}})
     lista.sort(key=lambda c: (c["calidad"], -c["p"]))

@@ -268,7 +268,7 @@ function vistaJugadores(j){
 function vistaGoles(j){
  const l=j.linea;
  const linea=l&&l.total!=null?`<div class="panel"><h3>Línea publicada</h3><p>Total de goles <b>${l.total}</b>${l.mas!=null?` · la línea le da ${pc(l.mas)} al «más de»`:""}</p><p class="rango">Guardada ${hace(horas(l.visto))}.</p></div>`:"";
- return linea+panelLectura(j,"goles")+candidatos(j,"goles")+captura(j,"goles")+plegada("goles",tabla(j,"goles"));
+ return linea+avisoBajas(j)+panelLectura(j,"goles")+candidatos(j,"goles")+captura(j,"goles")+plegada("goles",tabla(j,"goles"));
 }
 const vistaResultado=j=>capturaAp(j,"res")+`<div class="panel"><h3>Resultado</h3>${apuestasPorGrupo(j,"",filasResultado(j))}${APAGADO}<p class="rango">A 90 minutos más reposición.</p></div>`+botonApagados;
 // Todo lo de un partido en un solo lugar, separado por secciones
@@ -287,6 +287,11 @@ function lineaPareja(j,que,quien){
  if(ops.includes(pub))return pub;
  const d=(que==="goles"?j.dg:j.de)[quien],lejos=l=>Math.abs(deLinea(d,l,"mas").p-.5);
  return ops.reduce((a,l)=>lejos(l)<lejos(a)?l:a);
+}
+// bajas que reporta la fuente: es un aviso, no mueve los porcentajes
+function avisoBajas(j){
+ const l=["local","visita"].map(x=>[j[x],((j.jugadores||{})[x]||{}).fuera||[]]).filter(([,f])=>f.length);
+ return l.length?`<p class="nota">${l.map(([e,f])=>`<b>No juegan en ${esc(e)}:</b> ${f.slice(0,5).map(esc).join(", ")}${f.length>5?` y ${f.length-5} más`:""}.`).join("<br>")} Los porcentajes no lo toman en cuenta.</p>`:"";
 }
 function panelLectura(j,que){
  if(empezo(j)||(que==="esq"&&!j.esq))return"";

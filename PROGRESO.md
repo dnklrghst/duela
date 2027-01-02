@@ -26,3 +26,4 @@
 - 31-dic-2026: en teléfono las cuatro barras de sección van abajo; deportes se quedan arriba.
 - 31-dic-2026: tarjetas NBA: "Cumplió X de 20" bajo la gráfica y rival de cada barra (@ = visita).
 - 1-ene-2027: regresos NBA (faltó 5+ seguidos, 22+ min): 1er partido 0.8 de lo normal, 2o mezcla; les quita minutos a los demás y apaga "cambio de rol" del equipo; 3 partidos sin picks de él ni de hasta 2 sustitutos. Medido en 618 regresos: antes le daba ~5 min de más al que vuelve en su 1er partido.
+- 1-ene-2027: parlays con 'Por qué'; reglas de regreso NFL; portero en parlay NHL; bajas en soccer; puntos en gráfica NBA.

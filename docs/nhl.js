@@ -299,13 +299,20 @@ function pintar(){
  s+=`<div class="filtro">${dias.map(d=>`<button data-nh="dia" data-k="${esc(d)}" aria-pressed="${d===dia}">${esc(d)}</button>`).join("")}</div>`;
  s+=`<div class="tira">${lista.map(x=>`<button data-nh="partido" class="${falta(x.inicio)==="ya empezó"?"ya":""}" data-k="${esc(x.id)}" aria-pressed="${x.id===elegido}">${badge(x.visita)}${badge(x.local)}<small>${esc(fecha(x.inicio,{hour:"2-digit",minute:"2-digit",hour12:false}))}</small>${chipHora(x.inicio)}</button>`).join("")}</div>`;
  const antes=raiz.querySelector(".tira"),corrido=antes?antes.scrollLeft:0,abiertos=[...raiz.querySelectorAll("details[open]")].map(x=>x.id);
- raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):(lista.some(x=>!empezo(x))||datos.parlay?parlayHoy(datos.parlay):"")+vistaPartido(j));
+ raiz.innerHTML=s+nav+(vista==="rendimiento"?vistaRendimiento():vista==="jugadores"?vistaJugadores(j):vista==="periodos"?vistaPeriodos(j):(lista.some(x=>!empezo(x))||datos.parlay?parlayHoy(datos.parlay,avisoPortero):"")+vistaPartido(j));
  const tira=raiz.querySelector(".tira"),activo=tira.querySelector("[aria-pressed=true]");
  tira.scrollLeft=corrido;
  if(activo){const a=activo.getBoundingClientRect(),t=tira.getBoundingClientRect();if(a.width&&(a.left<t.left||a.right>t.right))tira.scrollLeft+=a.left-t.left-(t.width-a.width)/2}
  abiertos.forEach(id=>{const x=document.getElementById(id);if(x)x.open=true});
 }
 const actual=()=>datos&&datos.partidos.find(j=>j.id===elegido);
+// estado del portero rival de una pierna del parlay: avisa si cambió desde que se guardó
+function avisoPortero(c){
+ const g=c.portero,j=g&&datos.partidos.find(x=>x.id===c.pid);if(!j)return "";
+ const lado=j.local===g.equipo?"local":"visita",a=j.porteros[lado].anunciado;
+ if((a&&a.nombre)!==g.nombre&&(a||g.nombre))return `<small class="r-mal">Cambió el portero de ${esc(g.equipo)}: ahora ${a?esc(a.nombre):"sin anunciar"}. Revisa antes de apostar.</small>`;
+ return `<small>Portero rival ${a&&a.confirmado?"confirmado":"sin confirmar"}</small>`;
+}
 const seccion=()=>vista==="periodos"?periodo:0;
 
 raiz.addEventListener("click",ev=>{

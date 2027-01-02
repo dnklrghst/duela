@@ -237,6 +237,26 @@ def respaldo(dist, tipo):
     return linea, "más" if x >= 0.5 else "menos", round(100 * max(x, 1 - x))
 
 
+def razones(p, que, quien, linea, lado):
+    """Por qué esa pierna: lo que Duela espera, cómo le ha ido últimamente y quién falta."""
+    dist = p["dg" if que == "goles" else "de"][quien]
+    nombre = "en el partido" if quien == "total" else "de " + p[quien]
+    salida = ["Duela espera %.1f %s %s; la línea es %s." % (
+        sum(i * x for i, x in enumerate(dist)), COSA[que], nombre, linea)]
+    lados = ("local", "visita") if quien == "total" else (quien,)
+    for l in lados:
+        filas = ((p.get("ult") or {}).get(l) or {}).get(que) or []
+        if filas:
+            valores = [a + b if quien == "total" else a for a, b in filas if a is not None and b is not None]
+            k = sum((v > linea) == (lado == "mas") for v in valores)
+            salida.append("%s: habría pegado en %d de sus últimos %d." % (p[l], k, len(valores)))
+    for l in lados:
+        fuera = ((p.get("jugadores") or {}).get(l) or {}).get("fuera") or []
+        if fuera and que == "goles":
+            salida.append("Bajas de %s: %s." % (p[l], ", ".join(fuera[:3])))
+    return salida
+
+
 def piernas_de(p, liga, correcciones):
     """Posibles piernas de un partido: goles y córners, del partido o de un equipo. Solo mercados activos.
     Córners: cada pierna lleva además hacia dónde ir en la línea pareja, por si la casa no abre la alterna."""
@@ -263,6 +283,7 @@ def piernas_de(p, liga, correcciones):
                                    "p": round(x, 3), "partido": "%s vs %s" % (p["local"], p["visita"]),
                                    "texto": "%s %s de %s %s" % (sujeto, "más" if lado == "mas" else "menos",
                                                                linea, COSA[que])})
+                    salida[-1]["porque"] = razones(p, que, quien, linea, lado)
                     if pareja and pareja[0] != linea:
                         salida[-1]["nota"] = "Si no está esa línea: %s de %s (%d%%)" % (pareja[1], pareja[0], pareja[2])
     return salida

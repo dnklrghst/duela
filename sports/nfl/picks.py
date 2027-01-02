@@ -20,6 +20,11 @@ PARTIDOS_ATRAS, VECES_MINIMAS = 4, 3
 ALTA, TOPE_ALTA = 0.81, 0.955      # los mismos cortes que en NBA
 DIFIERE = 0.57                     # línea principal: Duela se separa del promedio reciente
 MARGEN_MOMIO = 0.05
+# Regresos (1-ene-2027, 207 casos 2021-2026): tras faltar 2+ partidos, en el 1o se usa 0.83 de lo normal y en el 2o
+# 0.93. Quien lo suplía y subió vuelve a lo de antes (error de 6.4 a 4.2 usos si se toma ese nivel).
+AUSENCIA, REGRESO = 2, (0.8, 0.9)
+USO_MINIMO, SUBIO = 6, 3
+MERCADOS_REGRESO = ("recepciones", "yardas_recepcion", "acarreos", "yardas_carrera")
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS picks_fotos(partido TEXT, creado TEXT, datos TEXT, PRIMARY KEY(partido, creado));
 CREATE TRIGGER IF NOT EXISTS picks_fijos BEFORE UPDATE ON picks_fotos BEGIN SELECT RAISE(ABORT, 'no se modifica'); END;
@@ -55,6 +60,13 @@ class Contexto:
         self.atrasado = [p for p in partidos if p["gameday"] > self.ultimo_dia and p["margen"] is not None]
         self.por_nombre = {ajustes.nombre(n): pid for pid, n in self.nombres.items()}
 
+    def temporada_de(self, equipo):
+        """Filas del equipo en cada partido de su temporada más reciente (el receso no cuenta como ausencia)."""
+        listas = self.equipo.get(equipo, [])
+        de = lambda l: next((x["season"] for x in l if x.get("season") is not None), None)
+        ultima = de(listas[-1]) if listas else None
+        return [l for l in listas if de(l) == ultima]
+
     def plantilla(self, equipo, qb, fuera):
         previos = [{x["player_id"] for x in lista} for lista in self.equipo.get(equipo, [])[-PARTIDOS_ATRAS:]]
         ids = {i for i in set().union(*previos) if self.equipo_de.get(i) == equipo and (
@@ -63,6 +75,38 @@ class Contexto:
             ids.add(qb)
         return [{"player_id": i, "position_group": self.grupo.get(i)} for i in sorted(ids)
                 if i == qb or ajustes.nombre(self.nombres.get(i, "")) not in fuera]
+
+
+def regresos(juegos):
+    """juegos: las filas del equipo en cada partido de la temporada, en orden. Devuelve
+    ({jugador: partidos desde que volvió (0 = sigue fuera)}, {jugador que regresa: [quienes lo suplieron]})."""
+    uso = lambda x: (x.get("targets") or 0) + (x.get("carries") or 0)
+    por = {}
+    for i, lista in enumerate(juegos):
+        for x in lista:
+            if x.get("position_group") in ("RB", "WR", "TE"):
+                por.setdefault(x["player_id"], {})[i] = (uso(x), x["position_group"])
+    van, suplentes = {}, {}
+    for pid, d in por.items():
+        jugados = sorted(d)
+        puntos = jugados + [len(juegos)]
+        for k in range(len(puntos) - 1, max(len(puntos) - 1 - len(REGRESO), 0), -1):
+            if puntos[k] - puntos[k - 1] - 1 < AUSENCIA:
+                continue
+            antes = jugados[:k][-6:]
+            if len(antes) < 3 or sum(d[i][0] for i in antes) / len(antes) < USO_MINIMO:
+                break
+            van[pid] = len(jugados) - k
+            falta = range(puntos[k - 1] + 1, puntos[k])
+            suplentes[pid] = []
+            for otro, o in por.items():
+                con, sin = [o[i][0] for i in antes if i in o], [o[i][0] for i in list(falta)[-4:] if i in o]
+                if (otro != pid and len(con) >= 2 and len(sin) >= 2 and o[max(o)][1] == d[antes[-1]][1]
+                        and sum(con) / len(con) < sum(d[i][0] for i in antes) / len(antes)  # suplente, no titular
+                        and sum(sin) / len(sin) - sum(con) / len(con) >= SUBIO):
+                    suplentes[pid].append(otro)
+            break
+    return van, suplentes
 
 
 def linea_estimada(mercado, historia):
@@ -144,9 +188,26 @@ def de_partido(ctx, juego, lesiones_respaldo, cor=None):
         margen = signo * juego["margen"]
         plantilla = ctx.plantilla(equipo, qb, fuera)
         proy = ctx.estado.proyectar(equipo, rival, plantilla, qb, margen, (juego["total_duela"] + margen) / 2)
+        van, suplentes = regresos(ctx.temporada_de(equipo))
+        en_plantilla = {x["player_id"] for x in plantilla}
+        # "sigue fuera" solo cuenta si hay lista de lesionados y está en la plantilla probable: puede volver hoy
+        van = {i: n for i, n in van.items() if n or (bajas is not None and i in en_plantilla)}
+        espera = {i: "regresa de ausencia" for i in van}
+        for i in van:
+            for otro in suplentes[i]:
+                espera.setdefault(otro, "regresa %s" % ctx.nombres.get(i, "un compañero"))
+        if van:
+            avisos.append("%s: regresa %s. Sin picks de él ni de quien lo suplía." % (
+                equipo, ", ".join(sorted(ctx.nombres.get(i, "") for i in van))))
         for pid, x in proy.items():
             historia = x["base"]
             nombre = ctx.nombres.get(pid)
+            if pid in van:  # en vivo, su primer partido o su segundo de vuelta
+                f = REGRESO[min(van[pid], len(REGRESO) - 1)]
+                for k in MERCADOS_REGRESO:
+                    if k in x:
+                        x[k] *= f
+                x["td"] *= f
             mercados = [k for k in pr.MERCADOS if k in x and pr.cuenta(k, historia)]
             es_anotador = pr.cuenta("anota", historia)
             if not nombre or not (mercados or es_anotador):
@@ -155,7 +216,9 @@ def de_partido(ctx, juego, lesiones_respaldo, cor=None):
             calidad = "C" if duda or (nuevo and pid == qb) or len(historia) < 8 else "A" if len(historia) >= 14 else "B"
             base = {"jugador": nombre, "equipo": equipo, "calidad": calidad, "duda": duda}
             jugadores.append(dict(base, pos=x["pos"], m={k: round(x[k], 2) for k in mercados},
-                                  td=round(x["td"], 3) if es_anotador else None))
+                                  td=round(x["td"], 3) if es_anotador else None, espera=espera.get(pid)))
+            if pid in espera:
+                continue
             for k in mercados:
                 if linea_estimada(k, historia) < 1 and k not in ("td_pase", "intercepciones"):
                     continue

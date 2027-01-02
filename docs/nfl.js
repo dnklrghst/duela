@@ -189,7 +189,7 @@ function resultadoJugador(j){
 function revisarJugador(j){
  if(empezo(j)||!j.picks.jugadores.length)return "";
  const c=eleccion(j),esTD=c.mer.startsWith("anota"),op=(v,t,s)=>`<option value="${v}"${v===s?" selected":""}>${esc(t)}</option>`;
- return `<div class="panel"><h3>Revisar mi línea de jugador</h3><p><select data-nj="jug">${j.picks.jugadores.map((x,i)=>op(i,x.jugador+" · "+x.equipo,c.i)).join("")}</select></p><p><select data-nj="mer">${c.ops.map(k=>op(k,MER[k],c.mer)).join("")}</select></p>
+ return `<div class="panel"><h3>Revisar mi línea de jugador</h3>${x&&x.espera?`<p class="nota">Sin picks por ahora: ${esc(x.espera)}. Sus números pueden fallar.</p>`:""}<p><select data-nj="jug">${j.picks.jugadores.map((x,i)=>op(i,x.jugador+" · "+x.equipo,c.i)).join("")}</select></p><p><select data-nj="mer">${c.ops.map(k=>op(k,MER[k],c.mer)).join("")}</select></p>
  ${esTD?"":`<div class="arriba"><label>Lado<select data-nj="lado">${op("más","Más de",c.lado)}${op("menos","Menos de",c.lado)}</select></label><label>Línea<input data-nj="linea" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.linea)}"></label></div>`}
  <div class="arriba"><label>Momio<input data-nj="momio" type="text" inputmode="decimal" autocomplete="off" value="${esc(c.momio)}"></label></div><div id="nfl-jres">${resultadoJugador(j)}</div></div>`;
 }
