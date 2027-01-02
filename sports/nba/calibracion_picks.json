@@ -1,218 +1,218 @@
 {
  "pts": {
   "50": {
-   "casos": 5076,
+   "casos": 5157,
    "predicho": 0.548,
-   "real": 0.546
+   "real": 0.552
   },
   "60": {
-   "casos": 3611,
+   "casos": 3663,
    "predicho": 0.644,
    "real": 0.643
   },
   "70": {
-   "casos": 1298,
+   "casos": 1315,
    "predicho": 0.738,
-   "real": 0.76
+   "real": 0.748
   },
   "80": {
-   "casos": 3575,
+   "casos": 3651,
    "predicho": 0.832,
-   "real": 0.859
+   "real": 0.861
   },
   "90": {
-   "casos": 27,
-   "predicho": 0.925,
+   "casos": 26,
+   "predicho": 0.927,
    "real": 1.0
   }
  },
  "reb": {
   "50": {
-   "casos": 4979,
+   "casos": 5066,
    "predicho": 0.55,
-   "real": 0.545
+   "real": 0.544
   },
   "60": {
-   "casos": 3716,
+   "casos": 3740,
    "predicho": 0.644,
-   "real": 0.639
+   "real": 0.641
   },
   "70": {
-   "casos": 1289,
-   "predicho": 0.737,
-   "real": 0.754
+   "casos": 1319,
+   "predicho": 0.736,
+   "real": 0.759
   },
   "80": {
-   "casos": 2305,
+   "casos": 2373,
    "predicho": 0.841,
-   "real": 0.895
+   "real": 0.893
   },
   "90": {
-   "casos": 58,
-   "predicho": 0.908,
-   "real": 0.966
+   "casos": 64,
+   "predicho": 0.907,
+   "real": 0.984
   }
  },
  "ast": {
   "50": {
-   "casos": 3791,
-   "predicho": 0.55,
-   "real": 0.554
+   "casos": 3834,
+   "predicho": 0.549,
+   "real": 0.55
   },
   "60": {
-   "casos": 3368,
-   "predicho": 0.647,
+   "casos": 3418,
+   "predicho": 0.646,
    "real": 0.635
   },
   "70": {
-   "casos": 1802,
+   "casos": 1847,
    "predicho": 0.742,
-   "real": 0.75
+   "real": 0.754
   },
   "80": {
-   "casos": 1438,
+   "casos": 1436,
    "predicho": 0.841,
-   "real": 0.885
+   "real": 0.888
   },
   "90": {
-   "casos": 52,
+   "casos": 47,
    "predicho": 0.91,
-   "real": 0.942
-  }
- },
- "tri": {
-  "50": {
-   "casos": 2162,
-   "predicho": 0.551,
-   "real": 0.535
-  },
-  "60": {
-   "casos": 2344,
-   "predicho": 0.649,
-   "real": 0.623
-  },
-  "70": {
-   "casos": 1935,
-   "predicho": 0.745,
-   "real": 0.746
-  },
-  "80": {
-   "casos": 803,
-   "predicho": 0.837,
-   "real": 0.812
-  },
-  "90": {
-   "casos": 41,
-   "predicho": 0.92,
-   "real": 0.902
+   "real": 0.894
   }
  },
  "pra": {
   "50": {
-   "casos": 5290,
+   "casos": 5380,
    "predicho": 0.548,
-   "real": 0.551
+   "real": 0.549
   },
   "60": {
-   "casos": 3555,
+   "casos": 3593,
    "predicho": 0.643,
-   "real": 0.658
+   "real": 0.655
   },
   "70": {
-   "casos": 1140,
+   "casos": 1162,
    "predicho": 0.736,
-   "real": 0.765
+   "real": 0.756
   },
   "80": {
-   "casos": 5195,
-   "predicho": 0.828,
-   "real": 0.875
+   "casos": 5286,
+   "predicho": 0.827,
+   "real": 0.874
   },
   "90": {
-   "casos": 40,
+   "casos": 42,
    "predicho": 0.924,
-   "real": 0.95
+   "real": 0.905
   }
  },
  "pr": {
   "50": {
-   "casos": 5276,
-   "predicho": 0.549,
-   "real": 0.557
+   "casos": 5328,
+   "predicho": 0.548,
+   "real": 0.553
   },
   "60": {
-   "casos": 3546,
+   "casos": 3638,
    "predicho": 0.644,
-   "real": 0.646
+   "real": 0.643
   },
   "70": {
-   "casos": 1175,
+   "casos": 1179,
    "predicho": 0.737,
-   "real": 0.769
+   "real": 0.765
   },
   "80": {
-   "casos": 4677,
+   "casos": 4740,
    "predicho": 0.829,
-   "real": 0.866
+   "real": 0.869
   },
   "90": {
-   "casos": 32,
-   "predicho": 0.922,
-   "real": 0.938
+   "casos": 34,
+   "predicho": 0.924,
+   "real": 0.912
   }
  },
  "pa": {
   "50": {
-   "casos": 5157,
+   "casos": 5240,
    "predicho": 0.549,
    "real": 0.542
   },
   "60": {
-   "casos": 3597,
-   "predicho": 0.644,
-   "real": 0.647
+   "casos": 3629,
+   "predicho": 0.643,
+   "real": 0.641
   },
   "70": {
-   "casos": 1228,
+   "casos": 1260,
    "predicho": 0.737,
-   "real": 0.77
+   "real": 0.779
   },
   "80": {
-   "casos": 4344,
+   "casos": 4378,
    "predicho": 0.83,
-   "real": 0.872
+   "real": 0.874
   },
   "90": {
-   "casos": 40,
-   "predicho": 0.925,
-   "real": 0.975
+   "casos": 42,
+   "predicho": 0.924,
+   "real": 0.952
   }
  },
  "ra": {
   "50": {
-   "casos": 5466,
+   "casos": 5503,
    "predicho": 0.549,
    "real": 0.544
   },
   "60": {
-   "casos": 3540,
-   "predicho": 0.643,
-   "real": 0.639
+   "casos": 3644,
+   "predicho": 0.642,
+   "real": 0.64
   },
   "70": {
-   "casos": 1045,
+   "casos": 1051,
    "predicho": 0.735,
-   "real": 0.773
+   "real": 0.768
   },
   "80": {
-   "casos": 4165,
+   "casos": 4267,
    "predicho": 0.842,
    "real": 0.892
   },
   "90": {
-   "casos": 77,
-   "predicho": 0.911,
-   "real": 0.948
+   "casos": 75,
+   "predicho": 0.912,
+   "real": 0.933
+  }
+ },
+ "tri": {
+  "50": {
+   "casos": 2171,
+   "predicho": 0.551,
+   "real": 0.541
+  },
+  "60": {
+   "casos": 2383,
+   "predicho": 0.649,
+   "real": 0.618
+  },
+  "70": {
+   "casos": 1966,
+   "predicho": 0.745,
+   "real": 0.748
+  },
+  "80": {
+   "casos": 819,
+   "predicho": 0.837,
+   "real": 0.808
+  },
+  "90": {
+   "casos": 44,
+   "predicho": 0.919,
+   "real": 0.864
   }
  },
  "_version": 5
