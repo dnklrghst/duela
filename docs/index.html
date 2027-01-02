@@ -701,10 +701,15 @@ function tarjetaPick(c,lista){
  <details class="porque"><summary>Por qué · calidad ${c.calidad}</summary><div class="chips"><em>${c.calibrado?"calibrado":"práctica"}</em>${c.preliminar?"<em>preliminar</em>":""}${c.alterna?"<em>línea alterna</em>":""}<em>línea estimada</em>${c.causa?`<em>${esc(c.causa)}</em>`:""}</div><small>${esc(c.razon)}. A su ritmo proyectado, la línea equivale a ~${c.necesita_min} min${c.necesita_tiros!=null?" y ~"+c.necesita_tiros+" tiros":""}.</small>${datoSinEl(c.jugador)?`<small> ${esc(datoSinEl(c.jugador))}</small>`:""}${ligasDe(c,lista)}</details></article>`;
 }
 const rejilla=(l,todas)=>l.length?`<div class="pks">${l.map(c=>tarjetaPick(c,todas)).join("")}</div>`:'<p class="nota">Ninguno pasa el filtro.</p>';
+// quien vuelve de una ausencia larga mueve los minutos de todos: se avisa y no hay picks de él ni de sus sustitutos
+function avisoRegresos(ps){
+ const l=ps.flatMap(x=>x?x.regresos||[]:[]);
+ return l.length?`<p class="nota">${l.map(r=>`<b>Regresa ${esc(r.jugador)}</b> (${esc(r.equipo)}): sin picks de él${r.sustitutos.length?` ni de ${esc(r.sustitutos.join(", "))}`:""} por ahora.`).join("<br>")}</p>`:"";
+}
 function bloquePicks(p){
  const x=p.picks;if(!x)return `<div class="panel"><h3>Picks</h3><p class="nota">${p.picks_archivo?"Cargando picks…":p.estado==="pre"?"Sin picks: faltan datos de jugadores.":"El partido ya empezó; las líneas vencidas no se muestran."}</p></div>`;
  const e=x.embudo;
- return `${chipsTipo()}${panelForzado([x])}${rejilla(delTipo(x.lista.filter(c=>c.seccion===filtro)),x.lista)}<details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details>
+ return `${avisoRegresos([x])}${chipsTipo()}${panelForzado([x])}${rejilla(delTipo(x.lista.filter(c=>c.seccion===filtro)),x.lista)}<details><summary>${e.evaluados} evaluados · ${e.descartados.length} descartados · ${e.candidatos} candidatos</summary>${e.descartados.map(d=>`<p><small>${esc(d[0])}: ${esc(d[1])}</small></p>`).join("")}</details>
 <div class="panel"><h3>Revisar mi línea</h3><p><select id="cj">${x.jugadores.map((j,i)=>`<option value="${i}">${esc(j.jugador)} · ${esc(j.equipo)}</option>`).join("")}</select> <select id="cm">${Object.entries(MER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select> <select id="cl"><option>más</option><option>menos</option></select></p><p><input id="cL" type="number" step="0.5" min="0" placeholder="Línea"> <input id="cM" type="number" step="0.01" min="1" placeholder="Momio"></p><p id="cr" class="nota">Escribe la línea y el momio exacto.</p><details><summary>Referencia por línea</summary><div id="ref"></div></details></div>`;
 }
 let busqueda="";
@@ -721,7 +726,7 @@ function vistaBusca(){
   const filas=Object.keys(MER).map(k=>{const c=j.curvas[k];if(!c||!c.u.length)return "";
    const u=c.u.slice(-10).sort((a,b)=>a-b),n=u.length,L=Math.floor((u[Math.floor((n-1)/2)]+u[Math.floor(n/2)])/2)+.5,p=prob(c,L,"más").p,lado=p>=.5?"más":"menos",q=lado==="más"?p:prob(c,L,"menos").p;
    return `<div class="pata"><div><b>${MER[k]}: ${lado} de ${L}</b><small>Momio aprox. ${momioMedio(q).toFixed(2)}</small></div><div style="text-align:right"><b>${Math.round(subida(q,k,suyo)*100)}%</b></div></div>`}).join("");
-  return `<h3>${badge(j.equipo)} ${esc(j.jugador)} <small class="rango">${esc(partidoDe(j.equipo))} · ${j.min} min proyectados · calidad ${j.calidad}</small></h3>${suyos.length?rejilla(suyos,lista):'<p class="nota">Ningún pick suyo pasa los filtros de Duela.</p>'}<details><summary>Proyección en todos los mercados</summary>${filas}<p class="rango">Línea estimada cerca de su mediana reciente. No pasa los filtros de Duela.</p></details>`;
+  return `<h3>${badge(j.equipo)} ${esc(j.jugador)} <small class="rango">${esc(partidoDe(j.equipo))} · ${j.min} min proyectados · calidad ${j.calidad}</small></h3>${j.espera?`<p class="nota">Sin picks por ahora: ${esc(j.espera)}. Sus números pueden fallar.</p>`:""}${suyos.length?rejilla(suyos,lista):'<p class="nota">Ningún pick suyo pasa los filtros de Duela.</p>'}<details><summary>Proyección en todos los mercados</summary>${filas}<p class="rango">Línea estimada cerca de su mediana reciente. No pasa los filtros de Duela.</p></details>`;
  }).join("")+(xs.length>4?`<p class="rango">Hay ${xs.length} coincidencias; escribe más del nombre.</p>`:"");
 }
 $("busca").oninput=e=>{busqueda=e.target.value.trim();$("filtro").hidden=!!busqueda;vistaPicks()};
@@ -751,7 +756,7 @@ function candidatosGen(){
    sale.push({partido,texto:x.texto,p:x.p,momio:m,j:null,apoyo,quien:x.tipo+(x.equipo&&x.tipo==="equipo"?x.equipo:""),nota:x.p+(apoyo?.05:0)});
   });
   if(usa("jugadores")&&p.picks)p.picks.jugadores.forEach(j=>{
-   if(j.min<18)return;
+   if(j.min<18||j.espera)return;
    gen.mercados.forEach(k=>{const c=j.curvas[k];if(!c||!c.u.length)return;
     dirs.forEach(lado=>{
      // "menos" casi solo se ofrece en la línea principal (cerca de la mediana); "más" sí tiene alternas
@@ -824,12 +829,12 @@ function vistaPicks(){
  if(!ps.length){$("lista").innerHTML='<div class="panel">No hay partidos próximos cargados.</div>';return}
  if(busqueda){$("lista").innerHTML=vistaBusca();return}
  if(filtro==="gen"){$("lista").innerHTML=vistaGen();return}
- if(filtro==="mejores"){$("lista").innerHTML=vistaMejores();return}
+ if(filtro==="mejores"){$("lista").innerHTML=avisoRegresos(ps.filter(p=>p.estado==="pre").map(p=>p.picks))+vistaMejores();return}
  if(!todos){$("lista").innerHTML=bloquePicks(ps[elegido]);return}
  ps.forEach(traerPicks);
  const faltan=ps.some(p=>!p.picks&&p.picks_archivo);
  const l=delTipo(ps.flatMap(p=>p.picks?p.picks.lista:[])).filter(c=>c.seccion===filtro).sort((a,b)=>({A:0,B:1,C:2})[a.calidad]-({A:0,B:1,C:2})[b.calidad]||b.p-a.p);
- $("lista").innerHTML=chipsTipo()+panelForzado(ps.flatMap(p=>p.picks?[p.picks]:[]))+(faltan?'<p class="nota">Cargando picks…</p>':"")+rejilla(l.slice(0,30),ps.flatMap(p=>p.picks?p.picks.lista:[]))+(l.length>30?`<p class="rango">Se muestran 30 de ${l.length}, por calidad y probabilidad. Elige un partido para ver todos los suyos.</p>`:"");
+ $("lista").innerHTML=avisoRegresos(ps.map(p=>p.picks))+chipsTipo()+panelForzado(ps.flatMap(p=>p.picks?[p.picks]:[]))+(faltan?'<p class="nota">Cargando picks…</p>':"")+rejilla(l.slice(0,30),ps.flatMap(p=>p.picks?p.picks.lista:[]))+(l.length>30?`<p class="rango">Se muestran 30 de ${l.length}, por calidad y probabilidad. Elige un partido para ver todos los suyos.</p>`:"");
 }
 function revisar(){
  const x=(datos.partidos||[])[elegido]?.picks;if(!x||!$("cj"))return;

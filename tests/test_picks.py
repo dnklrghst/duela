@@ -147,5 +147,39 @@ class Picks(unittest.TestCase):
         self.assertEqual(datos.leer_tiros(caja), [("7", 8, 17, 6, 3, 4)])
 
 
+
+
+
+class Regresos(unittest.TestCase):
+    """Alguien que faltó muchos partidos seguidos y vuelve (1-ene-2027: Duren y Reed)."""
+
+    juegos = [("2026-11-%02d" % i, i) for i in range(1, 31)]
+
+    def filas(self, ids, minutos=30):
+        return [{"pid": i, "eq": "DET", "min": minutos} for i in ids]
+
+    def test_detecta_al_que_vuelve_y_cuantos_lleva(self):
+        hoy = picks.regreso(self.filas(range(1, 21)), self.juegos, "DET", "2026-09-01", picks.CFG)
+        self.assertEqual((hoy["van"], hoy["normal"]), (0, 30.0))
+        uno = picks.regreso(self.filas(list(range(1, 21)) + [30], 30), self.juegos, "DET", "2026-09-01", picks.CFG)
+        self.assertEqual(uno["van"], 1)
+
+    def test_no_marca_al_sano_al_suplente_ni_al_receso(self):
+        sano = self.filas(range(1, 31))
+        self.assertIsNone(picks.regreso(sano, self.juegos, "DET", "2026-09-01", picks.CFG))
+        self.assertIsNone(picks.regreso(self.filas(range(1, 21), 12), self.juegos, "DET", "2026-09-01", picks.CFG))
+        self.assertIsNone(picks.regreso(self.filas(range(1, 21)), self.juegos, "DET", "2026-12-01", picks.CFG))
+
+    def test_sus_minutos_limitados_no_son_su_nuevo_rol(self):
+        import numpy as np
+        filas = [dict(f, pts=10, reb=5, ast=2, tri=0, fga=8, fta=2, fgm=4, tpa=0, ftm=2)
+                 for f in self.filas(range(1, 21)) + self.filas(range(28, 31), 14)]
+        cfg = dict(picks.CFG, prob_faltas=0)
+        normal = picks.simular(filas, cfg, np.random.default_rng(1))["min"].mean()
+        vuelve = picks.simular(filas, cfg, np.random.default_rng(1), regresa={"van": 0, "normal": 30})["min"].mean()
+        self.assertLess(normal, 18)
+        self.assertAlmostEqual(vuelve, 24, delta=1.5)
+
+
 if __name__ == "__main__":
     unittest.main()
